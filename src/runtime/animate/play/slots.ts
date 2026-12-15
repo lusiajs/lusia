@@ -7,7 +7,7 @@ import { sameOptions } from "../options/trigger-options.ts";
 import { isLayoutOn, ON, type On, type Source } from "../modes/trigger.ts";
 import { layoutModeOf } from "../modes/layout-mode.ts";
 import type { GlideSpec } from "../layout/layout-glide.ts";
-import type { SpaceSpec } from "../layout/space/space-closer.ts";
+import type { SpaceSpec } from "../layout/space/space-spec.ts";
 import type { PointerSpec } from "../options/pointer-item.ts";
 
 /** The players that share one trigger, `once`, controller and options. A group is driven together. */

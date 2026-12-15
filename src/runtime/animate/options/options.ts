@@ -9,7 +9,7 @@ import { readMs } from "./read-ms.ts";
 import { readMidway, type MidwayOptions } from "./midway-options.ts";
 import { ON, isLayoutOn, isOn, type On, type Source } from "../modes/trigger.ts";
 import { readOptions, type ReadOptions } from "./trigger-options.ts";
-import type { SpaceSpec } from "../layout/space/space-closer.ts";
+import type { SpaceSpec } from "../layout/space/space-spec.ts";
 import { runtimeError } from "../../errors.ts";
 import { ITEM_KEYS, SPELLING_HINT, unknownKeyValues } from "./keys.ts";
 import { readKeyframes } from "./item-style.ts";

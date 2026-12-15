@@ -1,10 +1,8 @@
 import { withElementConfig } from "../../options/config-store.ts";
-import { animateDefault } from "../../options/defaults.ts";
 import type { EaseStyle } from "../../modes/easing.ts";
-import type { Keyframes } from "../../options/keyframes.ts";
-import { readEase, readKey } from "../../options/keyform.ts";
 import { startPlaying, type Playable } from "../../play/loop.ts";
 import type { Ease } from "../../modes/modes.ts";
+import { clampedProgress, easingOf, type SpaceSpec } from "./space-spec.ts";
 import { liftOut, placeLift, restoreLift, type Lift } from "./space-lift.ts";
 import {
   boxesOf,
@@ -17,14 +15,8 @@ import {
   type Mover,
 } from "./space-movers.ts";
 
-export interface SpaceSpec {
-  duration: number;
-  delay: number;
-  keyframes: Keyframes;
-}
-
 /** Closes the space a leaving element holds. The elements around it slide into the new place with transforms. */
-export class Closer implements Playable {
+export class DetachSlide implements Playable {
   private finish: () => void = () => {};
   private finished = false;
   private begin = 0;
@@ -93,15 +85,4 @@ export class Closer implements Playable {
     for (const mover of this.movers) restoreShift(mover);
     this.finish();
   }
-}
-
-function clampedProgress(elapsed: number, duration: number): number {
-  if (duration <= 0) return 1;
-  return Math.min(1, Math.max(0, elapsed / duration));
-}
-
-/** The ease of the last key, which closes or opens the space. */
-export function easingOf(keyframes: Keyframes): [EaseStyle, Ease] {
-  const [easeStyle, ease] = readKey(keyframes[1]!, readEase(keyframes.ease), animateDefault());
-  return [easeStyle, ease];
 }

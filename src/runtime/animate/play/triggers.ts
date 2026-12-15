@@ -12,7 +12,7 @@ import { watchScroll } from "../scroll/scroll.ts";
 import { watchView } from "../scroll/view.ts";
 import { bindHover } from "./hover.ts";
 import { watchLayout } from "../layout/layout.ts";
-import type { SpaceSpec } from "../layout/space/space-closer.ts";
+import type { SpaceSpec } from "../layout/space/space-spec.ts";
 import { bindAttach } from "../layout/space/space-attach.ts";
 import { bindDetach } from "../layout/space/space-detach.ts";
 import { bindPointer } from "./pointer.ts";

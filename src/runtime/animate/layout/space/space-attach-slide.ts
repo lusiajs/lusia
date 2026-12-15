@@ -1,6 +1,6 @@
 import { withElementConfig } from "../../options/config-store.ts";
 import { startPlaying, type Playable } from "../../play/loop.ts";
-import { easingOf, type SpaceSpec } from "./space-closer.ts";
+import { clampedProgress, easingOf, type SpaceSpec } from "./space-spec.ts";
 import { liftOut, restoreLift } from "./space-lift.ts";
 import {
   boxesOf,
@@ -14,7 +14,7 @@ import type { EaseStyle } from "../../modes/easing.ts";
 import type { Ease } from "../../modes/modes.ts";
 
 /** Opens the space for an element that has just appeared. The siblings start where they were without it, and slide apart. */
-export class Opener implements Playable {
+export class AttachSlide implements Playable {
   private finish: () => void = () => {};
   private finished = false;
   private begin = 0;
@@ -63,9 +63,4 @@ export class Opener implements Playable {
     for (const mover of this.movers) restoreShift(mover);
     this.finish();
   }
-}
-
-function clampedProgress(elapsed: number, duration: number): number {
-  if (duration <= 0) return 1;
-  return Math.min(1, Math.max(0, elapsed / duration));
 }
