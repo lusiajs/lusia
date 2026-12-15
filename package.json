@@ -95,5 +95,8 @@
     "typescript": {
       "optional": true
     }
-  }
+  },
+  "trustedDependencies": [
+    "@parcel/watcher"
+  ]
 }
