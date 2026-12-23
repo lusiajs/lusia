@@ -16,11 +16,11 @@ A `.lusia` syntax change (tag, attribute, keyword, export) updates `src/language
 
 # 4. Main agent orchestrates
 
-Plan, write exact specs, review and test. Haiku subagents do the coding, tests and docs edits.
+Plan, review and test. Give a coding, test or docs slice to a Haiku subagent, with an exact spec, when it is separable and big enough to repay the spec. Do small edits directly.
 
-# 5. Main agent writes only hard core logic
+# 5. Core logic stays with the main agent
 
-Variable graph, template scanner, binding order. Say so when you do.
+Never hand the variable graph, template scanner or binding order to a subagent. Say so when you change them.
 
 # 6. One worktree per agent
 
