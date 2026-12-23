@@ -122,7 +122,7 @@ Lint warnings and errors state the result first, then a short reason, then the f
 
 # 29. Branches
 
-Work from `main`. Only `main` and `dev` stay long-lived. Delete a branch once it is merged.
+Work from `dev`. Only `main` and `dev` stay long-lived. Delete a branch once it is merged.
 
 # 30. This file is for how to work, not what the framework is
 
