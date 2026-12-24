@@ -32,6 +32,8 @@ Dev output (lusia dev), one block per save:
   bundle    The bundler
   browser   From the publish until the page reports ready
   total     The build and publish, without wait and browser
+  slow      A page change or task over 100 ms, or scrolling under 50 fps. Alt+P in the page
+            opens the performance panel
 
 Startup (lusia dev header), with a detail line under each part:
   boot      Bun start, and the config read

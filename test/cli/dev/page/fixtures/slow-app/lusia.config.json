@@ -1,0 +1,1 @@
+{ "routes": { "/": "src/Home.lusia", "/slow": "src/Slow.lusia" }, "ssr": false }
