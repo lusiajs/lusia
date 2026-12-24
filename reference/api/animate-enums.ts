@@ -17,10 +17,38 @@ export const animateEnumEntries: ApiEntry[] = [
       "mode can also be a function (from, to, t, speed) => progress, for a custom change.",
     ],
     example: `import { ON, MIDWAY } from "lusiajs";\n\n<div animate={{ play: grow, on: ON.HOVER, midway: { mode: MIDWAY.WAIT } }}>...</div>`,
+    examples: [
+      {
+        title: "Own switch curve",
+        code: `import { ON } from "lusiajs";\n\n<div animate={{\n  play: grow,\n  on: ON.HOVER,\n  midway: { mode: (from, to, t) => (t < 100 ? from : to), duration: 100 },\n}}>...</div>`,
+      },
+    ],
+    options: [
+      {
+        name: "mode",
+        type: "MidwayMode | TurnFn",
+        default: "MIDWAY.SWITCH",
+        summary:
+          "What happens to a play that is running when a new one is asked for. A function gives its own progress.",
+      },
+      {
+        name: "duration",
+        type: "number",
+        default: "200",
+        summary: "Ms the switch takes. Shapes a switch that is not instant.",
+      },
+      {
+        name: "ease",
+        type: "[EaseStyle, Ease] | [EaseStyle] | [Ease]",
+        default: "[EASE.STYLE.CUBIC, EASE.INOUT]",
+        summary: "The easing of the switch.",
+      },
+    ],
     members: [
       {
         name: "SWITCH",
-        summary: "Switch at once from the current progress. The default.",
+        default: true,
+        summary: "Switch at once from the current progress.",
       },
       {
         name: "SWITCH_SMOOTH",
@@ -58,6 +86,20 @@ export const animateEnumEntries: ApiEntry[] = [
       "Default: start [EDGE.TOP, EDGE.BOTTOM], end [EDGE.BOTTOM, EDGE.TOP].",
     ],
     example: `<div animate={{ play: fadeOut, on: ON.SCROLL, options: { start: [EDGE.TOP, EDGE.CENTER], end: [EDGE.BOTTOM, EDGE.TOP] } }}>...</div>`,
+    options: [
+      {
+        name: "start",
+        type: "[EDGE, EDGE]",
+        default: "[EDGE.TOP, EDGE.BOTTOM]",
+        summary: "Where ON.SCROLL starts: [element edge, screen edge].",
+      },
+      {
+        name: "end",
+        type: "[EDGE, EDGE]",
+        default: "[EDGE.BOTTOM, EDGE.TOP]",
+        summary: "Where ON.SCROLL ends: [element edge, screen edge].",
+      },
+    ],
     members: [
       { name: "TOP", summary: "The top edge, 0." },
       { name: "CENTER", summary: "The middle, 0.5." },
@@ -77,48 +119,25 @@ export const animateEnumEntries: ApiEntry[] = [
       "ELEMENT reads the box as it is drawn now, so a transform moves the hover area with it.",
     ],
     example: `import { ON, HOVER_AREA, PRESET } from "lusiajs";\n\n<div animate={{ play: PRESET.ZOOM_IN, on: ON.HOVER, options: { area: HOVER_AREA.ELEMENT } }}>...</div>`,
+    options: [
+      {
+        name: "area",
+        type: "HoverArea",
+        default: "HOVER_AREA.FINAL",
+        summary:
+          "Where the hover is checked. FINAL reads the resting box, ELEMENT the box as drawn now.",
+      },
+    ],
     members: [
       {
         name: "FINAL",
-        summary: "The resting box, the box with no transform. The default.",
+        default: true,
+        summary: "The resting box, the box with no transform.",
       },
       {
         name: "ELEMENT",
         summary: "The box the element is drawn in right now.",
       },
     ],
-  },
-  {
-    id: "animate-options",
-    name: "options",
-    kind: "type",
-    group: "motion",
-    signature:
-      "options?: { margin?: number | string; amount?: number; reverse?: boolean } | { area?: HoverArea; inDelay?: number; outDelay?: number; out?: Keyframes; outDuration?: number } | { start?: [number, number]; end?: [number, number]; follow?: Variable<Element | null>; part?: [number, number] } | { animateSpace?: boolean }",
-    summary: "Options for the trigger an item uses. Each trigger accepts its own keys.",
-    bullets: [
-      'VIEW: margin (px or a CSS length such as "10%"), amount (share that must be visible, 0 to 1, default 0.15; an element bigger than the screen counts against the screen), reverse.',
-      "HOVER: area (HOVER_AREA.FINAL, the default, checks the resting box; HOVER_AREA.ELEMENT checks the box as it is drawn now), inDelay and outDelay (ms to wait after enter or leave), out (keyframes for leaving) and outDuration (ms, default the item duration).",
-      "SCROLL: start and end (each a pair [element edge, screen edge], default [EDGE.TOP, EDGE.BOTTOM] and [EDGE.BOTTOM, EDGE.TOP]) on the item's own box. follow: a variable of the element whose box is measured. Alone it is pinned to the screen; with start and end it runs from those points. part: [from, to] plays only that slice, without start and end.",
-      "DETACH and ATTACH: animateSpace, default false. See animateSpace.",
-      "Any other trigger that sets options is an error.",
-    ],
-    example: `<div animate={{\n  play: fadeUp,\n  on: ON.VIEW,\n  options: { margin: "10%", amount: 0.5, reverse: true },\n}}>...</div>`,
-  },
-  {
-    id: "animate-space",
-    name: "animateSpace",
-    kind: "type",
-    group: "motion",
-    signature: "options?: { animateSpace?: boolean }",
-    summary: "Slides the siblings into the space an element takes or frees, instead of a jump.",
-    bullets: [
-      "Only ATTACH and DETACH accept it. On any other trigger it is an unknown key and throws error L2012.",
-      "ATTACH: the siblings slide apart to open the space. DETACH: they slide closed to fill the space the element frees. false: they jump at once.",
-      "Default false for both. The first one found wins: options.animateSpace on the item, then animate.attach.animateSpace or animate.detach.animateSpace in the config, then the library default false.",
-      "The slide uses the same duration, delay and ease as the element's own animation. Several slides at once add up.",
-      "It needs a layout box. An element with display: none has no space to slide.",
-    ],
-    example: `<li animate={{ play: fadeOut, on: ON.DETACH, options: { animateSpace: true } }}>...</li>`,
   },
 ];

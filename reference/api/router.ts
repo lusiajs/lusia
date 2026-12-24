@@ -30,6 +30,7 @@ export const routerEntries: ApiEntry[] = [
       "Reactive: in markup it updates when the page changes.",
     ],
     example: `<script>\n  import { PATH } from "lusiajs";\n</script>\n\n<a href="/guide" aria-current={PATH.match("/guide") ? "page" : null}>Guide</a>`,
+    parameters: [{ name: "pattern", summary: "A route pattern such as /guide/:id, or *." }],
   },
   {
     id: "params",

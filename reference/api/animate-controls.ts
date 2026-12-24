@@ -20,7 +20,8 @@ export const animateControlEntries: ApiEntry[] = [
     members: [
       {
         name: "ATTACH",
-        summary: "Plays 0 to 1 once when attached. The default.",
+        default: true,
+        summary: "Plays 0 to 1 once when attached.",
       },
       {
         name: "DETACH",

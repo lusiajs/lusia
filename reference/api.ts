@@ -2,6 +2,7 @@ import type { ApiEntry } from "./api/types.ts";
 import { animateControlEntries } from "./api/animate-controls.ts";
 import { animateEnumEntries } from "./api/animate-enums.ts";
 import { animateOptionEntries } from "./api/animate-options.ts";
+import { animateTriggerOptionEntries } from "./api/animate-trigger-options.ts";
 import { animateTypeEntries } from "./api/animate-types.ts";
 import { componentFunctionEntries } from "./api/component-functions.ts";
 import { componentTagEntries } from "./api/component-tags.ts";
@@ -17,7 +18,15 @@ import { stylingEntries } from "./api/styling.ts";
 import { variableEntries } from "./api/variables.ts";
 import { variableTypeEntries } from "./api/variable-types.ts";
 
-export type { ApiEntry, ApiGroup, ApiKind, ApiMember } from "./api/types.ts";
+export type {
+  ApiEntry,
+  ApiExample,
+  ApiGroup,
+  ApiKind,
+  ApiMember,
+  ApiOption,
+  ApiParameter,
+} from "./api/types.ts";
 
 export const api: ApiEntry[] = [
   ...variableEntries,
@@ -33,6 +42,7 @@ export const api: ApiEntry[] = [
   ...animateOptionEntries,
   ...animateControlEntries,
   ...animateEnumEntries,
+  ...animateTriggerOptionEntries,
   ...animateTypeEntries,
   ...configEntries,
   ...screenEntries,

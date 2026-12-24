@@ -15,6 +15,7 @@ export const variableEntries: ApiEntry[] = [
       "Reads inside markup and variable.compute() are tracked.",
     ],
     example: `const count = variable(0);\ncount.value++;`,
+    parameters: [{ name: "initial", summary: "The first value. Any type." }],
   },
   {
     id: "variable-compute",
@@ -29,6 +30,12 @@ export const variableEntries: ApiEntry[] = [
       ".peek() reads it without subscribing to updates.",
     ],
     example: `const double = variable.compute(() => count.value * 2);`,
+    parameters: [
+      {
+        name: "fn",
+        summary: "Reads the variables it uses. Its return value is the computed value.",
+      },
+    ],
   },
   {
     id: "variable-auto-run",
@@ -44,6 +51,7 @@ export const variableEntries: ApiEntry[] = [
       "Inside a component's <script>, it stops when the component is removed.",
     ],
     example: `import { variable } from "lusiajs";\n\nconst count = variable(0);\n\nfunction logCount() {\n  console.log("count is", count.value);\n}\n\nconst stop = variable.autoRun(logCount);\ncount.value++; // logs again\nstop();`,
+    parameters: [{ name: "fn", summary: "Runs now, then each time a variable it read updates." }],
   },
   {
     id: "variable-watch",
@@ -60,6 +68,11 @@ export const variableEntries: ApiEntry[] = [
       "Inside a component's <script>, it stops when the component is removed.",
     ],
     example: `import { variable } from "lusiajs";\n\nconst first = variable("Ada");\nconst last = variable("Lovelace");\n\nconst stop = variable.watch([first, last], () => {\n  console.log("name is", first.value, last.value);\n});\nfirst.value = "Grace"; // logs again\nstop();`,
+    parameters: [
+      { name: "variables", summary: "The variables to watch. Only these cause a run." },
+      { name: "fn", summary: "Runs when one of them updates. Its own reads are not tracked." },
+      { name: "options", summary: "onInit: false skips the first run. Default true." },
+    ],
   },
   {
     id: "variable-instance-on-update",
@@ -76,5 +89,9 @@ export const variableEntries: ApiEntry[] = [
       "Inside a component's <script>, it stops when the component is removed.",
     ],
     example: `const count = variable(0);\n\nconst stop = count.onUpdate((now, before) => {\n  console.log(before, "to", now);\n}); // logs undefined to 0\ncount.value++; // logs 0 to 1\nstop();`,
+    parameters: [
+      { name: "fn", summary: "Gets the new value and the old one, undefined on the first run." },
+      { name: "options", summary: "onInit: false skips the first run. Default true." },
+    ],
   },
 ];

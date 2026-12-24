@@ -16,6 +16,12 @@ export const componentTagEntries: ApiEntry[] = [
       "Call it more than once to add more hooks. They run in call order.",
     ],
     example: `import { onAttach } from "lusiajs";\n\nonAttach((root) => {\n  const button = root.querySelector("button")!;\n  const add = () => console.log("clicked");\n  button.addEventListener("click", add);\n  return () => button.removeEventListener("click", add);\n});`,
+    parameters: [
+      {
+        name: "hook",
+        summary: "Runs after placement. Gets root, the node the component was placed in.",
+      },
+    ],
   },
   {
     id: "on-detach",
@@ -30,6 +36,9 @@ export const componentTagEntries: ApiEntry[] = [
       "Use it to clean up when the component leaves the page.",
     ],
     example: `import { onDetach } from "lusiajs";\n\nonDetach(() => console.log("gone"));`,
+    parameters: [
+      { name: "hook", summary: "Runs on detach. Gets root, the node the component was placed in." },
+    ],
   },
   {
     id: "component-tag",
