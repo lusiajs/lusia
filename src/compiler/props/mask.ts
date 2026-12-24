@@ -1,6 +1,27 @@
 import { skipNonCode } from "#compiler/hot/group.ts";
 
-const REGEX_AFTER = new Set(["(", ",", "=", ":", "[", "!", "&", "|", "?", "{", "}", ";", "+", "-", "*", "%", "<", ">", "~", "^"]);
+const REGEX_AFTER = new Set([
+  "(",
+  ",",
+  "=",
+  ":",
+  "[",
+  "!",
+  "&",
+  "|",
+  "?",
+  "{",
+  "}",
+  ";",
+  "+",
+  "-",
+  "*",
+  "%",
+  "<",
+  ">",
+  "~",
+  "^",
+]);
 const REGEX_KEYWORD = /\b(?:return|typeof|case|in|of|delete|void|throw|new)$/;
 const FLAG = /[\w$]/;
 
@@ -10,7 +31,7 @@ function blank(text: string): string {
 
 export function maskNonCode(text: string): string {
   let out = "";
-  for (let pos = 0; pos < text.length; ) {
+  for (let pos = 0; pos < text.length;) {
     const next = skipCode(text, pos);
     if (next === pos) {
       out += text.charAt(pos);

@@ -1,4 +1,4 @@
-import { startSizes, stopSizes } from "./layout-sizes.ts";
+import { layoutSizes } from "./layout-sizes.ts";
 
 const LISTEN_OPTIONS = { passive: true, capture: true };
 const LAYOUT_ATTRIBUTES = ["class", "hidden"];
@@ -15,7 +15,7 @@ export function startListening(onChange: () => void): void {
     attributes: true,
     attributeFilter: LAYOUT_ATTRIBUTES,
   });
-  startSizes(onChange);
+  layoutSizes.start(onChange);
 }
 
 export function stopListening(onChange: () => void): void {
@@ -23,5 +23,5 @@ export function stopListening(onChange: () => void): void {
   window.removeEventListener("resize", onChange, LISTEN_OPTIONS);
   mutations?.disconnect();
   mutations = undefined;
-  stopSizes();
+  layoutSizes.stop();
 }

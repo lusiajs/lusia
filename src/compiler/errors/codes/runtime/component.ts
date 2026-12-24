@@ -17,6 +17,10 @@ export const RUNTIME_COMPONENT_CODES = {
     message: "$event needs an element, not window or document",
     hint: "Pass an element, for example one from bind-element={el}, inside onAttach.",
   },
+  L2103: {
+    message: "listen() with EVENT.SCROLL has no $option option",
+    hint: "It gives how far the page or a box is scrolled. To follow one element through the screen, use animate with ON.SCROLL, or EVENT.VIEW.",
+  },
   L2079: {
     message: "listen() got an unknown event: $value",
     hint: 'Use an EVENT value, like EVENT.VIEW, or a DOM event name, like "click".',

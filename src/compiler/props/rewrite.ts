@@ -11,7 +11,24 @@ export interface PropRule {
 const WORD = /[\w$]+/y;
 const WORD_START = /[A-Za-z_$]/;
 const WORD_CHAR = /[\w$]/;
-const OBJECT_AFTER = new Set(["(", ",", "=", ":", "[", "?", "+", "-", "*", "%", "!", "&", "|", "^", "~", "<"]);
+const OBJECT_AFTER = new Set([
+  "(",
+  ",",
+  "=",
+  ":",
+  "[",
+  "?",
+  "+",
+  "-",
+  "*",
+  "%",
+  "!",
+  "&",
+  "|",
+  "^",
+  "~",
+  "<",
+]);
 const KEYWORD_BEFORE_OBJECT = /\b(?:return|yield)$/;
 
 /** Rewrites one markup expression. A `{` at its start opens an object, never a block. */
@@ -23,7 +40,7 @@ export function rewriteProps(code: string, rule: PropRule): string {
   if (rule.names.size === 0) return code;
   let out = "";
   const brackets: boolean[] = [];
-  for (let pos = 0; pos < code.length; ) {
+  for (let pos = 0; pos < code.length;) {
     const ch = code.charAt(pos);
     if (ch === "`") {
       const template = rewriteTemplate(code, pos, rule);
@@ -57,7 +74,11 @@ export function rewriteProps(code: string, rule: PropRule): string {
   return out;
 }
 
-function rewriteTemplate(code: string, start: number, rule: PropRule): { text: string; end: number } {
+function rewriteTemplate(
+  code: string,
+  start: number,
+  rule: PropRule,
+): { text: string; end: number } {
   let text = "`";
   let pos = start + 1;
   while (pos < code.length && code.charAt(pos) !== "`") {
@@ -76,7 +97,13 @@ function rewriteTemplate(code: string, start: number, rule: PropRule): { text: s
   return { text: text + "`", end: pos + 1 };
 }
 
-function wordText(code: string, pos: number, word: string, brackets: boolean[], rule: PropRule): string {
+function wordText(
+  code: string,
+  pos: number,
+  word: string,
+  brackets: boolean[],
+  rule: PropRule,
+): string {
   if (!rule.names.has(word) || isPropertyAccess(code, pos)) return word;
   if (isKeyName(code, pos, word)) return word;
   const before = code.charAt(lastSignificant(code, pos));

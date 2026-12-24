@@ -29,7 +29,9 @@ describe("TRY and an img with parts", () => {
 
   test("one line is split like IF and ELSE", async () => {
     const out = await formatLusia(
-      "<TRY><p>a</p><CATCH><p>b</p></TRY>\n<img src={a}>\n<p>next</p>\n", parts);
+      "<TRY><p>a</p><CATCH><p>b</p></TRY>\n<img src={a}>\n<p>next</p>\n",
+      parts,
+    );
     expect(out).toContain("<CATCH>");
     expect(out).toContain("</TRY>");
     expect(out).not.toContain("</CATCH>");

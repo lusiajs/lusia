@@ -10,8 +10,7 @@ export interface PropDef {
 }
 
 export type PropsBinding =
-  | { kind: "object"; name: string }
-  | { kind: "destructure"; names: string[] };
+  { kind: "object"; name: string } | { kind: "destructure"; names: string[] };
 
 export interface PropsCall {
   start: number;
@@ -33,7 +32,7 @@ const CLOSERS = new Set([")", "]", "}"]);
 
 export function findPropsCall(script: string): PropsCall | undefined {
   let depth = 0;
-  for (let pos = 0; pos < script.length; ) {
+  for (let pos = 0; pos < script.length;) {
     const next = skipNonCode(script, pos);
     if (next !== pos) {
       pos = next;
@@ -105,7 +104,7 @@ function splitMembers(body: string): string[] {
   let angles = 0;
   let inType = true;
   let memberStart = 0;
-  for (let pos = 0; pos < body.length; ) {
+  for (let pos = 0; pos < body.length;) {
     const next = skipNonCode(body, pos);
     if (next !== pos) {
       pos = next;
@@ -120,7 +119,8 @@ function splitMembers(body: string): string[] {
       angles = 0;
       inType = true;
     } else if (depth === 0 && inType && ch === "<") angles++;
-    else if (depth === 0 && inType && ch === ">" && body.charAt(pos - 1) !== "=" && angles > 0) angles--;
+    else if (depth === 0 && inType && ch === ">" && body.charAt(pos - 1) !== "=" && angles > 0)
+      angles--;
     else if (depth === 0 && inType && isAssign(body, pos)) inType = false;
     pos++;
   }
@@ -149,7 +149,9 @@ function parseMember(raw: string): PropDef | undefined {
 function buildProp(head: RegExpExecArray, rest: string): PropDef {
   const name = head[1] ?? head[2] ?? head[3]!;
   const equals = assignIndex(rest);
-  const typeText = rest.startsWith(":") ? rest.slice(1, equals === -1 ? undefined : equals).trim() : "";
+  const typeText = rest.startsWith(":")
+    ? rest.slice(1, equals === -1 ? undefined : equals).trim()
+    : "";
   const valueText = equals === -1 ? "" : rest.slice(equals + 1).trim();
   const prop: PropDef = { name };
   if (head[4]) prop.optional = true;
@@ -161,7 +163,7 @@ function buildProp(head: RegExpExecArray, rest: string): PropDef {
 }
 
 function assignIndex(text: string): number {
-  for (let pos = 0; pos < text.length; ) {
+  for (let pos = 0; pos < text.length;) {
     const next = skipNonCode(text, pos);
     if (next !== pos) {
       pos = next;
@@ -182,7 +184,7 @@ function literalChoices(type: string): string[] | undefined {
 
 function stripComments(text: string): string {
   let out = "";
-  for (let pos = 0; pos < text.length; ) {
+  for (let pos = 0; pos < text.length;) {
     const next = skipNonCode(text, pos);
     if (next === pos) {
       out += text.charAt(pos);

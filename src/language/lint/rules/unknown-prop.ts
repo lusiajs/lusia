@@ -4,7 +4,10 @@ import type { LintContext, LintFinding } from "../types.ts";
 
 export function unknownProp(context: LintContext): LintFinding[] {
   return componentAttributes(context)
-    .filter(({ declared, attribute }) => !declared.some((prop) => prop.name === componentPropName(attribute.name)))
+    .filter(
+      ({ declared, attribute }) =>
+        !declared.some((prop) => prop.name === componentPropName(attribute.name)),
+    )
     .map(({ component, attribute }) => unknownFinding(component, attribute.name, attribute.offset));
 }
 

@@ -27,7 +27,7 @@ function startsStatement(code: string, pos: number): boolean {
 /** The end of a type alias: a `;`, or a line end that does not continue into a union or intersection. */
 function aliasEnd(code: string, start: number): number {
   let depth = 0;
-  for (let pos = start; pos < code.length; ) {
+  for (let pos = start; pos < code.length;) {
     const next = skipCode(code, pos);
     if (next !== pos) {
       pos = next;
