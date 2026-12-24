@@ -10,6 +10,8 @@ export {
 export { bindListen } from "./listen/bind-listen.ts";
 export type { Binder, Cleanup } from "./dom/template/bindings.ts";
 export { bindComponent, defineComponent } from "./dom/component/component.ts";
+export { bindTry } from "./dom/blocks/try.ts";
+export { bindImage } from "./dom/blocks/image.ts";
 export { componentTimers } from "./dom/component/timers.ts";
 export type { Host } from "./dom/component/component.ts";
 export { bindContent } from "./dom/component/content.ts";

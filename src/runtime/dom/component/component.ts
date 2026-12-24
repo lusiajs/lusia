@@ -122,15 +122,22 @@ export function defineComponent(
     }
     injectStyle(id, css);
     const cleanups: Cleanup[] = [];
-    const { fragment, attachHooks } = renderWith(render, host, cleanups, leaves);
-    const nodes = [...fragment.childNodes];
-    parent.insertBefore(fragment, anchor);
-    runAttach(attachHooks, parent, cleanups);
-    attachHead(options.head, host, cleanups, leaves);
-    return () => {
+    let nodes: ChildNode[] = [];
+    const remove = (): void => {
       for (const cleanup of cleanups) cleanup();
       for (const node of nodes) node.remove();
     };
+    try {
+      const { fragment, attachHooks } = renderWith(render, host, cleanups, leaves);
+      nodes = [...fragment.childNodes];
+      parent.insertBefore(fragment, anchor);
+      runAttach(attachHooks, parent, cleanups);
+      attachHead(options.head, host, cleanups, leaves);
+    } catch (error) {
+      remove();
+      throw error;
+    }
+    return remove;
   });
 }
 

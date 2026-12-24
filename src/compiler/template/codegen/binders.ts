@@ -2,6 +2,7 @@ import { markedCode } from "#compiler/sourcemap/marker.ts";
 import { trailingArg, type GenContext } from "./context.ts";
 import { attrValue, elementBinder } from "./element.ts";
 import { eachBinder, forBinder, ifBinder } from "./blocks.ts";
+import { imageBinder, tryBinder } from "./guards.ts";
 import { ownClassNames } from "../../style/scope-classes.ts";
 import type { ComponentBinding } from "../types/component.ts";
 import type { HtmlBinding } from "../types/html.ts";
@@ -70,6 +71,10 @@ function binderOf(binding: Binding, ctx: GenContext): string {
       return eachBinder(binding, ctx);
     case "for":
       return forBinder(binding, ctx);
+    case "try":
+      return tryBinder(binding, ctx);
+    case "image":
+      return imageBinder(binding, ctx);
   }
 }
 

@@ -8,6 +8,7 @@ import { atBlockBoundary, blockOpenAt, failBoundary, readBlock } from "../blocks
 import { Cursor } from "./cursor.ts";
 import { CONTENT_TAG, claimContent } from "./content.ts";
 import { componentBinding } from "./component.ts";
+import { pairedImages, readImageParts } from "./image.ts";
 import { readComponentChildren } from "./children.ts";
 import { withScopeClass } from "../marking.ts";
 import type { ScanScope } from "./scope.ts";
@@ -94,6 +95,12 @@ class TemplateScanner {
     if (isComponent) this.addComponent(name, attrs, selfClosing, start);
     else if (isTextElement(name) && !selfClosing) this.addTextElement(name, attrs, start);
     else this.addElement(name, attrs, selfClosing);
+    if (this.scope.images.has(start)) this.addImageParts(start);
+  }
+
+  private addImageParts(start: number): void {
+    this.bindings.push(readImageParts(this.cursor, start, (close) => this.scanUntil(close)));
+    this.html += `<!--${TEXT_MARKER}-->`;
   }
 
   private addContent(start: number): void {
@@ -143,9 +150,11 @@ class TemplateScanner {
   }
 
   private readChildren(name: string, start: number): Template | undefined {
-    const scanChildren = (close: string) =>
-      new TemplateScanner(this.cursor, this.scope, close).scanBody();
-    return readComponentChildren(this.cursor, name, start, scanChildren);
+    return readComponentChildren(this.cursor, name, start, (close) => this.scanUntil(close));
+  }
+
+  private scanUntil(close: string): Template {
+    return new TemplateScanner(this.cursor, this.scope, close).scanBody();
   }
 }
 
@@ -158,7 +167,12 @@ export function compileTemplate(
   classes = "",
 ): Template {
   const cursor = new Cursor(markup, file, startLine);
-  const scope: ScanScope = { components, contentUsed: false, classes };
+  const scope: ScanScope = {
+    components,
+    contentUsed: false,
+    images: pairedImages(markup),
+    classes,
+  };
   const template = new TemplateScanner(cursor, scope).scanBody();
   if (cursor.pos < markup.length) failBoundary(cursor);
   return template;

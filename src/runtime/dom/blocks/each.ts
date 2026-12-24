@@ -5,6 +5,7 @@ import { variable, type Variable } from "../../variable/variable.ts";
 import { runtimeError, withWhere } from "../../errors.ts";
 import type { Cleanup } from "../template/bindings.ts";
 import type { Leave } from "../component/leave.ts";
+import { renderOrClean } from "./clean.ts";
 import { mountBefore, moveBefore, type Mount } from "./mount.ts";
 import { Outlet } from "./outlet.ts";
 import { rowsThatStay } from "./stay.ts";
@@ -126,7 +127,9 @@ class EachBlock {
     const leaves: Leave[] = [];
     const indexVariable = this.spec.indexed ? variable(index) : undefined;
     const itemVariable = variable(item);
-    const fragment = this.spec.render(key, itemVariable, indexVariable, cleanups, leaves);
+    const fragment = renderOrClean(cleanups, () =>
+      this.spec.render(key, itemVariable, indexVariable, cleanups, leaves),
+    );
     const row: Row = {
       ...mountBefore(anchor, fragment, cleanups, leaves),
       item: itemVariable,
@@ -157,8 +160,6 @@ export function bindEach(
     ),
   );
   const block = new EachBlock(marker, { ...spec, render }, leaves);
-  cleanups.push(
-    watch(() => block.update(listOf(spec.read()))),
-    () => block.dispose(),
-  );
+  cleanups.push(() => block.dispose());
+  cleanups.push(watch(() => block.update(listOf(spec.read()))));
 }
