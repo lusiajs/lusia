@@ -75,4 +75,59 @@ export const flowEntries: ApiEntry[] = [
     ],
     example: `<script>\n  import { variable } from "lusiajs";\n\n  const rows = variable(3);\n</script>\n\n<FOR {i} from={0} to={rows.value}>\n  <p>Row {i + 1}</p>\n</FOR>`,
   },
+  {
+    id: "try",
+    name: "<TRY>",
+    kind: "markup",
+    group: "flow",
+    signature: "<TRY> ... <CATCH as={error}> ... </TRY>",
+    summary:
+      "Shows its content. If the content crashes, shows CATCH instead, and the rest of the page keeps working.",
+    bullets: [
+      "It works like try and catch in JavaScript, but for what is on the page, not for the code in your functions.",
+      "Caught: an error while the content or a component inside it is created, while an {expression} inside it updates, and when the code of a lazy component cannot load.",
+      "Not caught: an error in a click handler, in setTimeout, or in a promise such as fetch. Use try and catch in that function, set a variable, and show it with <IF>.",
+      "After a crash all the content of TRY is removed, and CATCH stays. To try again, hide the TRY and show it again, for example with an <IF> around it.",
+      "Put a TRY around each part that may fail, such as one card or one chart. The error is also written to the browser console, so you can still see it.",
+    ],
+    example: `<script>\n  import { variable } from "lusiajs";\n\n  const user = variable({ name: "Ada" });\n\n  function breakIt() {\n    user.value = null;\n  }\n</script>\n\n<button onclick={breakIt}>Break the card</button>\n\n<TRY>\n  <p>Hello {user.value.name}</p>\n<CATCH as={error}>\n  <p>This card stopped: {error.message}</p>\n</TRY>\n\n<p>The rest of the page still works.</p>`,
+    examples: [
+      {
+        title: "An error TRY does not catch",
+        code: `<script>\n  import { variable } from "lusiajs";\n\n  const failed = variable(false);\n\n  async function save() {\n    try {\n      await fetch("/api/save", { method: "POST" });\n    } catch {\n      failed.value = true;\n    }\n  }\n</script>\n\n<button onclick={save}>Save</button>\n<IF {failed}>\n  <p>Could not save. Try again.</p>\n</IF>`,
+      },
+    ],
+  },
+  {
+    id: "catch",
+    name: "<CATCH>",
+    kind: "markup",
+    group: "flow",
+    signature: "<CATCH as={error}>",
+    summary: "What to show after a crash in a TRY, or when an image cannot load.",
+    bullets: [
+      "Goes inside a <TRY>, before its </TRY>, or inside an <img>, before its </img>. Has no closing tag.",
+      "as={name} names the error, so you can show {name.message}. It is optional. In an <img> there is no error to name.",
+      "Every TRY needs a CATCH.",
+      "A crash inside CATCH itself goes to the TRY around it. With none, the error is thrown as usual.",
+    ],
+    example: `<script>\n  function readPrice() {\n    throw new Error("No price");\n  }\n</script>\n\n<TRY>\n  <p>{readPrice()}</p>\n<CATCH as={error}>\n  <p>{error.message}</p>\n</TRY>`,
+  },
+  {
+    id: "img-loading",
+    name: "<img> loading",
+    kind: "markup",
+    group: "flow",
+    signature: "<img src={url}> <FALLBACK> ... </FALLBACK> <CATCH> ... </img>",
+    summary:
+      "Shows something in place of an image while it loads, and something else when it fails.",
+    bullets: [
+      "FALLBACK shows until the image has loaded. CATCH shows when it cannot load. Use one or both, with FALLBACK first.",
+      "Write </img> only when the image has a FALLBACK or a CATCH. A plain <img> stays as it is.",
+      "Both can hold components, {expressions} and events. The FALLBACK at the top level of a file is for the component's own code, and holds plain elements only.",
+      "A new src starts again with FALLBACK. With no CATCH, a failed image shows its alt text.",
+      "Give the FALLBACK the size of the image, so the page does not jump when it loads.",
+    ],
+    example: `<script>\n  import { variable } from "lusiajs";\n\n  const url = variable("/cat.jpg");\n</script>\n\n<img src={url} alt="A cat" width="320" height="200">\n  <FALLBACK>\n    <p>Loading the picture</p>\n  </FALLBACK>\n  <CATCH>\n    <p>The picture is missing</p>\n</img>`,
+  },
 ];
