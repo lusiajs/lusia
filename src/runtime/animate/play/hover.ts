@@ -6,7 +6,7 @@ import type { HoverRead } from "../options/hover-options.ts";
 import type { Timing } from "../options/options.ts";
 import { midwayDefault } from "../options/midway-options.ts";
 import { Player } from "./player.ts";
-import { restBox } from "./rest-box.ts";
+import { restBox } from "../measure/rest-box.ts";
 
 interface HoverState {
   /** True between enter and leave. Touch toggles it, so it is the single source of truth. */

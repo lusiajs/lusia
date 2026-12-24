@@ -20,6 +20,8 @@ interface Watched {
   glide: Glide;
   key: LayoutKey;
   rect: Box;
+  /** False until the element is connected and measured: a detached element has no place yet. */
+  placed: boolean;
   /** A change was seen this frame and the glide starts in the write phase. */
   pending: boolean;
   once: boolean;
@@ -44,12 +46,13 @@ export function watchLayout(
     glide: newGlide(spec),
     key: { x: 0, y: 0, width: 0, height: 0 },
     rect: newBox(),
+    placed: el.isConnected,
     pending: false,
     once,
     spent: false,
     onChange,
   };
-  measureBox(el, item.key, item.rect);
+  if (item.placed) measureBox(el, item.key, item.rect);
   copyBox(item.glide.view, item.rect);
   watched.add(item);
   observeSize(item.el);
@@ -71,6 +74,10 @@ function frame(): void {
 }
 
 function readItem(item: Watched): void {
+  if (!item.placed) {
+    readFirstPlace(item);
+    return;
+  }
   const { el, glide, rect } = item;
   // The glide owns width and height; the write phase puts its size back this frame.
   if (glide.active && glide.spec.mode.size) showLayoutSize(glide, el);
@@ -83,6 +90,14 @@ function readItem(item: Watched): void {
   // The offsets are free of transforms, so another animation's scale cannot skew the target size.
   glide.to.width = probe.width;
   glide.to.height = probe.height;
+}
+
+/** The first connected place is the baseline, so an element added to the page does not glide in from (0, 0). */
+function readFirstPlace(item: Watched): void {
+  if (!item.el.isConnected) return;
+  item.placed = true;
+  measureBox(item.el, item.key, item.rect);
+  copyBox(item.glide.view, item.rect);
 }
 
 function writeItem(item: Watched, now: number): void {

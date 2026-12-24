@@ -32,21 +32,27 @@ type Axis = "width" | "height";
 function mount(
   item: Omit<AnimateItem, "play"> = {},
   box: Box = { x: 100, y: 40, width: 200, height: 50 },
-  attach = false,
+  attach = true,
 ) {
   const el = document.createElement("div");
   const layout = { ...box };
+  // A detached element has no layout: its offsets and rect are all 0, as in a browser.
+  const placed = () => el.isConnected;
   if (attach) document.body.appendChild(el);
   Object.defineProperties(el, {
-    offsetLeft: { get: () => layout.x, configurable: true },
-    offsetTop: { get: () => layout.y, configurable: true },
-    offsetWidth: { get: () => Math.round(usedSize(el, layout.width, "width")), configurable: true },
+    offsetLeft: { get: () => (placed() ? layout.x : 0), configurable: true },
+    offsetTop: { get: () => (placed() ? layout.y : 0), configurable: true },
+    offsetWidth: {
+      get: () => (placed() ? Math.round(usedSize(el, layout.width, "width")) : 0),
+      configurable: true,
+    },
     offsetHeight: {
-      get: () => Math.round(usedSize(el, layout.height, "height")),
+      get: () => (placed() ? Math.round(usedSize(el, layout.height, "height")) : 0),
       configurable: true,
     },
   });
   el.getBoundingClientRect = () => {
+    if (!placed()) return { left: 0, top: 0, width: 0, height: 0 } as DOMRect;
     const { tx, ty, sx, sy } = written(el);
     const width = usedSize(el, layout.width, "width");
     const height = usedSize(el, layout.height, "height");
@@ -72,6 +78,12 @@ function mount(
       Object.assign(layout, next);
       document.dispatchEvent(new Event("scroll"));
       advance(ms || 0.001);
+    },
+    /** Adds the element to the page and runs the frame that the attach requests. happy-dom does not fire MutationObserver. */
+    join: () => {
+      document.body.appendChild(el);
+      document.dispatchEvent(new Event("scroll"));
+      advance(16);
     },
     run: (ms: number) => advance(ms),
     translate: () => written(el),
@@ -342,6 +354,35 @@ describe("ON.MOVE_OR_RESIZE", () => {
     const before = view.visualLeft();
     view.change({ x: 0 }, 0);
     expect(view.visualLeft()).toBeCloseTo(before, 1);
+  });
+});
+
+describe("ON.MOVE before the element joins the page", () => {
+  test("its first place is the baseline: no glide from the page corner", () => {
+    const view = mount({ on: ON.MOVE }, { x: 100, y: 3000, width: 200, height: 50 }, false);
+    view.join();
+    expect(view.el.style.getPropertyValue("translate")).toBe("");
+    expect(view.visualLeft()).toBe(100);
+    view.run(400);
+    expect(view.el.style.getPropertyValue("translate")).toBe("");
+  });
+
+  test("a move after it joins still glides", () => {
+    const view = mount({ on: ON.MOVE }, { x: 100, y: 3000, width: 200, height: 50 }, false);
+    view.join();
+    view.change({ y: 2000 }, 0);
+    expect(view.translate().ty).toBeCloseTo(1000);
+  });
+
+  test("the first join does not spend once", () => {
+    const view = mount(
+      { on: ON.MOVE, once: true },
+      { x: 100, y: 3000, width: 200, height: 50 },
+      false,
+    );
+    view.join();
+    view.change({ y: 2000 }, 0);
+    expect(view.translate().ty).toBeCloseTo(1000);
   });
 });
 
