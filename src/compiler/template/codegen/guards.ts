@@ -7,7 +7,7 @@ const PARAMS = "__cleanups, __leaves";
 const DEFAULT_ERROR = "__error";
 
 export function tryBinder({ body, error, caught }: TryBinding, ctx: GenContext): string {
-  const renderCatch = ctx.body(caught, `${error ?? DEFAULT_ERROR}, ${PARAMS}`);
+  const renderCatch = ctx.body(caught, `${error?.code ?? DEFAULT_ERROR}, ${PARAMS}`);
   return `(__node, __cleanups, __leaves) => __bindTry(__node, ${ctx.body(body, PARAMS)}, ${renderCatch}, __cleanups, __leaves)`;
 }
 

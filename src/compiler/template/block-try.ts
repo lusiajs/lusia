@@ -21,7 +21,7 @@ export function readTry(c: Cursor, body: BodyReader): TryBinding {
   const caught = body();
   failCatchClose(c);
   expectClose(c, "TRY", start);
-  return { kind: "try", body: tried, error: attrExpression(attrs, "as")?.code, caught };
+  return { kind: "try", body: tried, error: attrExpression(attrs, "as"), caught };
 }
 
 /** `</CATCH>` is a likely slip, so it gets its own message. */

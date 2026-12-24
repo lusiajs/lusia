@@ -71,6 +71,24 @@ describe("props() prop reads", () => {
     expect(error.message).toBe("`label` is a prop, so it can't be declared again");
   });
 
+  test("props are live inside TRY, CATCH and the parts of an img", () => {
+    const source = script(`const { label } = props(class {\n  label = "New";\n});`).replace(
+      "<p>x</p>",
+      `<TRY><p>{label + 1}</p><CATCH><p>{label + 2}</p></TRY>
+<img src="a.png"><FALLBACK><p>{label + 3}</p></FALLBACK><CATCH><p>{label + 4}</p></img>`,
+    );
+    const { code } = compile(source, FILE);
+    for (const part of [1, 2, 3, 4]) expect(code).toContain(`__props.label + ${part}`);
+  });
+
+  test("an error name in CATCH that reuses a prop is an error", () => {
+    const source = script(`const { label } = props(class {\n  label = "New";\n});`).replace(
+      "<p>x</p>",
+      "<TRY>a<CATCH as={label}>{label}</TRY>",
+    );
+    expect(catchError(() => compile(source, FILE)).code).toBe("L1056");
+  });
+
   test("a loop name that reuses a prop is an error", () => {
     const source = script(`const { label } = props(class {\n  label = "New";\n});`).replace(
       "<p>x</p>",

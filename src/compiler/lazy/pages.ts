@@ -1,5 +1,6 @@
 import type { LusiaImport } from "../parse/imports.ts";
-import type { Binding, Template } from "../template/types/template.ts";
+import type { Template } from "../template/types/template.ts";
+import { childTemplates } from "../template/child-templates.ts";
 import { namesToSplit } from "./plan.ts";
 import type { LazyOptions } from "./options.ts";
 
@@ -20,20 +21,6 @@ function pathTest(code: string): Pick<PathBlock, "pattern" | "exact"> | undefine
   const match = PATH_MATCH.exec(code);
   if (match) return { pattern: match[1]!, exact: false };
   return undefined;
-}
-
-function childTemplates(binding: Binding): Template[] {
-  switch (binding.kind) {
-    case "if":
-      return binding.branches.map((branch) => branch.body);
-    case "each":
-    case "for":
-      return [binding.body];
-    case "component":
-      return binding.children ? [binding.children] : [];
-    default:
-      return [];
-  }
 }
 
 function componentNames(template: Template): string[] {
