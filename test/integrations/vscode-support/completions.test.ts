@@ -349,12 +349,13 @@ describe("flow and element completions", () => {
     expect(flow.find((item) => item.label === "IF")?.insertText).toBe("IF {$1}>\n\t$0\n</IF>");
   });
 
-  test("offers as, index and key inside EACH", () => {
+  test("offers as, index, key and lazy inside EACH", () => {
     const text = "<EACH {todos} ";
     expect(completionsAt(text, text.length, noProps).map((item) => item.label)).toEqual([
       "as",
       "index",
       "key",
+      "lazy",
     ]);
   });
 

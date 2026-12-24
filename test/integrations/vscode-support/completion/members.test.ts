@@ -32,13 +32,18 @@ describe("memberItems", () => {
     expect(items[0]?.detail).toBe(computedType[0] ?? "");
     expect(items[2]?.detail).toBe(computedType[1] ?? "");
   });
-
 });
 
 describe("namespaceMemberItems", () => {
   test("lists the functions under variable.", () => {
     const items = namespaceMemberItems("variable");
-    expect(items.map((item) => item.label)).toEqual(["compute", "autoRun", "watch", "setGlobal", "getGlobal"]);
+    expect(items.map((item) => item.label)).toEqual([
+      "compute",
+      "autoRun",
+      "watch",
+      "setGlobal",
+      "getGlobal",
+    ]);
     expect(items[0]).toMatchObject({
       kind: "function",
       insertText: "compute",

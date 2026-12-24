@@ -4,7 +4,7 @@ import { BIND_NAME, FORM_TAGS, isBindName } from "../bind.ts";
 import { isEventName, isListenName } from "../events.ts";
 import type { AttrBinding } from "../types/attribute.ts";
 
-export type AttrKind = "expression" | "identifier" | "text" | "value";
+export type AttrKind = "expression" | "identifier" | "text" | "value" | "flag";
 
 export const USE = "use";
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
@@ -52,6 +52,7 @@ export function blockCheck(tag: string, kinds: ReadonlyMap<string, AttrKind>): A
     const kind = kinds.get(attr.name);
     if (!kind) failUnknownAttr(tag, attr.name, kinds.size === 0, fail);
     if (previous.some((other) => other.name === attr.name)) fail("L1021", { attr: attr.name });
+    if (kind === "flag") return checkFlag(attr, fail);
     if (kind === "identifier") checkIdentifier(attr, fail);
     else if (kind === "text" || kind === "value") checkFilled(attr, kind, fail);
     else if (expressionOf(attr) === undefined) fail("L1022", { attr: attr.name });
@@ -61,6 +62,10 @@ export function blockCheck(tag: string, kinds: ReadonlyMap<string, AttrKind>): A
 function failUnknownAttr(tag: string, attr: string, takesNone: boolean, fail: Fail): never {
   if (takesNone) fail("L1019", { tag });
   fail("L1020", { tag, attr });
+}
+
+function checkFlag(attr: AttrBinding, fail: Fail): void {
+  if (attr.parts.length > 0) fail("L1069", { attr: attr.name });
 }
 
 /** `text` is plain text only. `value` is plain text or an expression. */

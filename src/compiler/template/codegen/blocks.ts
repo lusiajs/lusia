@@ -29,7 +29,7 @@ export function eachBinder(binding: EachBinding, ctx: GenContext): string {
   const where = ctx.whereOf(binding.key ?? binding.list);
   const whereField = where === undefined ? "" : `where: ${where}, `;
   const indexed = binding.index !== undefined;
-  return `(__node, __cleanups, __leaves) => __bindEach(__node, {\n  read: () => ${ctx.read(binding.list)},\n  render: ${render},\n  ${key}${whereField}indexed: ${indexed},\n}, __cleanups, __leaves)`;
+  return `(__node, __cleanups, __leaves) => ${binding.lazy ? "__bindLazyEach" : "__bindEach"}(__node, {\n  read: () => ${ctx.read(binding.list)},\n  render: ${render},\n  ${key}${whereField}indexed: ${indexed},\n}, __cleanups, __leaves)`;
 }
 
 function boundOf(expr: Expr | undefined, fallback: string, ctx: GenContext): string {

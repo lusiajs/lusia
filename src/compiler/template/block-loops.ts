@@ -12,6 +12,7 @@ const EACH_ATTRS: ReadonlyMap<string, AttrKind> = new Map([
   ["as", "identifier"],
   ["index", "identifier"],
   ["key", "expression"],
+  ["lazy", "flag"],
 ]);
 const FOR_ATTRS: ReadonlyMap<string, AttrKind> = new Map([
   ["from", "expression"],
@@ -31,6 +32,7 @@ export function readEach(c: Cursor, body: BodyReader): EachBinding {
     item: attrExpression(attrs, "as")?.code,
     index: attrExpression(attrs, "index")?.code,
     key: attrExpression(attrs, "key"),
+    lazy: attrs.some((attr) => attr.name === "lazy") || undefined,
     body: template,
   };
 }

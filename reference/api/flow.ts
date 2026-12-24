@@ -61,6 +61,22 @@ export const flowEntries: ApiEntry[] = [
     example: `<script>\n  import { variable } from "lusiajs";\n\n  const todos = variable([\n    { id: 1, title: "Write docs" },\n    { id: 2, title: "Ship" },\n  ]);\n\n  function remove(id: number) {\n    todos.value = todos.value.filter((todo) => todo.id !== id);\n  }\n</script>\n\n<ul>\n  <EACH {todos} as={todo} index={i} key={todo.id}>\n    <li>{i.value + 1}. {todo.title} <button onclick={() => remove(todo.id)}>Remove</button></li>\n  </EACH>\n</ul>`,
   },
   {
+    id: "each-lazy",
+    name: "<EACH lazy>",
+    kind: "markup",
+    group: "flow",
+    signature: "<EACH {rows} as={row} key={row.id} lazy> ... </EACH>",
+    summary: "Creates only the rows near the screen, so a list of 100,000 rows opens at once.",
+    bullets: [
+      "Add lazy to the EACH. There is no size to write: it measures the rows, and they can have different heights.",
+      "It follows the page, or the box around the list that scrolls. New rows are ready about one screen ahead.",
+      "A row that scrolls away is removed, and is created again when it comes back. Keep what must stay, such as an open state, in your list.",
+      "Add key when the list can update. Then rows that are added above do not move what the reader sees.",
+      "Use it for one row per line, from about 1,000 rows. Find in the browser (Ctrl+F) sees only the rows that exist, and a page made on the server has the first 30.",
+    ],
+    example: `<script>\n  const rows = Array.from({ length: 100_000 }, (_, id) => ({ id, text: "Message " + id }));\n</script>\n\n<div class="box">\n  <EACH {rows} as={row} key={row.id} lazy>\n    <p>{row.text}</p>\n  </EACH>\n</div>\n\n<style scoped>\n  .box {\n    height: 300px;\n    overflow: auto;\n  }\n</style>`,
+  },
+  {
     id: "for",
     name: "<FOR>",
     kind: "markup",
