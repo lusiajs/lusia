@@ -3,6 +3,7 @@ import { componentFrom, type Component, type Host, type Place } from "../compone
 import type { Leave } from "../component/leave.ts";
 import { runtimeError } from "../../errors.ts";
 import { memoizeLoad, whenIdle, whenNear, type LazyLoad } from "./lazy-load.ts";
+import type { ChunkLoader } from "./chunk-load.ts";
 import { placementPrefetch } from "./placement-prefetch.ts";
 import { placeServerLoad } from "./lazy-server.ts";
 import { keepPlace } from "../hot/owner.ts";
@@ -12,7 +13,7 @@ export type { LazyLoad } from "./lazy-load.ts";
 export type LazyPrefetch = "idle" | "view" | "none";
 
 interface Loader {
-  fetch: () => Promise<Component>;
+  fetch: ChunkLoader<Component>;
   fallback: Component | undefined;
   prefetch: LazyPrefetch;
   remember: (component: Component) => void;
@@ -26,19 +27,19 @@ export function lazyComponent(
   fallback: Component | undefined,
   prefetch: LazyPrefetch,
 ): Component {
-  const fetch = memoizeLoad(load);
+  const chunk = memoizeLoad(load);
   let loaded: Component | undefined;
   const loader: Loader = {
-    fetch,
+    fetch: chunk,
     fallback,
     prefetch,
     remember: (component) => {
       loaded = component;
     },
   };
-  if (prefetch === "idle") whenIdle(() => void fetch().catch(() => {}));
+  if (prefetch === "idle") whenIdle(() => chunk.prefetch());
   const place: Place = (parent, anchor, host, leaves) => {
-    if (isServerRender()) return placeServerLoad(fetch, parent, anchor, host, leaves);
+    if (isServerRender()) return placeServerLoad(chunk.load, parent, anchor, host, leaves);
     const prefetch = placementPrefetch(host.scope, loader.prefetch);
     if (loaded && prefetch !== "view") return loaded.place(parent, anchor, host, leaves);
     return placeLoading(loader, prefetch, parent, anchor, host, leaves);
@@ -82,7 +83,7 @@ function placeLoading(
   const show = () => {
     sentinel?.remove();
     sentinel = undefined;
-    loader.fetch().then(
+    loader.fetch.load().then(
       (component) => {
         loader.remember(component);
         if (detached) return;

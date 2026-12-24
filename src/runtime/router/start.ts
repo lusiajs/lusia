@@ -5,6 +5,7 @@ import { pathState } from "./location.ts";
 import { routeKeys } from "./params.ts";
 import { followLinks } from "./links.ts";
 import { scrollToHash } from "./scroll.ts";
+import { createChunkLoader } from "../dom/lazy/chunk-load.ts";
 
 export type RoutePages = Record<string, () => Promise<{ default: Component }>>;
 
@@ -12,6 +13,9 @@ export type RoutePages = Record<string, () => Promise<{ default: Component }>>;
 export function startRoutes(pages: RoutePages, target: Element): Promise<void> {
   const keys = Object.keys(pages);
   routeKeys.set(keys);
+  const chunks = Object.fromEntries(
+    keys.map((key) => [key, createChunkLoader(() => pages[key]!().then((page) => page.default))]),
+  );
   let current: Instance | undefined;
   let navigation = 0;
 
@@ -28,11 +32,11 @@ export function startRoutes(pages: RoutePages, target: Element): Promise<void> {
       await detachCurrent();
       return;
     }
-    const loaded = await pages[route.key]?.();
-    if (id !== navigation || !loaded) return;
+    const page = await chunks[route.key]?.load();
+    if (id !== navigation || !page) return;
     await detachCurrent();
     if (id !== navigation) return;
-    current = attachPage(loaded.default, target);
+    current = attachPage(page, target);
     scrollToHash();
   }
 

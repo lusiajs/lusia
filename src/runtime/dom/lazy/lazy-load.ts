@@ -1,20 +1,10 @@
 import type { Component } from "../component/component.ts";
+import { createChunkLoader, type ChunkLoader } from "./chunk-load.ts";
 
 export type LazyLoad = () => Promise<{ default: Component }>;
 
-/** Starts the import once. A failed import is cleared, so a later try starts it again. */
-export function memoizeLoad(load: LazyLoad): () => Promise<Component> {
-  let pending: Promise<Component> | undefined;
-  return () => {
-    pending ??= load().then(
-      (module) => module.default,
-      (error: unknown) => {
-        pending = undefined;
-        throw error;
-      },
-    );
-    return pending;
-  };
+export function memoizeLoad(load: LazyLoad): ChunkLoader<Component> {
+  return createChunkLoader(() => load().then((module) => module.default));
 }
 
 export function whenIdle(task: () => void): void {
