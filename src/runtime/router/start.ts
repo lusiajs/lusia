@@ -4,7 +4,7 @@ import { findRoute } from "./find.ts";
 import { pathState } from "./location.ts";
 import { routeKeys } from "./params.ts";
 import { followLinks } from "./links.ts";
-import { scrollToHash } from "./scroll.ts";
+import { cancelHashScroll, scrollToHash } from "./scroll.ts";
 
 export type RoutePages = Record<string, () => Promise<{ default: Component }>>;
 
@@ -23,6 +23,7 @@ export function startRoutes(pages: RoutePages, target: Element): Promise<void> {
 
   async function show(path: string): Promise<void> {
     const id = ++navigation;
+    cancelHashScroll();
     const route = findRoute(keys, path);
     if (!route) {
       await detachCurrent();
