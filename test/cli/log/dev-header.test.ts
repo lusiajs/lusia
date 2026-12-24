@@ -82,4 +82,17 @@ describe("formatHeader", () => {
     expect(colored).toContain("\x1b[");
     expect(stripAnsi(colored)).toContain("➜  Local    http://localhost:3000/");
   });
+
+  test("shows the notice under the URLs", () => {
+    const lines = stripAnsi(
+      formatHeader({
+        ...HEADER,
+        urls: [{ label: "Local", url: "http://localhost:3001/" }],
+        notice: "Port 3000 is in use. Using 3001 instead.",
+        color: false,
+      }),
+    ).split("\n");
+    const urlRow = lines.findIndex((line) => line.includes("http://localhost:3001/"));
+    expect(lines[urlRow + 2]).toContain("Port 3000 is in use. Using 3001 instead.");
+  });
 });

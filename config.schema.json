@@ -48,7 +48,7 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 65535,
-          "description": "Dev server port. Default: 3000"
+          "description": "Dev server port. Default: 3000, or the next free port when 3000 is taken. A port set here is never moved."
         }
       }
     },

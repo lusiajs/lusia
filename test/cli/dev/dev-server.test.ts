@@ -14,6 +14,7 @@ async function runServer(body: string): Promise<unknown> {
     const server = createDevServer({
       dir: "/",
       port: 0,
+      portChosen: true,
       onReady: (ms) => readies.push(typeof ms),
       onBrowserError: (error) => browserErrors.push(error),
     });

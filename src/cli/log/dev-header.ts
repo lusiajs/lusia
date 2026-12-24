@@ -15,6 +15,8 @@ export interface HeaderOptions {
   startup: StartupSteps;
   /** One detail line per part, shown under the part. */
   details: StartupDetails;
+  /** A line under the URLs, such as the port that was in use. */
+  notice?: string;
   /** Shows only the total row. */
   quiet: boolean;
   watching: string;
@@ -50,6 +52,7 @@ export function formatHeader(header: HeaderOptions): string {
   const rows = [
     "",
     ...header.urls.map((item) => formatUrlRow(item, header.color)),
+    ...(header.notice ? ["", `   ${header.notice}`] : []),
     "",
     watchingRow(header),
     "",

@@ -4,6 +4,7 @@ import { startDev } from "#cli/dev/dev.ts";
 const dev = await startDev({
   dir: Bun.argv[2]!,
   port: 0,
+  portChosen: true,
   lazy: { mode: "smart", prefetch: "idle" },
   cache: cacheOf({}, false),
 });

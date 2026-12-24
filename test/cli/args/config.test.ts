@@ -60,6 +60,14 @@ describe("readConfig", () => {
     });
   });
 
+  test("a dev.port in the config is a chosen port, so it is not moved", async () => {
+    const command = await parseCommand(
+      ["dev", appWith(JSON.stringify({ dev: { port: 4000 } }))],
+      {},
+    );
+    expect(command).toMatchObject({ name: "dev", port: 4000, portChosen: true });
+  });
+
   test("a JSON file with animate names loads the values", async () => {
     const config = await readConfig(
       appWith(JSON.stringify({ animate: { duration: 500, midway: { mode: "WAIT" } } })),

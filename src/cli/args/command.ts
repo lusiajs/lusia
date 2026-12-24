@@ -23,6 +23,8 @@ export type Command =
       name: "dev";
       dir: string;
       port: number;
+      /** Set by --port, $PORT or dev.port. A taken chosen port stops the dev server. */
+      portChosen: boolean;
       quiet: boolean;
       lazy: LazySettings;
       animate: AnimateConfig;
