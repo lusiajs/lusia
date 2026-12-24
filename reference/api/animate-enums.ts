@@ -8,7 +8,8 @@ export const animateEnumEntries: ApiEntry[] = [
     group: "motion",
     signature:
       "const MIDWAY: { readonly SWITCH: MidwayMode; readonly SWITCH_SMOOTH: MidwayMode; readonly SWITCH_STOP: MidwayMode; readonly WAIT: MidwayMode; readonly RESTART: MidwayMode; readonly JUMP_TO_END: MidwayMode; readonly KEEP_CURRENT: MidwayMode }",
-    summary: "What happens when a new play is asked for while one is still running.",
+    summary:
+      "What happens when a new play is asked for while one is still running. ON.MOVE and ON.RESIZE glides ignore it: they always keep their speed.",
     bullets: [
       "Set it in an object: midway: { mode: MIDWAY.WAIT }. A bare MIDWAY member is an error.",
       "mode, duration (in ms, default 200) and ease are all optional. duration and ease shape a switch.",

@@ -26,6 +26,7 @@ export function bindGlideTarget(
   el: HTMLElement,
   target: Source,
   spec: GlideSpec,
+  refresh: () => void,
   cleanups: Cleanup[],
 ): void {
   const item: Gliding = { el, glide: newGlide(spec) };
@@ -33,7 +34,9 @@ export function bindGlideTarget(
   const stop = watch(() => {
     const value = unwrap(target);
     untrack(() => {
-      if (started) glideTo(item, value);
+      if (!started) return;
+      refresh();
+      glideTo(item, value);
     });
   });
   started = true;
@@ -48,7 +51,7 @@ function glideTo(item: Gliding, value: unknown): void {
   const now = performance.now();
   startGlide(glide, el, now);
   if (prefersReducedMotion()) {
-    stepGlide(glide, el, now + glide.spec.delay + glide.spec.duration);
+    stepGlide(glide, el, now + glide.delay + glide.duration);
     return;
   }
   gliding.add(item);

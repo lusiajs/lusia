@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { chromium, type Browser, type Page } from "playwright";
 import { fileURLToPath } from "node:url";
 
-// Each test documents how a known limit of ON.MOVE behaves on this branch (issue #70).
+// What a glide does when it is interrupted, and what it ignores (issue #70).
 const launch = await chromium
   .launch({ executablePath: process.env.LUSIA_CHROMIUM || undefined })
   .then((browser) => ({ browser, reason: "" }))
@@ -43,8 +43,8 @@ const LIST = `
     <div class="row" id="r3"></div>
   </div>`;
 
-suite("known limits of ON.MOVE on this branch", () => {
-  test("a change mid-glide restarts the speed at rest", async () => {
+suite("ON.MOVE glides", () => {
+  test("a change mid-glide keeps the speed and bends to the new slot", async () => {
     const page = await openPage(LIST);
     try {
       const result = await page.evaluate(async () => {
@@ -80,8 +80,9 @@ suite("known limits of ON.MOVE on this branch", () => {
       const meanBefore = before.reduce((sum, step) => sum + step, 0) / before.length;
       const meanAfter = after.reduce((sum, step) => sum + step, 0) / after.length;
       expect(meanBefore).toBeGreaterThan(1);
-      expect(meanAfter).toBeLessThan(meanBefore / 2);
-      // Present behaviour: the row still reaches its new slot (top of the list, y = 100).
+      expect(meanAfter).toBeGreaterThan(meanBefore / 2);
+      // It never runs far past the slots of the list, and it ends exactly on its new one.
+      expect(Math.max(...result.tops)).toBeLessThan(300);
       expect(Math.round(result.final)).toBe(100);
     } finally {
       await page.close();
@@ -124,7 +125,7 @@ suite("known limits of ON.MOVE on this branch", () => {
     }
   });
 
-  test("a duration read from a variable is read once, when the item is bound", async () => {
+  test("a duration read from a variable is read at each glide", async () => {
     const page = await openPage(LIST);
     try {
       const elapsed = await page.evaluate(async () => {
@@ -138,7 +139,7 @@ suite("known limits of ON.MOVE on this branch", () => {
           [],
         );
         await new Promise((resolve) => setTimeout(resolve, 100));
-        // Changed after bind: a glide that read it again would finish in about 100 ms.
+        // Updated after bind: the glide takes about 100 ms and not 800 ms.
         (window as any).speed = 100;
         const start = performance.now();
         list.appendChild(row);
@@ -154,7 +155,7 @@ suite("known limits of ON.MOVE on this branch", () => {
         });
         return performance.now() - start;
       });
-      expect(elapsed).toBeGreaterThan(600);
+      expect(elapsed).toBeLessThan(500);
     } finally {
       await page.close();
     }
