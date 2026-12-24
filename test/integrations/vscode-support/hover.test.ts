@@ -181,7 +181,8 @@ describe("hover for script names", () => {
   });
 
   test("shows the enum entry in a markup expression under the script's alias", () => {
-    const text = '<script>\nimport { EASE as Ease } from "lusiajs";\n</script>\n<p>{Ease.STYLE.QUART}</p>';
+    const text =
+      '<script>\nimport { EASE as Ease } from "lusiajs";\n</script>\n<p>{Ease.STYLE.QUART}</p>';
     expect(apiId(hoverAt(text, text.lastIndexOf("QUART") + 2, noProps))).toBe("ease");
   });
 
