@@ -12,12 +12,13 @@ export interface MarkupBlock {
 }
 
 export interface Markers {
-  /** The markup without <FALLBACK>, <head>, <NO_LAZY /> and <NO_SSR />. Their lines stay as line breaks. */
+  /** The markup without <FALLBACK>, <head> and the hints such as <NO_LAZY />. Their lines stay as line breaks. */
   markup: string;
   fallback: MarkupBlock | null;
   head: MarkupBlock | null;
   nolazy: boolean;
   nossr: boolean;
+  embed: boolean;
 }
 
 interface Span {
@@ -27,9 +28,17 @@ interface Span {
 
 const FALLBACK = "FALLBACK";
 const HEAD = "head";
-const NO_LAZY = "NO_LAZY";
-const NO_SSR = "NO_SSR";
+/** Tags that only set a flag, with the errors for a second one and for one with children. */
+const HINTS = {
+  NO_LAZY: { twice: "L1040", notEmpty: "L1041" },
+  NO_SSR: { twice: "L1052", notEmpty: "L1053" },
+  EMBED: { twice: "L1070", notEmpty: "L1071" },
+} as const;
 const OLD_NO_LAZY = "NOLAZY";
+function isHint(name: string): name is keyof typeof HINTS {
+  return Object.hasOwn(HINTS, name);
+}
+
 const EVENT_ATTR = /\son[a-z]+=\{/;
 
 function failAt(
@@ -78,7 +87,7 @@ function blockAt(
 }
 
 /**
- * Removes <FALLBACK>, <head>, <NO_LAZY /> and <NO_SSR /> from the markup and checks them. Only top-level markers are allowed.
+ * Removes <FALLBACK>, <head> and the hints from the markup and checks them. Only top-level markers are allowed.
  * A FALLBACK that starts an <img> belongs to the image, so it stays.
  */
 export function extractMarkers(markup: string, file: string): Markers {
@@ -87,8 +96,7 @@ export function extractMarkers(markup: string, file: string): Markers {
   const removed: Span[] = [];
   let fallback: MarkupBlock | null = null;
   let head: MarkupBlock | null = null;
-  let nolazy = false;
-  let nossr = false;
+  const hints = new Set<string>();
   let depth = 0;
   for (let i = 0; i < tags.length; i++) {
     const tag = tags[i]!;
@@ -116,23 +124,25 @@ export function extractMarkers(markup: string, file: string): Markers {
       i = close;
     } else if (tag.name === OLD_NO_LAZY && depth === 0) {
       throw failAt(markup, file, tag.start, "L1050");
-    } else if (tag.name === NO_LAZY) {
-      if (depth > 0) throw failAt(markup, file, tag.start, "L1038", { tag: NO_LAZY });
-      if (nolazy) throw failAt(markup, file, tag.start, "L1040");
-      if (!tag.selfClosing) throw failAt(markup, file, tag.start, "L1041");
-      nolazy = true;
-      removed.push({ start: tag.start, end: tag.end });
-    } else if (tag.name === NO_SSR) {
-      if (depth > 0) throw failAt(markup, file, tag.start, "L1038", { tag: NO_SSR });
-      if (nossr) throw failAt(markup, file, tag.start, "L1052");
-      if (!tag.selfClosing) throw failAt(markup, file, tag.start, "L1053");
-      nossr = true;
+    } else if (isHint(tag.name)) {
+      const { name } = tag;
+      if (depth > 0) throw failAt(markup, file, tag.start, "L1038", { tag: name });
+      if (hints.has(name)) throw failAt(markup, file, tag.start, HINTS[name].twice);
+      if (!tag.selfClosing) throw failAt(markup, file, tag.start, HINTS[name].notEmpty);
+      hints.add(name);
       removed.push({ start: tag.start, end: tag.end });
     } else {
       depth = nextDepth(depth, tag);
     }
   }
-  return { markup: blank(markup, removed), fallback, head, nolazy, nossr };
+  return {
+    markup: blank(markup, removed),
+    fallback,
+    head,
+    nolazy: hints.has("NO_LAZY"),
+    nossr: hints.has("NO_SSR"),
+    embed: hints.has("EMBED"),
+  };
 }
 
 function checkFallbackContent(

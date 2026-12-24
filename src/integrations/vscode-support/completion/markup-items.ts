@@ -17,6 +17,7 @@ const FLOW_TAGS: Record<string, string> = {
   HTML: "Insert an expression as HTML",
   FALLBACK: "Shown while this component's code or an img loads",
   NO_LAZY: "Keep this component in the file that imports it",
+  EMBED: "Show this component before the JavaScript loads",
   NO_SSR: "Skip this component when pages are built on the server",
 };
 
@@ -35,6 +36,7 @@ const FLOW_TAG_BODIES: Record<string, string> = {
   HTML: "HTML>{$1}</HTML>",
   FALLBACK: "FALLBACK>\n\t$0\n</FALLBACK>",
   NO_LAZY: "NO_LAZY />",
+  EMBED: "EMBED />",
   NO_SSR: "NO_SSR />",
 };
 

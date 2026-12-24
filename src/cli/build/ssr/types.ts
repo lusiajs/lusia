@@ -15,8 +15,8 @@ export interface RenderRequest {
   urlPath: string;
   /** Absolute page file for every route key, so the router matches as it does in the browser. */
   pages: Record<string, string>;
-  /** The built index.html that the page starts from. */
-  indexPath: string;
+  /** The built index.html that the page starts from. Without it, the page starts empty. */
+  indexPath?: string;
   settings: RenderSettings;
   /** The only env values the render sees, the same ones client code gets. */
   env: Record<string, string>;
