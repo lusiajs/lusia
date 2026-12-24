@@ -42,6 +42,8 @@ const FLOW_TAGS: ReadonlyMap<string, TokenType> = new Map([
   ["IF", "lusiaBranch"],
   ["ELSEIF", "lusiaBranch"],
   ["ELSE", "lusiaBranch"],
+  ["TRY", "lusiaBranch"],
+  ["CATCH", "lusiaBranch"],
   ["EACH", "lusiaLoop"],
   ["FOR", "lusiaLoop"],
   ["CONTENT", "lusiaSlot"],
@@ -52,6 +54,7 @@ const FLOW_TAGS: ReadonlyMap<string, TokenType> = new Map([
 ]);
 const BLOCK_ATTRIBUTES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["EACH", new Set(["as", "index", "key"])],
+  ["CATCH", new Set(["as"])],
   ["FOR", new Set(["from", "to", "step"])],
 ]);
 const ENUM_NAMES = ["EVENT", "ON", "SCREEN", "EASE", "EDGE", "PRESET"];
@@ -95,7 +98,12 @@ function tagNameToken(
 }
 
 /** `<` or `</` before a flow tag name, and its `>` or `/>`, take the tag's color. */
-function flowBracketTokens(markup: string, open: number, nameStart: number, type: TokenType): RawToken[] {
+function flowBracketTokens(
+  markup: string,
+  open: number,
+  nameStart: number,
+  type: TokenType,
+): RawToken[] {
   const tokens = [token(open, nameStart - open, type)];
   const end = tagEnd(markup, open);
   if (end === -1) return tokens;

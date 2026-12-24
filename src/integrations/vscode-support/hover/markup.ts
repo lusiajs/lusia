@@ -36,6 +36,8 @@ const FLOW_TAG_IDS: Record<string, string> = {
   IF: "if",
   ELSEIF: "elseif",
   ELSE: "else",
+  TRY: "try",
+  CATCH: "catch",
   EACH: "each",
   FOR: "for",
   CONTENT: "content",
@@ -46,7 +48,7 @@ const FLOW_TAG_IDS: Record<string, string> = {
 };
 
 const FLOW_TAG_NAME =
-  /<\/?(IF|ELSEIF|ELSE|EACH|FOR|CONTENT|HTML|FALLBACK|NO_LAZY|NO_SSR)(?=[\s/>])/g;
+  /<\/?(IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|CONTENT|HTML|FALLBACK|NO_LAZY|NO_SSR)(?=[\s/>])/g;
 
 function flowTagHover(text: string, offset: number): HoverResult | undefined {
   for (const match of text.matchAll(FLOW_TAG_NAME)) {
