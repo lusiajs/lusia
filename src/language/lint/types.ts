@@ -15,6 +15,10 @@ export const LINT_RULE_CODES = [
   "bind-target",
   "unused-class",
   "untyped-class",
+  "image-alt",
+  "click-element",
+  "button-name",
+  "input-label",
 ] as const;
 
 export type LintRuleCode = (typeof LINT_RULE_CODES)[number];

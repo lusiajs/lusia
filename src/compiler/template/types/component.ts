@@ -14,6 +14,9 @@ export interface ComponentBind {
 export interface ComponentBinding {
   kind: "component";
   name: string;
+  /** The 1-based position of the tag in the .lusia file. */
+  line: number;
+  column: number;
   /** Set by `<COMPONENT {current} />`: the component to show, chosen while the app runs. */
   chosen?: Expr;
   props: AttrBinding[];

@@ -57,6 +57,7 @@ export type Command =
       cache: boolean;
       indentScriptAndStyle: boolean;
     }
+  | { name: "check"; dir: string; quiet: boolean }
   | {
       name: "lint";
       paths: string[];

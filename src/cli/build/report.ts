@@ -41,14 +41,19 @@ function formatSize(bytes: number): string {
 
 /** Left-aligns the first column and right-aligns the rest. The first row is the header. */
 export function formatTable(rows: string[][]): string {
+  const lines = alignRows(rows);
+  const rule = "-".repeat(lines[0]!.length);
+  return [lines[0], rule, ...lines.slice(1, -1), rule, lines.at(-1)].join("\n");
+}
+
+/** One aligned line per row, with no rules and no total line. */
+export function alignRows(rows: string[][]): string[] {
   const widths = rows[0]!.map((_, column) =>
     Math.max(...rows.map((row) => row[column]?.length ?? 0)),
   );
-  const lines = rows.map((row) =>
+  return rows.map((row) =>
     row.map((cell, column) => alignCell(cell, widths[column]!, column)).join("  "),
   );
-  const rule = "-".repeat(lines[0]!.length);
-  return [lines[0], rule, ...lines.slice(1, -1), rule, lines.at(-1)].join("\n");
 }
 
 function alignCell(cell: string, width: number, column: number): string {

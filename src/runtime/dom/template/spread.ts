@@ -3,6 +3,7 @@ import { runtimeError } from "../../errors.ts";
 import { watch } from "../../variable/graph.ts";
 import { unwrap } from "../../variable/reactive.ts";
 import { bindEvent, setAttribute, type Cleanup } from "./bindings.ts";
+import { styleSetter } from "./style-object.ts";
 import { withInheritedClasses } from "./classes.ts";
 
 type Handler = (event: unknown) => void;
@@ -20,12 +21,15 @@ export function bindSpread(
   cleanups: Cleanup[],
 ): void {
   const handlers = new Map<string, Handler | undefined>();
+  const setStyle = styleSetter(el);
   let shown: Record<string, unknown> = {};
 
   const setKey = (name: string, value: unknown): void => {
     if (EVENT.test(name) && (typeof value === "function" || handlers.has(name))) {
       if (!handlers.has(name)) listenOnce(name);
       handlers.set(name, typeof value === "function" ? (value as Handler) : undefined);
+    } else if (name === "style") {
+      setStyle(value);
     } else if (typeof value !== "function") {
       setAttribute(el, name, name === "class" ? withInheritedClasses(value, classes) : value);
     }

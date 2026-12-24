@@ -92,6 +92,8 @@ describe("compileTemplate component tags", () => {
     expect(bindings).toEqual([
       {
         kind: "component",
+        line: 1,
+        column: 1,
         name: "badge",
         props: [
           { name: "title", parts: [{ code: "name", line: 1, column: 15 }] },
@@ -114,6 +116,8 @@ describe("compileTemplate component tags", () => {
     expect(bindings).toEqual([
       {
         kind: "component",
+        line: 1,
+        column: 4,
         name: "badge",
         props: [{ name: "label", parts: ["x"] }],
         binds: [],
@@ -133,7 +137,9 @@ describe("compileTemplate component tags", () => {
 
   test("lowercase component name matches the import name", () => {
     const { bindings } = compileTemplate("<badge />", FILE, 1, new Set(["badge"]));
-    expect(bindings).toEqual([{ kind: "component", name: "badge", props: [], binds: [] }]);
+    expect(bindings).toEqual([
+      { kind: "component", line: 1, column: 1, name: "badge", props: [], binds: [] },
+    ]);
   });
 
   test("unknown tags stay plain HTML", () => {
@@ -147,6 +153,8 @@ describe("compileTemplate component tags", () => {
     expect(bindings).toEqual([
       {
         kind: "component",
+        line: 1,
+        column: 1,
         name: "badge",
         props: [{ name: "label", parts: [{ code: "count", line: 1, column: 16 }, " new"] }],
         binds: [],

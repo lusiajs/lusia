@@ -105,7 +105,8 @@ export async function runBuild(options: BuildOptions): Promise<number> {
   steps.total = now() - started;
 
   const rows = await fileRows(outdir);
-  if (!options.quiet) process.stdout.write(`${formatBuildSteps(steps)}\n\n`);
+  if (options.quiet) return 0;
+  process.stdout.write(`${formatBuildSteps(steps)}\n\n`);
   process.stdout.write(`${formatReport(rows)}\n`);
   log.info(`built ${rows.length} files into ${relative(process.cwd(), outdir) || "."}`);
   return 0;

@@ -2,6 +2,7 @@ import type * as TypeScript from "typescript";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseLusiaImports } from "#language/parse/imports.ts";
+import { loadTypeScript } from "../utils/load-typescript.ts";
 import {
   compilerOptions,
   namedImports,
@@ -19,15 +20,6 @@ export interface LintDocument {
 export interface ClassTypes {
   ts: TypeScriptModule;
   program: () => TypeScript.Program;
-}
-
-/** TypeScript is an optional peer. Without it, class types stay unknown. */
-async function loadTypeScript(): Promise<TypeScriptModule | undefined> {
-  try {
-    return await import("typescript");
-  } catch {
-    return undefined;
-  }
 }
 
 export async function loadClassTypes(documents: LintDocument[]): Promise<ClassTypes | undefined> {

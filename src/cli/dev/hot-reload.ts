@@ -1,3 +1,4 @@
+import { PERFORMANCE_TAG, REPORT_EVENT } from "./performance-script.ts";
 import { RUNTIME_PATH } from "../build/runtime-module.ts";
 
 export const RELOAD_PATH = "/__lusia/reload";
@@ -152,11 +153,12 @@ const CLIENT_CODE = `
   });
   window.addEventListener("error", reportWindowError);
   window.addEventListener("unhandledrejection", reportRejection);
+  window.addEventListener("${REPORT_EVENT}", function (event) { sendReport(JSON.stringify(event.detail)); });
   connect();
 })();
 `;
 
-const CLIENT_TAG = `<script>${CLIENT_CODE}</script>`;
+const CLIENT_TAG = `<script>${CLIENT_CODE}</script>${PERFORMANCE_TAG}`;
 
 export function withHotReload(html: string): string {
   if (html.includes("</body>")) return html.replace("</body>", () => `${CLIENT_TAG}</body>`);

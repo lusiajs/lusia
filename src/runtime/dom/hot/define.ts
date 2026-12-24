@@ -16,6 +16,7 @@ import {
   type Definition,
   type HotInstance,
 } from "./instance.ts";
+import { timeComponent } from "./component-time.ts";
 import { definitionOf, setDefinition } from "./registry.ts";
 
 export interface HotComponent extends Component {
@@ -23,12 +24,17 @@ export interface HotComponent extends Component {
   readonly definition: Definition;
 }
 
+export interface HotOptions extends ComponentOptions {
+  /** The .lusia file, for the performance panel. */
+  file?: string;
+}
+
 // Instances look up the latest definition by id, so hot swaps reach old imports.
 export function hotComponent(
   id: string,
   css: string,
   render: Render,
-  options: ComponentOptions = {},
+  options: HotOptions = {},
 ): HotComponent {
   const definition: Definition = { css, render, head: options.head };
   if (!definitionOf(id)) setDefinition(id, definition);
@@ -37,7 +43,9 @@ export function hotComponent(
     if (options.noSsr && isServerRender()) {
       return placeSkipped(options.fallback, parent, anchor, host, leaves);
     }
-    const instance = mountComponent(id, host, leaves, parent, anchor);
+    const instance = timeComponent(options.file ?? id, () =>
+      mountComponent(id, host, leaves, parent, anchor),
+    );
     return () => unmountInstance(instance);
   };
 

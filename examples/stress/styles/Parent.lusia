@@ -2,7 +2,7 @@
   import { attach, onAttach, type Instance } from "lusiajs";
   import Child from "./Child.lusia";
 
-  onAttach((root: Element) => {
+  onAttach((root) => {
     const child: Instance = attach(Child, root.querySelector(".slot")!);
     return () => child.detach();
   });
