@@ -211,6 +211,58 @@ describe("flow and bind-value lint rules", () => {
     expect(codes(source)).not.toContain("scroll-old-form");
   });
 
+  test("scroll-old-form ignores start and end outside an animate options object", () => {
+    const source = `<script>
+import { ON } from "lusiajs";
+const range = { start: 5, end: 10 };
+</script>
+<div animate={{ on: ON.SCROLL, options: { start: [EDGE.TOP, EDGE.BOTTOM] } }}>x</div>`;
+    expect(codes(source)).not.toContain("scroll-old-form");
+  });
+
+  test("scroll-old-form flags an old form in a script const used as animate", () => {
+    const source = `<script>
+import { ON } from "lusiajs";
+const fade = { on: ON.SCROLL, options: { start: 0.2 } };
+</script>
+<div animate={fade}>x</div>`;
+    expect(codes(source).filter((code) => code === "scroll-old-form")).toHaveLength(1);
+  });
+
+  test("scroll-old-form reports a script const once when it is used twice", () => {
+    const source = `<script>
+import { ON } from "lusiajs";
+const fade = { on: ON.SCROLL, options: { end: 0.9 } };
+</script>
+<div animate={fade}>x</div>
+<p animate={fade}>y</p>`;
+    expect(codes(source).filter((code) => code === "scroll-old-form")).toHaveLength(1);
+  });
+
+  test("scroll-old-form flags an old form in listen options for EVENT.SCROLL", () => {
+    const source = `<script>
+import { listen, EVENT } from "lusiajs";
+listen(el, EVENT.SCROLL, fn, { start: 0.2 });
+</script>`;
+    expect(codes(source)).toContain("scroll-old-form");
+  });
+
+  test("scroll-old-form accepts the pair form in listen options", () => {
+    const source = `<script>
+import { listen, EVENT, EDGE } from "lusiajs";
+listen(el, EVENT.SCROLL, fn, { start: [EDGE.TOP, EDGE.BOTTOM] });
+</script>`;
+    expect(codes(source)).not.toContain("scroll-old-form");
+  });
+
+  test("scroll-old-form ignores listen options for other events", () => {
+    const source = `<script>
+import { listen, EVENT } from "lusiajs";
+listen(el, EVENT.VIEW, fn, { start: 0.2 });
+</script>`;
+    expect(codes(source)).not.toContain("scroll-old-form");
+  });
+
   test("scroll-old-form ignores files without ON.SCROLL", () => {
     expect(codes("<div animate={{ on: ON.VIEW, options: { start: 0.2 } }}>")).not.toContain(
       "scroll-old-form",
