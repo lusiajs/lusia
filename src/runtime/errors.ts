@@ -1,6 +1,6 @@
 // Relative imports: the runtime ships to apps, where the @compiler alias does not resolve.
-import { lusiaError, type Values } from "../compiler/errors/create.ts";
-import type { ErrorCodeName } from "../compiler/errors/codes.ts";
+import { errorFrom, type Values } from "../compiler/errors/fill.ts";
+import { RUNTIME_CODES } from "../compiler/errors/codes/runtime.ts";
 import { parseWhere } from "../compiler/errors/where.ts";
 import type { LusiaError } from "../compiler/errors/error.ts";
 
@@ -28,10 +28,14 @@ function locationOf(key: string | undefined): string | undefined {
   return where;
 }
 
-export function runtimeError(code: ErrorCodeName, values?: Values, key?: string): LusiaError {
+export function runtimeError(
+  code: keyof typeof RUNTIME_CODES,
+  values?: Values,
+  key?: string,
+): LusiaError {
   const at = locationOf(key);
-  if (at === undefined) return lusiaError(code, values);
-  const error = lusiaError(code, values, parseWhere(at));
+  if (at === undefined) return errorFrom(RUNTIME_CODES[code], code, values);
+  const error = errorFrom(RUNTIME_CODES[code], code, values, parseWhere(at));
   error.message = `${error.message} (${at})`;
   return error;
 }
