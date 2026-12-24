@@ -1,0 +1,22 @@
+<script>
+  import { ON } from "lusiajs";
+
+  // Each item fades in and drifts as the page scrolls past it.
+  const drift = {
+    on: ON.SCROLL,
+    play: {
+      0: { opacity: 0, translate: "0px -20px" },
+      1: { opacity: 1, translate: "0px 20px" },
+    },
+  };
+</script>
+
+<li class="item" animate={drift}>Item</li>
+
+<style>
+  .item {
+    height: 20px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.8rem;
+  }
+</style>
