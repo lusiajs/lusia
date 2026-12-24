@@ -28,9 +28,8 @@ export function swapStyle(id: string, css: string): void {
 }
 
 function swapInstance(instance: HotInstance, definition: Definition): void {
-  const [self, ...descendants] = snapshotTree(instance);
-  beginSwap(descendants);
-  instance.restore = self!.values;
+  beginSwap(descendantsOf(instance).sort(inPageOrder).map(snapshot));
+  instance.restore = valuesOf(instance);
   try {
     replaceRendering(instance, renderInstance(instance, definition));
   } finally {
@@ -38,10 +37,22 @@ function swapInstance(instance: HotInstance, definition: Definition): void {
   }
 }
 
-function snapshotTree(instance: HotInstance, out: Snapshot[] = []): Snapshot[] {
-  out.push({ id: instance.id, values: valuesOf(instance) });
-  for (const child of instance.children) snapshotTree(child, out);
+function descendantsOf(instance: HotInstance, out: HotInstance[] = []): HotInstance[] {
+  for (const child of instance.children) {
+    out.push(child);
+    descendantsOf(child, out);
+  }
   return out;
+}
+
+// Later branches are created out of order, so the page order is the one a new render repeats.
+function inPageOrder(first: HotInstance, second: HotInstance): number {
+  const position = first.start.compareDocumentPosition(second.start);
+  return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+}
+
+function snapshot(instance: HotInstance): Snapshot {
+  return { id: instance.id, keys: instance.keys, values: valuesOf(instance) };
 }
 
 function valuesOf(instance: HotInstance): Restore {

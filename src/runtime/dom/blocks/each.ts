@@ -1,5 +1,6 @@
 import { untrack, watch } from "../../variable/graph.ts";
 import { keepScope } from "../../config/scope.ts";
+import { inRow, keepPlace } from "../hot/owner.ts";
 import { variable, type Variable } from "../../variable/variable.ts";
 import { runtimeError, withWhere } from "../../errors.ts";
 import type { Cleanup } from "../template/bindings.ts";
@@ -23,6 +24,9 @@ export interface EachSpec {
   where?: string;
 }
 
+type KeyedRender = (key: unknown, ...args: Parameters<RowRender>) => DocumentFragment;
+type KeyedSpec = Omit<EachSpec, "render"> & { render: KeyedRender };
+
 interface Row extends Mount {
   item: Variable<unknown>;
   key: unknown;
@@ -41,7 +45,7 @@ class EachBlock {
 
   constructor(
     private readonly marker: Comment,
-    private readonly spec: EachSpec,
+    private readonly spec: KeyedSpec,
     leaves: Leave[],
   ) {
     this.outlet = new Outlet(leaves);
@@ -104,7 +108,7 @@ class EachBlock {
     const leaves: Leave[] = [];
     const indexVariable = this.spec.indexed ? variable(index) : undefined;
     const itemVariable = variable(item);
-    const fragment = this.spec.render(itemVariable, indexVariable, cleanups, leaves);
+    const fragment = this.spec.render(key, itemVariable, indexVariable, cleanups, leaves);
     const row: Row = {
       ...mountBefore(anchor, fragment, cleanups, leaves),
       item: itemVariable,
@@ -128,7 +132,12 @@ export function bindEach(
   cleanups: Cleanup[],
   leaves: Leave[],
 ): void {
-  const block = new EachBlock(marker, { ...spec, render: keepScope(spec.render) }, leaves);
+  const render = keepPlace(
+    keepScope((key: unknown, ...args: Parameters<RowRender>) =>
+      inRow(key, () => spec.render(...args)),
+    ),
+  );
+  const block = new EachBlock(marker, { ...spec, render }, leaves);
   cleanups.push(
     watch(() => block.update(listOf(spec.read()))),
     () => block.dispose(),
