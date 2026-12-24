@@ -16,6 +16,12 @@ export const componentFunctionEntries: ApiEntry[] = [
       "A prop name can't be declared again in the component (L1056).",
     ],
     example: `<script>\n  import { props } from "lusiajs";\n\n  const { label, tone } = props(class {\n    label = "New";\n    tone: "info" | "warn" = "info";\n  });\n</script>\n\n<span class="badge {tone}">{label}</span>`,
+    parameters: [
+      {
+        name: "class",
+        summary: "A class whose fields are the props. Each field's value is its default.",
+      },
+    ],
   },
   {
     id: "attach",
@@ -30,6 +36,11 @@ export const componentFunctionEntries: ApiEntry[] = [
       "detach() stops updates and removes the nodes. It returns a Promise that waits for DETACH animations.",
     ],
     example: `const counter = attach(Counter, document.getElementById("slot")!);\ncounter.detach();`,
+    parameters: [
+      { name: "component", summary: "The component to mount." },
+      { name: "target", summary: "The element to mount into." },
+      { name: "props", summary: "The props, as a record of getter functions." },
+    ],
   },
   {
     id: "detach",
