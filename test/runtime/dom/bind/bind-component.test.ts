@@ -48,7 +48,9 @@ describe("bind-value on a component", () => {
     expect(text(el, ".label")).toBe("Ada");
     click(el, ".write");
 
-    expect(text(el, ".failure")).toBe("label is read-only in this component");
+    expect(text(el, ".failure")).toBe(
+      "label is read-only in this component (test/runtime/dom/fixtures/ReadOnly.lusia:5:1)",
+    );
     expect(text(el, ".label")).toBe("Ada");
   });
 

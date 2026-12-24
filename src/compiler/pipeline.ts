@@ -75,7 +75,8 @@ export function compileParts(
   const css = styles.map((style) => style.css).join("\n");
   const scopes = scopeClassesOf(css, id);
   const { statements, body, components } = splitImports(parsed.script, file);
-  const script = scriptProps(body, statements, file, parsed.script?.line ?? 1);
+  const whereFile = options.dev ? options.displayFile : undefined;
+  const script = scriptProps(body, statements, file, parsed.script?.line ?? 1, whereFile);
   const deps = styles.flatMap((style) => style.deps);
   const sassMs = styles.reduce((sum, style) => sum + style.ms, 0);
   const styleBlocks = parsed.styles.flatMap((section, index) =>

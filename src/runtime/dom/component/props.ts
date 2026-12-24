@@ -1,4 +1,4 @@
-import { runtimeError } from "../../errors.ts";
+import { runtimeError, withWhere } from "../../errors.ts";
 import { variable } from "../../variable/variable.ts";
 import type { Variable } from "../../variable/variable.ts";
 import { REACTIVE } from "../../variable/reactive.ts";
@@ -13,10 +13,15 @@ export interface Prop<T> {
   readonly [REACTIVE]: true;
 }
 
-function readOnlyProp<T>(key: string, read: (() => unknown) | undefined, fallback: T): Prop<T> {
+function readOnlyProp<T>(
+  key: string,
+  read: (() => unknown) | undefined,
+  fallback: T,
+  where: string | undefined,
+): Prop<T> {
   const computed = variable.compute(() => read?.() ?? fallback);
   const reject = (): never => {
-    throw runtimeError("L2058", { prop: key });
+    throw withWhere(where, () => runtimeError("L2058", { prop: key }));
   };
   return {
     get value() {
@@ -51,9 +56,10 @@ function boundProp<T>(target: Variable<unknown>, fallback: T): Prop<T> {
   };
 }
 
-function propFor<T>(host: Host, key: string, fallback: T): Prop<T> {
+function propFor<T>(host: Host, key: string, fallback: T, where: string | undefined): Prop<T> {
   const target = host.bound[key];
-  return target ? boundProp(target, fallback) : readOnlyProp(key, host.props[key], fallback);
+  if (target) return boundProp(target, fallback);
+  return readOnlyProp(key, host.props[key], fallback, where);
 }
 
 const targets = new WeakMap<object, Record<string, Prop<unknown>>>();
@@ -63,18 +69,19 @@ export function propTarget(declared: object, key: string): Prop<unknown> | undef
   return targets.get(declared)?.[key];
 }
 
-// A passed value is read-only unless the parent binds it with bind-<prop>.
+// A passed value is read-only unless the parent binds it with bind-<prop>. The compiler adds `keys` and `where`.
 export function props<C extends new () => object>(
   Declared: C,
   keys: readonly string[] = Object.keys(new Declared()),
+  where?: string,
 ): InstanceType<C> {
-  const host = currentComponentHost();
+  const host = withWhere(where, currentComponentHost);
   const defaults = new Declared() as Record<string, unknown>;
   const variables = {};
   const byKey: Record<string, Prop<unknown>> = {};
   targets.set(variables, byKey);
   for (const key of keys) {
-    const prop = propFor(host, key, defaults[key]);
+    const prop = propFor(host, key, defaults[key], where);
     byKey[key] = prop;
     Object.defineProperty(variables, key, {
       get: () => prop.value,
