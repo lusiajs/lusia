@@ -45,6 +45,8 @@ const RUNTIME_IMPORT = `import {
   bindInput as __bindInput,
   bindPortal as __bindPortal,
   bindProp as __bindProp,
+  bindStyle as __bindStyle,
+  classText as __classText,
   bindSpread as __bindSpread,
   bindUse as __bindUse,
   componentTimers as __componentTimers,

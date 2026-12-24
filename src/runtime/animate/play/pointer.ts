@@ -1,5 +1,6 @@
 import { bindEvent, type Cleanup } from "../../dom/template/bindings.ts";
-import { cssName, prepareTimeline, type Keyframes, type Style } from "../options/keyframes.ts";
+import { cssName } from "../../utils/css-name.ts";
+import { prepareTimeline, type Keyframes, type Style } from "../options/keyframes.ts";
 import { midwayDefault } from "../options/midway-options.ts";
 import type { PointerPosition, PointerSpec } from "../options/pointer-item.ts";
 import type { Timing } from "../options/options.ts";
