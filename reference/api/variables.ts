@@ -18,6 +18,23 @@ export const variableEntries: ApiEntry[] = [
     parameters: [{ name: "initial", summary: "The first value. Any type." }],
   },
   {
+    id: "variable-update",
+    name: "update()",
+    kind: "function",
+    group: "reactivity",
+    signature: "update(change: (value: T) => unknown): void",
+    summary: "Updates one part of an object or a list, without writing the whole value again.",
+    bullets: [
+      "Edit the value inside the function as normal: set a field, push to a list, delete a key.",
+      'Without it, user.value.name = "Ada" does not update the page: only a new value for user.value does.',
+      "Only the parts you edit are new. The other rows of a list stay the same, so <EACH> does not touch them.",
+      "For a number or a text, return the next value: count.update((n) => n + 1).",
+      "Works with plain objects, lists, Map and Set, at any depth. A class instance inside, such as a Date, must be replaced. The function cannot be async: wait first, then call update().",
+    ],
+    example: `<script>\n  import { variable } from "lusiajs";\n\n  const user = variable({ name: "Ada", tags: ["math"] });\n\n  function edit() {\n    user.update((user) => {\n      user.name = "Grace";\n      user.tags.push("navy");\n    });\n  }\n</script>\n\n<p>{user.value.name}: {user.value.tags.join(", ")}</p>\n<button onclick={edit}>Edit</button>`,
+    parameters: [{ name: "change", summary: "Gets a copy of the value to edit." }],
+  },
+  {
     id: "variable-compute",
     name: "variable.compute()",
     kind: "function",
