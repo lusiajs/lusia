@@ -25,6 +25,9 @@
   "bin": {
     "lusia": "./src/cli/index.ts"
   },
+  "sideEffects": [
+    "./src/cli/index.ts"
+  ],
   "files": [
     "src",
     "reference",
