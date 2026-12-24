@@ -1,17 +1,16 @@
 import { ELEMENT_MARKER, TEXT_MARKER } from "#runtime/markers.ts";
-import { componentCheck, elementCheck } from "../check/checks.ts";
+import { elementCheck } from "../check/checks.ts";
 import { compileElement } from "./element.ts";
 import { isTextElement, readTextContent } from "./text-content.ts";
 import { readHtml, HTML_TAG } from "./html.ts";
-import { hasExpression, readAttributes, type AttrCheck } from "./attributes.ts";
+import { hasExpression, isSpread, readAttributes } from "./attributes.ts";
 import { atBlockBoundary, blockOpenAt, failBoundary, readBlock } from "../blocks.ts";
 import { Cursor } from "./cursor.ts";
-import { CONTENT_TAG, claimContent } from "./content.ts";
-import { componentBinding } from "./component.ts";
+import { CONTENT_PART_TAG, CONTENT_TAG, claimContent, readContentPart } from "./content.ts";
+import { COMPONENT_TAG, readComponent } from "./component.ts";
 import { pairedImages, readImageParts } from "./image.ts";
-import { readComponentChildren } from "./children.ts";
 import { withScopeClass } from "../marking.ts";
-import type { ScanScope } from "./scope.ts";
+import type { ScanScope, ScanUntil } from "./scope.ts";
 import type { AttrBinding, AttrPart } from "../types/attribute.ts";
 import type { Binding, Template } from "../types/template.ts";
 
@@ -26,6 +25,8 @@ class TemplateScanner {
     private readonly scope: ScanScope,
     /** Inside a component's children, the close tag that ends them. */
     private readonly closeTag?: string,
+    /** Directly inside a component's tags, where its CONTENT_PART blocks are collected. */
+    private readonly parts?: Map<string, Template>,
   ) {}
 
   /** Reads markup until the input ends, a block boundary (a closing control tag or ELSE) or the close tag. */
@@ -61,14 +62,12 @@ class TemplateScanner {
   }
 
   private readTextExpression(): void {
-    this.bindings.push({ kind: "text", expr: this.cursor.readExpression() });
-    this.html += `<!--${TEXT_MARKER}-->`;
+    this.addMarked({ kind: "text", expr: this.cursor.readExpression() });
   }
 
   private addBlock(): void {
     const name = blockOpenAt(this.cursor)!;
-    this.bindings.push(readBlock(this.cursor, name, () => this.scanNested()));
-    this.html += `<!--${TEXT_MARKER}-->`;
+    this.addMarked(readBlock(this.cursor, name, () => this.scanNested()));
   }
 
   private scanNested(): Template {
@@ -87,30 +86,22 @@ class TemplateScanner {
       return;
     }
     const name = c.readUntil(TAG_NAME_END);
-    if (name === CONTENT_TAG) return this.addContent(start);
-    if (name === HTML_TAG) return this.addHtml(start);
-    const isComponent = this.scope.components.has(name);
-    const check: AttrCheck = isComponent ? componentCheck : elementCheck(name);
-    const { attrs, selfClosing } = readAttributes(c, name, start, check);
-    if (isComponent) this.addComponent(name, attrs, selfClosing, start);
-    else if (isTextElement(name) && !selfClosing) this.addTextElement(name, attrs, start);
+    const scanUntil: ScanUntil = (close, parts) => this.scanUntil(close, parts);
+    if (name === CONTENT_TAG) return this.addMarked(claimContent(c, start, this.scope));
+    if (name === CONTENT_PART_TAG) return readContentPart(c, start, this.parts, scanUntil);
+    if (name === HTML_TAG) return this.addMarked({ kind: "html", expr: readHtml(c, start) });
+    if (name === COMPONENT_TAG || this.scope.components.has(name)) {
+      return this.addMarked(readComponent(c, name, start, scanUntil));
+    }
+    const { attrs, selfClosing } = readAttributes(c, name, start, elementCheck(name));
+    if (isTextElement(name) && !selfClosing) this.addTextElement(name, attrs, start);
     else this.addElement(name, attrs, selfClosing);
-    if (this.scope.images.has(start)) this.addImageParts(start);
+    if (this.scope.images.has(start)) this.addMarked(readImageParts(c, start, scanUntil));
   }
 
-  private addImageParts(start: number): void {
-    this.bindings.push(readImageParts(this.cursor, start, (close) => this.scanUntil(close)));
-    this.html += `<!--${TEXT_MARKER}-->`;
-  }
-
-  private addContent(start: number): void {
-    claimContent(this.cursor, start, this.scope);
-    this.bindings.push({ kind: "content" });
-    this.html += `<!--${TEXT_MARKER}-->`;
-  }
-
-  private addHtml(start: number): void {
-    this.bindings.push({ kind: "html", expr: readHtml(this.cursor, start) });
+  /** Adds a binding whose content is placed at a marker comment. */
+  private addMarked(binding: Binding): void {
+    this.bindings.push(binding);
     this.html += `<!--${TEXT_MARKER}-->`;
   }
 
@@ -127,34 +118,18 @@ class TemplateScanner {
     selfClosing: boolean,
     text?: AttrPart[],
   ): void {
-    const scoped = this.scope.classes ? withScopeClass(attrs, this.scope.classes) : attrs;
+    const scoped =
+      this.scope.classes && !attrs.some(isSpread)
+        ? withScopeClass(attrs, this.scope.classes)
+        : attrs;
     const { statics, binding } = compileElement(scoped, text);
     if (binding) this.bindings.push(binding);
     const marker = binding ? ` ${ELEMENT_MARKER}` : "";
     this.html += `<${name}${statics}${marker}${selfClosing ? " />" : ">"}`;
   }
 
-  private addComponent(
-    name: string,
-    props: AttrBinding[],
-    selfClosing: boolean,
-    start: number,
-  ): void {
-    const binding = componentBinding(name, props);
-    if (!selfClosing) {
-      const children = this.readChildren(name, start);
-      if (children) binding.children = children;
-    }
-    this.bindings.push(binding);
-    this.html += `<!--${TEXT_MARKER}-->`;
-  }
-
-  private readChildren(name: string, start: number): Template | undefined {
-    return readComponentChildren(this.cursor, name, start, (close) => this.scanUntil(close));
-  }
-
-  private scanUntil(close: string): Template {
-    return new TemplateScanner(this.cursor, this.scope, close).scanBody();
+  private scanUntil(close: string, parts?: Map<string, Template>): Template {
+    return new TemplateScanner(this.cursor, this.scope, close, parts).scanBody();
   }
 }
 
@@ -169,7 +144,7 @@ export function compileTemplate(
   const cursor = new Cursor(markup, file, startLine);
   const scope: ScanScope = {
     components,
-    contentUsed: false,
+    contentIds: new Set(),
     images: pairedImages(markup),
     classes,
   };

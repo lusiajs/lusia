@@ -1,0 +1,13 @@
+<section class="card">
+  <header>
+    <CONTENT id="header" />
+  </header>
+  <CONTENT />
+</section>
+
+<style scoped>
+  .card {
+    width: 300px;
+    overflow: hidden;
+  }
+</style>

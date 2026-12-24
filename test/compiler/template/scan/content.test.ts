@@ -15,9 +15,9 @@ describe("CONTENT", () => {
     expect(bindings).toEqual([{ kind: "content" }]);
   });
 
-  test("CONTENT takes no attributes", () => {
+  test("CONTENT takes only an id", () => {
     const error = catchError(() => compileTemplate('<CONTENT class="x" />', FILE));
-    expect(error.message).toBe("CONTENT takes no attributes");
+    expect(error.message).toBe("CONTENT has no class attribute");
   });
 
   test("CONTENT must self-close", () => {

@@ -12,7 +12,10 @@ export function attachPage(component: Component, target: Element, props?: Props)
     return attach(component, target, props);
   }
   const staging = document.createElement("div");
+  const old = new Set<Node>(target.childNodes);
   const instance = attach(component, staging, props);
-  target.replaceChildren(...staging.childNodes);
+  // A PORTAL may already have placed nodes in the target, and those stay.
+  const added = [...target.childNodes].filter((node) => !old.has(node));
+  target.replaceChildren(...staging.childNodes, ...added);
   return { root: target, detach: instance.detach };
 }

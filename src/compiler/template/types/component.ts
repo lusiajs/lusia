@@ -14,8 +14,12 @@ export interface ComponentBind {
 export interface ComponentBinding {
   kind: "component";
   name: string;
+  /** Set by `<COMPONENT {current} />`: the component to show, chosen while the app runs. */
+  chosen?: Expr;
   props: AttrBinding[];
   binds: ComponentBind[];
   /** The markup between the component's tags, compiled in the parent's scope. Missing when blank. */
   children?: Template;
+  /** The `<CONTENT_PART id="...">` children, by id. Missing when there are none. */
+  parts?: Record<string, Template>;
 }

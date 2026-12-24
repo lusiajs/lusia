@@ -1,6 +1,7 @@
 import { readIf } from "./block-branches.ts";
 import { CHAIN_TAG, CLOSE_TAG, OPEN_TAG, type BlockName, type BodyReader } from "./block-tokens.ts";
 import { readTry } from "./block-try.ts";
+import { readPortal } from "./block-portal.ts";
 import { readEach, readFor } from "./block-loops.ts";
 import type { Cursor } from "./scan/cursor.ts";
 import type { Binding } from "./types/template.ts";
@@ -10,6 +11,7 @@ export function readBlock(c: Cursor, name: BlockName, body: BodyReader): Binding
   if (name === "IF") return readIf(c, body);
   if (name === "EACH") return readEach(c, body);
   if (name === "TRY") return readTry(c, body);
+  if (name === "PORTAL") return readPortal(c, body);
   return readFor(c, body);
 }
 

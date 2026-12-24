@@ -28,13 +28,12 @@ export function bindTextContent(el: Element, read: () => unknown, cleanups: Clea
 
 /** Keep an attribute in sync with `read()`; null/false removes it. */
 export function attr(el: Element, name: string, read: () => unknown, cleanups: Cleanup[]): void {
-  cleanups.push(
-    watch(() => {
-      const value = read();
-      if (value == null || value === false) el.removeAttribute(name);
-      else el.setAttribute(name, value === true ? "" : String(value));
-    }),
-  );
+  cleanups.push(watch(() => setAttribute(el, name, read())));
+}
+
+export function setAttribute(el: Element, name: string, value: unknown): void {
+  if (value == null || value === false) el.removeAttribute(name);
+  else el.setAttribute(name, value === true ? "" : String(value));
 }
 
 /** The handler's variable writes run as one batch, so dependent watchers run once per event. */

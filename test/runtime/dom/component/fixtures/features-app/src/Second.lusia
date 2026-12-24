@@ -1,0 +1,9 @@
+<script>
+  import { props } from "lusiajs";
+
+  const { title } = props(class {
+    title = "";
+  });
+</script>
+
+<p class="tab">Second {title}</p>
