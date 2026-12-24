@@ -84,11 +84,13 @@ async function parseDev(args: string[], env: Record<string, string | undefined>)
   );
   const dir = appDir(positionals);
   const config = await readConfig(dir);
-  const port = values.port ?? env.PORT;
+  const chosenPort = values.port ?? env.PORT;
+  const port = chosenPort === undefined ? config.dev?.port : parsePort(chosenPort);
   return {
     name: "dev",
     dir,
-    port: port === undefined ? (config.dev?.port ?? DEFAULT_PORT) : parsePort(port),
+    port: port ?? DEFAULT_PORT,
+    portChosen: port !== undefined,
     quiet: values.quiet ?? false,
     lazy: lazyOf(config),
     animate: config.animate ?? {},

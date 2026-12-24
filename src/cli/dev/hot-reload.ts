@@ -102,6 +102,7 @@ const CLIENT_CODE = `
     var style = findStyle(message.id);
     if (!style) return location.reload();
     style.textContent = message.css;
+    hideError();
     sendReady();
   }
 
@@ -136,6 +137,7 @@ const CLIENT_CODE = `
       if (message.type === "reload") location.reload();
       else if (message.type === "css") swapStyle(message);
       else if (message.type === "hot") hotUpdate(message);
+      else if (message.type === "clear") hideError();
       else showError(message.message);
     };
     socket.onclose = function () {

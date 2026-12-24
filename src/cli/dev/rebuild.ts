@@ -10,6 +10,7 @@ import type { UpdateBlock } from "../log/dev-block.ts";
 import { now, type Steps } from "../build/timings.ts";
 import type { BuildReport, StyleTiming } from "../build/build-report.ts";
 import { chooseUpdate, RELOAD, type Update } from "./update.ts";
+import { addUnpublished, NOTHING_UNPUBLISHED, type Unpublished } from "./unpublished.ts";
 import { buildHotModules } from "./hot-plan.ts";
 import { writeScreenTypes } from "../types/screen-types.ts";
 import { type DevConfig, isConfigFile, readDevConfig } from "./config-reload.ts";
@@ -19,6 +20,8 @@ interface Change {
   waitMs: number;
   /** The first build. It prints no update block, and its styles come from the warm step. */
   startup?: boolean;
+  /** Sends a full reload even when the changes could be swapped in place. */
+  forceReload?: boolean;
 }
 
 export interface BuildSummary {
@@ -66,8 +69,8 @@ export function createRebuild({
 }: RebuildOptions): Rebuild {
   let busy = false;
   let pending: Change | null = null;
-  // A failed build may leave code the page never got, so the next success reloads.
-  let needsReload = false;
+  // Changes from failed builds. The next good build sends them with its own changes.
+  let unpublished: Unpublished = NOTHING_UNPUBLISHED;
   let lazy = startLazy;
   let animate = startAnimate;
   let screens = startScreens;
@@ -83,10 +86,10 @@ export function createRebuild({
     hotBuilder = createHotBuilder(animate, screens);
   }
 
-  function report(messages: string[]): undefined {
+  function report(messages: string[], owed: Unpublished): undefined {
+    unpublished = owed;
     onBuildError(messages);
     server.showError(stripAnsi(messages.join("\n\n")));
-    needsReload = true;
     return undefined;
   }
 
@@ -96,28 +99,38 @@ export function createRebuild({
 
   async function buildAndPublish(change: Change): Promise<BuildSummary | undefined> {
     const started = now();
+    const owed = addUnpublished(unpublished, {
+      files: change.files,
+      changes: [],
+      reload: change.startup === true,
+    });
     if (change.files.some(isConfigFile)) {
       const config = await readDevConfig(root);
-      if (!config.ok) return report(config.messages);
+      if (!config.ok) return report(config.messages, { ...owed, reload: true });
       applyConfig(config.config);
       await writeScreenTypes(root, config.config.screens);
     }
     const build = await buildDev(root, cache, lazy, animate, screens, routes);
-    if (!build.ok) return report(build.messages);
+    const built = addUnpublished(owed, {
+      files: [],
+      changes: build.changes,
+      reload: build.packagesBundled,
+    });
+    if (!build.ok) return report(build.messages, built);
     const buildReport = reportFor(change, build.report);
     latestReport = buildReport;
     const planned: Update =
-      needsReload || build.packagesBundled ? RELOAD : chooseUpdate(change.files, build.changes);
+      built.reload || change.forceReload ? RELOAD : chooseUpdate(built.files, built.changes);
     let update = planned;
     let modules: HotModule[] = [];
     if (planned.kind === "hot") {
       const plan = await buildHotModules(hotBuilder, planned.paths);
-      if (!plan.ok) return report(plan.messages);
+      if (!plan.ok) return report(plan.messages, built);
       // A module that copies other files cannot share their state with the page, so it reloads.
       if (plan.modules.every((module) => module.onlyComponents)) modules = plan.modules;
       else update = RELOAD;
     }
-    needsReload = false;
+    unpublished = NOTHING_UNPUBLISHED;
     server.publish(build.assets, update, modules);
     onBuilt();
     if (!change.startup) {
@@ -148,7 +161,7 @@ export function createRebuild({
   return {
     request,
     startup: () => request({ files: [], waitMs: 0, startup: true }),
-    reload: () => request({ files: [], waitMs: 0 }),
+    reload: () => request({ files: [], waitMs: 0, forceReload: true }),
     lastReport: () => latestReport,
   };
 }
@@ -160,5 +173,9 @@ function blockKind(update: Update): UpdateBlock["kind"] {
 
 function mergeChange(pending: Change | null, change: Change): Change {
   if (!pending) return change;
-  return { files: [...new Set([...pending.files, ...change.files])], waitMs: change.waitMs };
+  return {
+    files: [...new Set([...pending.files, ...change.files])],
+    waitMs: change.waitMs,
+    forceReload: pending.forceReload || change.forceReload,
+  };
 }

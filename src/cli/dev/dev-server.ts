@@ -1,4 +1,5 @@
 import { isIgnoredBrowserError } from "./ignored-browser-errors.ts";
+import { bindPort } from "./bind-port.ts";
 import type { ServerWebSocket } from "bun";
 import { assetKey } from "../build/bundle.ts";
 import type { Assets } from "../build/dev-build.ts";
@@ -23,6 +24,8 @@ export interface BrowserError {
 export interface DevServerOptions {
   dir: string;
   port: number;
+  /** A chosen port that is taken is an error. Only the default port moves. */
+  portChosen: boolean;
   /** Called with the time from a publish to the page's `ready` report. */
   onReady?: (ms: number) => void;
   onBrowserError?: (error: BrowserError) => void;
@@ -45,6 +48,7 @@ const NO_CACHE = { "cache-control": "no-cache" };
 export function createDevServer({
   dir,
   port,
+  portChosen,
   onReady,
   onBrowserError,
 }: DevServerOptions): DevServer {
@@ -54,31 +58,33 @@ export function createDevServer({
   let publishedAt: number | null = null;
   const sockets = new Set<Socket>();
 
-  const server = Bun.serve({
-    port,
-    fetch(request, instance) {
-      if (new URL(request.url).pathname === RELOAD_PATH) {
-        return instance.upgrade(request)
-          ? undefined
-          : new Response("expected a websocket", { status: 400 });
-      }
-      return respond(request);
-    },
-    websocket: {
-      open(socket) {
-        sockets.add(socket);
-        if (error !== null) socket.send(JSON.stringify({ type: "error", message: error }));
+  const server = bindPort(port, portChosen, (candidate) =>
+    Bun.serve({
+      port: candidate,
+      fetch(request, instance) {
+        if (new URL(request.url).pathname === RELOAD_PATH) {
+          return instance.upgrade(request)
+            ? undefined
+            : new Response("expected a websocket", { status: 400 });
+        }
+        return respond(request);
       },
-      close(socket) {
-        sockets.delete(socket);
+      websocket: {
+        open(socket) {
+          sockets.add(socket);
+          if (error !== null) socket.send(JSON.stringify({ type: "error", message: error }));
+        },
+        close(socket) {
+          sockets.delete(socket);
+        },
+        message(_socket, text) {
+          const report = parseReport(text);
+          if (report?.type === "ready") reportReady();
+          else if (report?.type === "browser-error") reportBrowserError(report);
+        },
       },
-      message(_socket, text) {
-        const report = parseReport(text);
-        if (report?.type === "ready") reportReady();
-        else if (report?.type === "browser-error") reportBrowserError(report);
-      },
-    },
-  });
+    }),
+  );
 
   async function respond(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url);
@@ -128,10 +134,14 @@ export function createDevServer({
     url: new URL(`http://localhost:${server.port}/`),
     publish(next, update, modules = []) {
       assets = next;
+      const hadError = error !== null;
       error = null;
       for (const module of modules) keepHotModule(module);
       const messages = messagesFor(update, modules);
-      if (messages.length === 0) return;
+      if (messages.length === 0) {
+        if (hadError) broadcast({ type: "clear" });
+        return;
+      }
       for (const message of messages) broadcast(message);
       if (sockets.size > 0) publishedAt = now();
     },
