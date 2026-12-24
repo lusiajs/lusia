@@ -7,7 +7,8 @@ let stopCurrent: (() => void) | undefined;
 // Set by a popstate: the browser restores the scroll position, so the hash must not move it.
 let traversing = false;
 
-if (typeof window !== "undefined") {
+/** Notes back and forward moves. Called by startRoutes, so an app without routes has no listeners. */
+export function watchTraversal(): void {
   window.addEventListener("popstate", () => (traversing = true), { capture: true });
   for (const type of USER_INPUT) {
     window.addEventListener(type, () => (traversing = false), { capture: true, passive: true });

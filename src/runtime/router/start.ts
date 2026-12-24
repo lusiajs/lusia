@@ -4,7 +4,7 @@ import { findRoute } from "./find.ts";
 import { pathState } from "./location.ts";
 import { routeKeys } from "./params.ts";
 import { followLinks } from "./links.ts";
-import { cancelHashScroll, scrollToHash } from "./scroll.ts";
+import { cancelHashScroll, scrollToHash, watchTraversal } from "./scroll.ts";
 
 export type RoutePages = Record<string, () => Promise<{ default: Component }>>;
 
@@ -38,6 +38,7 @@ export function startRoutes(pages: RoutePages, target: Element): Promise<void> {
   }
 
   followLinks();
+  watchTraversal();
   pathState.onUpdate((now) => void show(now), { onInit: false });
   return show(pathState.peek());
 }

@@ -1,4 +1,4 @@
-#!/usr/bin/env -S bun --no-env-file
+#!/usr/bin/env bun
 import { LusiaError } from "#compiler/errors/error.ts";
 import { parseCommand, UsageError, type Command } from "./args/args.ts";
 import { restoreEnvironment, shellEnvironment } from "./args/shell-env.ts";
