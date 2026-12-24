@@ -2,6 +2,7 @@ import type { Cleanup } from "../template/bindings.ts";
 import type { Component, Host } from "../component/component.ts";
 import type { Leave } from "../component/leave.ts";
 import { holdRender } from "../../ssr/hold.ts";
+import { currentGuard, runGuarded } from "../../variable/guard.ts";
 
 const noop: Cleanup = () => {};
 
@@ -17,9 +18,13 @@ export function placeServerLoad(
   parent.insertBefore(marker, anchor);
   let removeLoaded: Cleanup = noop;
   let detached = false;
+  const guard = currentGuard();
   holdRender(
     fetch().then((component) => {
-      if (!detached) removeLoaded = component.place(marker.parentNode!, marker, host, leaves);
+      if (detached) return;
+      runGuarded(guard, () => {
+        removeLoaded = component.place(marker.parentNode!, marker, host, leaves);
+      });
     }),
   );
   return () => {

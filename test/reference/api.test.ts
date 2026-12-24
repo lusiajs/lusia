@@ -137,7 +137,7 @@ describe("reference api: flow, events and bind-value", () => {
 
   test("the flow tags are in the flow group", () => {
     const flow = api.filter((entry) => entry.group === "flow").map((entry) => entry.id);
-    expect(flow).toEqual(["if", "elseif", "else", "each", "for"]);
+    expect(flow).toEqual(["if", "elseif", "else", "each", "for", "try", "catch", "img-loading"]);
   });
 
   test("PRESET lists its members in upper case with underscores", () => {

@@ -6,6 +6,8 @@ import type { Expr } from "./expression.ts";
 import type { ForBinding } from "./for.ts";
 import type { HtmlBinding } from "./html.ts";
 import type { IfBinding } from "./if.ts";
+import type { ImageBinding } from "./image.ts";
+import type { TryBinding } from "./try.ts";
 import type { TextBinding } from "./text.ts";
 
 export interface Template {
@@ -28,4 +30,6 @@ export type Binding =
   | HtmlBinding
   | IfBinding
   | EachBinding
-  | ForBinding;
+  | ForBinding
+  | TryBinding
+  | ImageBinding;

@@ -21,7 +21,8 @@ function readBranch(c: Cursor, name: BranchName, body: BodyReader): Branch {
 }
 
 function chainNameAt(c: Cursor): "ELSEIF" | "ELSE" | undefined {
-  return c.match(CHAIN_TAG)?.[1] as "ELSEIF" | "ELSE" | undefined;
+  const name = c.match(CHAIN_TAG)?.[1];
+  return name === "ELSEIF" || name === "ELSE" ? name : undefined;
 }
 
 // `</ELSEIF>` and `</ELSE>` belong to the old form, where each branch closed itself.

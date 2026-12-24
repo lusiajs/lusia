@@ -1,4 +1,4 @@
-import { CLOSE_TAG } from "./block-tokens.ts";
+import { CHAIN_TAG, CLOSE_TAG } from "./block-tokens.ts";
 import { blockCheck, type AttrKind } from "./check/checks.ts";
 import type { Cursor } from "./scan/cursor.ts";
 import type { AttrBinding } from "./types/attribute.ts";
@@ -29,6 +29,7 @@ export function readHeader(
 export function expectClose(c: Cursor, name: string, start: number): void {
   const match = c.match(CLOSE_TAG);
   if (!match) {
+    if (c.match(CHAIN_TAG)?.[1] === "CATCH") c.fail("L1057");
     if (c.pos >= c.src.length) c.fail("L1001", { tag: name }, start);
     c.fail("L1027", { name });
   }

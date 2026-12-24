@@ -1,5 +1,10 @@
 import { leaveThen, type Leave } from "../component/leave.ts";
-import { disposeMount, type Mount } from "./mount.ts";
+import type { Cleanup } from "../template/bindings.ts";
+import { untrack } from "../../variable/graph.ts";
+import { renderOrClean } from "./clean.ts";
+import { disposeMount, mountBefore, type Mount } from "./mount.ts";
+
+export type BodyRender = (cleanups: Cleanup[], leaves: Leave[]) => DocumentFragment;
 
 async function leaveMount(mount: Mount): Promise<void> {
   await Promise.all(mount.leaves.map((leave) => leave()));
@@ -13,9 +18,25 @@ export class Outlet {
 
   constructor(private readonly parentLeaves: Leave[]) {}
 
+  /** Renders a block body and places it before `marker`. */
+  mount(marker: Node, render: BodyRender): Mount {
+    const cleanups: Cleanup[] = [];
+    const leaves: Leave[] = [];
+    const fragment = untrack(() => renderOrClean(cleanups, () => render(cleanups, leaves)));
+    const mounted = mountBefore(marker, fragment, cleanups, leaves);
+    this.track(mounted);
+    return mounted;
+  }
+
   track(mount: Mount): void {
     this.live.add(mount);
     if (!this.hooked && mount.leaves.length > 0) this.hookParent();
+  }
+
+  /** Removes a mount at once, without its leave animations. */
+  drop(mount: Mount): void {
+    this.live.delete(mount);
+    disposeMount(mount);
   }
 
   retire(mount: Mount): void {

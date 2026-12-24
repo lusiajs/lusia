@@ -1,4 +1,4 @@
-import { readTags, VOID_TAGS, type Tag } from "../parse/tags.ts";
+import { opensElement, readTags } from "../parse/tags.ts";
 
 const FLOW_TAGS: ReadonlySet<string> = new Set(["IF", "ELSEIF", "ELSE", "EACH", "FOR"]);
 
@@ -17,10 +17,6 @@ export function onlyInFlow(markup: string, name: string): boolean {
 export function usedInScript(script: string, name: string): boolean {
   const word = new RegExp(`(?<![\\w$])${escapeRegExp(name)}(?![\\w$])`);
   return word.test(script);
-}
-
-function opensElement(tag: Tag): boolean {
-  return !tag.selfClosing && !VOID_TAGS.has(tag.name.toLowerCase());
 }
 
 /** Removes the most recent open element with this name, and the ones opened after it. */

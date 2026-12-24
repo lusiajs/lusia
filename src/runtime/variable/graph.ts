@@ -1,3 +1,5 @@
+import { currentGuard, runGuarded } from "./guard.ts";
+
 export interface Source {
   observers: Set<Observer>;
 }
@@ -64,21 +66,33 @@ export function untrack<T>(fn: () => T): T {
   return withObserver(null, fn);
 }
 
+/** An error in a later run goes to the TRY block the watch was made in. The first run throws to its caller. */
 export function watch(fn: () => void): () => void {
   let stopped = false;
-  const run = (): void => {
-    if (stopped) return;
+  const guard = currentGuard();
+  const read = (): void => {
     clearSources(observer);
     withObserver(observer, fn);
+  };
+  const run = (): void => {
+    if (stopped) return;
+    if (guard) runGuarded(guard, read);
+    else read();
   };
   const observer: Observer = {
     sources: new Set(),
     markDirty: () => queuedWatchers.add(run),
   };
-  run();
-  return () => {
+  const stop = (): void => {
     stopped = true;
     queuedWatchers.delete(run);
     clearSources(observer);
   };
+  try {
+    read();
+  } catch (error) {
+    stop();
+    throw error;
+  }
+  return stop;
 }

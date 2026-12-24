@@ -7,4 +7,7 @@ export const RESERVED_TAGS: ReadonlySet<string> = new Set([
   "FOR",
   "CONTENT",
   "HTML",
+  "TRY",
+  "CATCH",
+  "FALLBACK",
 ]);

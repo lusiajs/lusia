@@ -77,7 +77,10 @@ function blockAt(
   return { block, close };
 }
 
-/** Removes <FALLBACK>, <head>, <NO_LAZY /> and <NO_SSR /> from the markup and checks them. Only top-level markers are allowed. */
+/**
+ * Removes <FALLBACK>, <head>, <NO_LAZY /> and <NO_SSR /> from the markup and checks them. Only top-level markers are allowed.
+ * A FALLBACK that starts an <img> belongs to the image, so it stays.
+ */
 export function extractMarkers(markup: string, file: string): Markers {
   const expressions: number[] = [];
   const tags = readTags(markup, expressions);
@@ -89,7 +92,7 @@ export function extractMarkers(markup: string, file: string): Markers {
   let depth = 0;
   for (let i = 0; i < tags.length; i++) {
     const tag = tags[i]!;
-    if (tag.name === FALLBACK && !tag.closing) {
+    if (tag.name === FALLBACK && !tag.closing && !tags[i - 1]?.paired) {
       if (depth > 0) throw failAt(markup, file, tag.start, "L1038", { tag: FALLBACK });
       if (fallback) throw failAt(markup, file, tag.start, "L1039");
       const { block, close } = blockAt(markup, file, tags, i, FALLBACK);
