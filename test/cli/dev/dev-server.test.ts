@@ -56,6 +56,18 @@ describe("dev server publish", () => {
     expect(out).toEqual({ messages: [], readies: [], browserErrors: [] });
   });
 
+  test("a style update with nothing to send clears an earlier error", async () => {
+    const out = await runServer(`
+      server.showError("Build failed");
+      server.publish(new Map(), { kind: "styles", styles: [] });
+    `);
+    expect(out).toEqual({
+      messages: [{ type: "error", message: "Build failed" }, { type: "clear" }],
+      readies: [],
+      browserErrors: [],
+    });
+  });
+
   test("a reload update sends a reload message", async () => {
     const out = await runServer(`
       server.publish(new Map(), { kind: "reload" });

@@ -128,10 +128,14 @@ export function createDevServer({
     url: new URL(`http://localhost:${server.port}/`),
     publish(next, update, modules = []) {
       assets = next;
+      const hadError = error !== null;
       error = null;
       for (const module of modules) keepHotModule(module);
       const messages = messagesFor(update, modules);
-      if (messages.length === 0) return;
+      if (messages.length === 0) {
+        if (hadError) broadcast({ type: "clear" });
+        return;
+      }
       for (const message of messages) broadcast(message);
       if (sockets.size > 0) publishedAt = now();
     },

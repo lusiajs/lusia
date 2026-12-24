@@ -24,7 +24,13 @@ export type DevBuild =
       /** The packages were bundled again, so the page must reload to share the new copies. */
       packagesBundled: boolean;
     }
-  | { ok: false; messages: string[] };
+  | {
+      ok: false;
+      messages: string[];
+      /** Module changes the failed build already compiled. The page has not received them. */
+      changes: ModuleUpdate[];
+      packagesBundled: boolean;
+    };
 
 interface DevApp {
   dir: string;
@@ -56,7 +62,12 @@ export async function buildDev(
   if (packagesBundled) result = await bundleDevApp({ ...app, report: emptyReport(dir) });
   addBundleStep(steps, now() - start);
   if (!result.success)
-    return { ok: false, messages: [formatBuildFailure(result.logs, colorEnabled(), dir)] };
+    return {
+      ok: false,
+      messages: [formatBuildFailure(result.logs, colorEnabled(), dir)],
+      changes,
+      packagesBundled,
+    };
   recordBundle(report, result);
   const packages = cache.record();
   if (packages) recordPackages(report, packages);
