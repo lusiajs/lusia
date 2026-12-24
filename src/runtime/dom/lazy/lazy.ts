@@ -5,6 +5,7 @@ import { runtimeError } from "../../errors.ts";
 import { memoizeLoad, whenIdle, whenNear, type LazyLoad } from "./lazy-load.ts";
 import { placementPrefetch } from "./placement-prefetch.ts";
 import { placeServerLoad } from "./lazy-server.ts";
+import { keepPlace } from "../hot/owner.ts";
 import { isServerRender } from "../../ssr/flag.ts";
 
 export type { LazyLoad } from "./lazy-load.ts";
@@ -74,6 +75,10 @@ function placeLoading(
   let sentinel: Element | undefined;
   let stopWatch: Cleanup = noop;
 
+  const placeLoaded = keepPlace((component: Component) =>
+    component.place(marker.parentNode!, marker, host, leaves),
+  );
+
   const show = () => {
     sentinel?.remove();
     sentinel = undefined;
@@ -84,7 +89,7 @@ function placeLoading(
         removeFallback();
         removeFallback = noop;
         // The parent may have changed since placement: it can be a fragment that was already emptied.
-        removeLoaded = component.place(marker.parentNode!, marker, host, leaves);
+        removeLoaded = placeLoaded(component);
       },
       (error: unknown) => {
         reportError(runtimeError("L2057", { message: messageOf(error) }));

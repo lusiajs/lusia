@@ -151,6 +151,32 @@ describe("formatBuildFailure", () => {
     expect(text).not.toContain("L3003");
   });
 
+  test("a syntax error in a markup expression points at its place in the .lusia file", async () => {
+    const logs = await failingLogs(
+      "expression",
+      {
+        "src/Bad.lusia": "<p>ok</p>\n<IF {true}>\n  <p>{1 +* 2}</p>\n</IF>\n",
+        "src/index.ts": 'import "./Bad.lusia";\n',
+      },
+      "src/index.ts",
+    );
+    const text = formatBuildFailure(logs, false);
+    expect(text).toContain("Bad.lusia:3:10 - error L3003: Unexpected *");
+    expect(text).toContain("3 |   <p>{1 +* 2}</p>\n  |          ^");
+  });
+
+  test("a syntax error on a script line that appears twice points at the right one", async () => {
+    const logs = await failingLogs(
+      "twice",
+      {
+        "src/Bad.lusia": "<!--\nlet x = = 3;\n-->\n<script>\nlet x = = 3;\n</script>\n<p>x</p>\n",
+        "src/index.ts": 'import "./Bad.lusia";\n',
+      },
+      "src/index.ts",
+    );
+    expect(formatBuildFailure(logs, false)).toContain("Bad.lusia:5:9 - error L3003");
+  });
+
   test("no ANSI colors when color is off", async () => {
     const logs = await failingLogs(
       "plain",

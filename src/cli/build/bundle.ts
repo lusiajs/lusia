@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { BuildCache } from "./build-cache.ts";
 import { RUNTIME_SPECIFIER, runtimeShim } from "./runtime-shim.ts";
+import { withLusiaMaps } from "./lusia-maps.ts";
 import { routePages } from "./route-pages.ts";
 
 const ENTRY_FILE = "index.html";
@@ -38,7 +39,7 @@ export async function bundleApp({
 }: BundleOptions): Promise<Bun.BuildOutput> {
   const external = cache.externals();
   const hasRoutes = Object.keys(routes ?? {}).length > 0;
-  return Bun.build({
+  const result = await Bun.build({
     // Route pages live in sub folders, so asset links must start at the site root.
     ...(hasRoutes ? { publicPath: "/" } : {}),
     entrypoints: [entryPath(dir)],
@@ -54,4 +55,6 @@ export async function bundleApp({
       ...cache.plugins(),
     ],
   });
+  if (!result.success) return result;
+  return { ...result, outputs: await withLusiaMaps(result.outputs) };
 }

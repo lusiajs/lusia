@@ -6,6 +6,7 @@ import type { Leave } from "../component/leave.ts";
 import { injectStyle } from "../component/styles.ts";
 import { attachHead } from "../component/head.ts";
 import type { Definition, HotInstance } from "./instance.ts";
+import { inPlace } from "./owner.ts";
 import { removeRegion, runCleanups } from "./teardown.ts";
 
 /** A render that has run but is not in the page yet. */
@@ -43,8 +44,11 @@ export function renderInstance(instance: HotInstance, definition: Definition): R
   const previous = frame;
   frame = { instance, variables };
   try {
-    const rendered: Rendered = renderWith(definition.render, instance.host, cleanups, leaves);
-    attachHead(definition.head, instance.host, cleanups, leaves);
+    const rendered: Rendered = inPlace({ instance, keys: instance.keys }, () => {
+      const result = renderWith(definition.render, instance.host, cleanups, leaves);
+      attachHead(definition.head, instance.host, cleanups, leaves);
+      return result;
+    });
     const start = emptyText();
     const end = emptyText();
     rendered.fragment.prepend(start);

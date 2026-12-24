@@ -3,6 +3,7 @@ import type { AnimateConfig } from "#runtime/animate/options/config.ts";
 import type { Screens } from "#runtime/screen/screens.ts";
 import { basename } from "node:path";
 import { formatBuildFailure } from "./build-errors.ts";
+import { withLusiaMaps } from "./lusia-maps.ts";
 import { colorEnabled } from "../log/color.ts";
 import { isShimInput, RUNTIME_SPECIFIER, runtimeShim } from "./runtime-shim.ts";
 
@@ -31,12 +32,13 @@ export function createHotBuilder(animate?: AnimateConfig, screens?: Screens): Ho
         minify: false,
         throw: false,
         metafile: true,
+        sourcemap: "external",
         external: [RUNTIME_SPECIFIER],
         plugins: [lusia({ dev: true, animate, screens }), runtimeShim()],
       });
       if (!result.success)
         return { ok: false, messages: [formatBuildFailure(result.logs, colorEnabled())] };
-      const body = new Blob([await result.outputs[0]!.text()], { type: "text/javascript" });
+      const body = new Blob([await codeWithMap(result.outputs)], { type: "text/javascript" });
       const inputs = Object.keys(result.metafile!.inputs);
       const onlyComponents = inputs.every(
         (input) => input.endsWith(".lusia") || isShimInput(input),
@@ -46,4 +48,13 @@ export function createHotBuilder(animate?: AnimateConfig, screens?: Screens): Ho
       return { ok: true, module: { url, onlyComponents, body } };
     },
   };
+}
+
+/** A hot module is one file, so its source map goes inside it. */
+async function codeWithMap(outputs: Bun.BuildArtifact[]): Promise<string> {
+  const composed = await withLusiaMaps(outputs);
+  const code = await composed.find((output) => output.kind === "entry-point")!.text();
+  const map = await composed.find((output) => output.kind === "sourcemap")!.text();
+  const data = Buffer.from(map).toString("base64");
+  return `${code}\n//# sourceMappingURL=data:application/json;base64,${data}\n`;
 }
