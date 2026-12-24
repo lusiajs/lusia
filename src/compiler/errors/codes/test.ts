@@ -1,6 +1,7 @@
-import type { ErrorCode } from "../../codes.ts";
+import type { ErrorCode } from "../codes.ts";
 
-export const RUNTIME_TEST_CODES = {
+/** The errors of lusiajs/test. Not in the runtime codes, since those ship in every app. */
+export const TEST_CODES = {
   L2097: {
     message: 'No element matches "$selector"',
     hint: 'Check the selector, such as "button.save". The search covers the page, then the body, so content of a <PORTAL target="body"> is found.',

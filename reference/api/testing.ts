@@ -31,14 +31,14 @@ export const testingEntries: ApiEntry[] = [
     summary: "Mounts a component for a test and waits until it has settled.",
     bullets: [
       "Attaches the component to a new div at the end of document.body.",
-      "A prop can be a plain value, or a function that gives the value, as attach() takes.",
+      "A prop is a plain value, a function such as onRemove, or a variable that the test updates later.",
       "Waits for the lazy components it starts before it returns, so use={fn} functions and lazy components are ready.",
       "The page is removed after the test. A test does not need to clean up.",
     ],
     example: `import { render } from "lusiajs/test";\nimport Counter from "./Counter.lusia";\n\nconst page = await render(Counter, { start: 5 });\nconsole.log(page.text());`,
     parameters: [
       { name: "component", summary: "A .lusia component, imported in the test file." },
-      { name: "props", summary: "Optional. The props, as plain values or getter functions." },
+      { name: "props", summary: "Optional. The props, as plain values or variables." },
     ],
   },
   {
@@ -78,11 +78,11 @@ export const testingEntries: ApiEntry[] = [
     signature: "settle(): Promise<void>",
     summary: "Waits until the lazy components that start after the call have finished loading.",
     bullets: [
-      "render(), click() and type() already settle. Call settle() after something else changes the page, such as a timer.",
+      "render(), click() and type() already settle. Call settle() right after something else that updates the page, such as setting a variable.",
       "Waits for each lazy component that starts after the call, and for the lazy components that load inside it.",
       "Gives up after 3 seconds with an error when a load never ends.",
       "Does not wait for a load that started before the call. render(), click() and type() wait for the loads they start.",
     ],
-    example: `import { settle } from "lusiajs/test";\n\nsetTimeout(() => (flag.value = true), 10);\nawait settle();\nconsole.log(page.text());`,
+    example: `import { settle } from "lusiajs/test";\nimport { showChart } from "./state.ts";\n\nshowChart.value = true;\nawait settle();\nconsole.log(page.text());`,
   },
 ];

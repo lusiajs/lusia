@@ -3,16 +3,18 @@ import { join } from "node:path";
 import { CODES } from "#compiler/errors/codes.ts";
 import { COMPILE_CODES } from "#compiler/errors/codes/compile.ts";
 import { RUNTIME_CODES } from "#compiler/errors/codes/runtime.ts";
+import { TEST_CODES } from "#compiler/errors/codes/test.ts";
 import { BUNDLE_CODES } from "#compiler/errors/codes/bundle.ts";
 
 const SRC_DIR = join(import.meta.dir, "../../src");
 const CODE_PATTERN = /["'`](?<code>L[123]\d{3})["'`]/g;
 
-const GROUPS: Record<string, Record<string, unknown>> = {
-  L1: COMPILE_CODES,
-  L2: RUNTIME_CODES,
-  L3: BUNDLE_CODES,
-};
+const GROUPS: [prefix: string, group: Record<string, unknown>][] = [
+  ["L1", COMPILE_CODES],
+  ["L2", RUNTIME_CODES],
+  ["L2", TEST_CODES],
+  ["L3", BUNDLE_CODES],
+];
 
 function recordCode(found: Map<string, string[]>, code: string, file: string): void {
   const files = found.get(code) ?? [];
@@ -41,17 +43,14 @@ describe("error codes: names and groups", () => {
   });
 
   test("each group only holds its own range", () => {
-    for (const [prefix, group] of Object.entries(GROUPS)) {
+    for (const [prefix, group] of GROUPS) {
       const wrong = Object.keys(group).filter((code) => !code.startsWith(prefix));
       expect(wrong, `Move these out of the ${prefix} group: ${wrong.join(", ")}`).toEqual([]);
     }
   });
 
-  test("codes are unique across the three groups", () => {
-    const groupCount = Object.values(GROUPS).reduce(
-      (sum, group) => sum + Object.keys(group).length,
-      0,
-    );
+  test("codes are unique across the groups", () => {
+    const groupCount = GROUPS.reduce((sum, [, group]) => sum + Object.keys(group).length, 0);
     expect(groupCount, "A code appears in two groups").toBe(Object.keys(CODES).length);
   });
 });
