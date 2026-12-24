@@ -95,6 +95,6 @@ export const routerEntries: ApiEntry[] = [
       "If the error page itself throws, the error is reported and no second error page is tried.",
       "Without it, the error is reported and the navigation is rejected.",
     ],
-    example: `<script>\n  import { props } from "lusiajs";\n\n  const { error, retry } = props(class {\n    error = { message: "" };\n    retry = () => {};\n  });\n</script>\n\n<p>Could not load the page: {error.message}</p>\n<button onclick={() => retry()}>Try again</button>`,
+    example: `<script>\n  import { props } from "lusiajs";\n\n  const { error, retry } = props(class {\n    error = { message: "" };\n    retry = () => {};\n  });\n</script>\n\n<p>Could not load the page: {error.message}</p>\n<button onclick={retry}>Try again</button>`,
   },
 ];

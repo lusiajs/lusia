@@ -8,4 +8,4 @@
 </script>
 
 <p>error page: {error.message}</p>
-<button onclick={() => retry()}>Try again</button>
+<button onclick={retry}>Try again</button>
