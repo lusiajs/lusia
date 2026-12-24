@@ -4,6 +4,7 @@ import type { ComponentBinding } from "../template/types/component.ts";
 import type { ElementBinding } from "../template/types/element.ts";
 import type { Expr } from "../template/types/expression.ts";
 import type { Binding, Template } from "../template/types/template.ts";
+import { childTemplates } from "../template/child-templates.ts";
 import { rewriteProps, type PropRule } from "./rewrite.ts";
 
 export function rewriteTemplateProps(template: Template, names: ReadonlySet<string>, file: string): void {
@@ -18,44 +19,42 @@ interface Walker {
 }
 
 function walkTemplate(template: Template, walker: Walker): void {
-  for (const binding of template.bindings) walkBinding(binding, walker);
+  for (const binding of template.bindings) {
+    walkBinding(binding, walker);
+    for (const child of childTemplates(binding)) walkTemplate(child, walker);
+  }
 }
 
+/** Rewrites the binding's own expressions. The templates inside it are walked by the caller. */
 function walkBinding(binding: Binding, walker: Walker): void {
   switch (binding.kind) {
     case "text":
     case "html":
-      rewriteExpr(binding.expr, walker);
-      return;
+      return rewriteExpr(binding.expr, walker);
     case "element":
-      walkElement(binding, walker);
-      return;
+      return walkElement(binding, walker);
     case "component":
-      walkComponent(binding, walker);
-      return;
+      return walkComponent(binding, walker);
     case "if":
-      for (const branch of binding.branches) {
-        if (branch.test) rewriteExpr(branch.test, walker);
-        walkTemplate(branch.body, walker);
-      }
-      return;
+      return rewriteAll(binding.branches.map((branch) => branch.test), walker);
     case "each":
-      checkLoopName(binding.item, binding.list, walker);
-      checkLoopName(binding.index, binding.list, walker);
-      rewriteExpr(binding.list, walker);
-      if (binding.key) rewriteExpr(binding.key, walker);
-      walkTemplate(binding.body, walker);
-      return;
+      checkLocalName(binding.item, binding.list, walker);
+      checkLocalName(binding.index, binding.list, walker);
+      return rewriteAll([binding.list, binding.key], walker);
     case "for":
-      checkLoopName(binding.name, binding.to, walker);
-      for (const expr of [binding.from, binding.to, binding.step]) {
-        if (expr) rewriteExpr(expr, walker);
-      }
-      walkTemplate(binding.body, walker);
+      checkLocalName(binding.name, binding.to, walker);
+      return rewriteAll([binding.from, binding.to, binding.step], walker);
+    case "try":
+      if (binding.error) checkLocalName(binding.error.code, binding.error, walker);
       return;
+    case "image":
     case "content":
       return;
   }
+}
+
+function rewriteAll(exprs: (Expr | undefined)[], walker: Walker): void {
+  for (const expr of exprs) if (expr) rewriteExpr(expr, walker);
 }
 
 function walkElement(binding: ElementBinding, walker: Walker): void {
@@ -69,7 +68,6 @@ function walkElement(binding: ElementBinding, walker: Walker): void {
 function walkComponent(binding: ComponentBinding, walker: Walker): void {
   for (const attr of binding.props) rewriteParts(attr.parts, walker);
   for (const bind of binding.binds) rewriteExpr(bind.expr, walker);
-  if (binding.children) walkTemplate(binding.children, walker);
 }
 
 function rewriteParts(parts: AttrPart[], walker: Walker): void {
@@ -82,7 +80,7 @@ function rewriteExpr(expr: Expr, { rule }: Walker): void {
   expr.code = rewriteProps(expr.code, rule);
 }
 
-function checkLoopName(name: string | undefined, at: Expr, { rule, file }: Walker): void {
+function checkLocalName(name: string | undefined, at: Expr, { rule, file }: Walker): void {
   if (name === undefined || !rule.names.has(name)) return;
   throw lusiaError("L1056", { name }, { file, line: at.line, column: at.column });
 }
