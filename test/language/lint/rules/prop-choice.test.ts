@@ -40,7 +40,9 @@ describe("prop-choice", () => {
 
   test("skips a prop without choices", () => {
     const childProps = () =>
-      parsePropDefs('<script>\nimport { props } from "lusiajs";\nconst { tone } = props(class {\n  tone = "info";\n});\n</script>');
+      parsePropDefs(
+        '<script>\nimport { props } from "lusiajs";\nconst { tone } = props(class {\n  tone = "info";\n});\n</script>',
+      );
     const issues = lintLusia(`${IMPORT}<Badge tone="danger" />`, childProps);
     expect(issues.map((issue) => issue.code)).toEqual([]);
   });

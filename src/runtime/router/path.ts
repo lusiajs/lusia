@@ -18,6 +18,7 @@ export const PATH: RouterPath = {
   get: () => pathState.get(),
   set: (next: string) => goTo(next),
   peek: () => pathState.peek(),
+  update: (change: (path: string) => unknown) => goTo(change(pathState.peek()) as string),
   onUpdate: (fn: (now: string, before: string | undefined) => void, options?: UpdateOptions) =>
     pathState.onUpdate(fn, options),
   match: (pattern: string) => matchPattern(pattern, pathState.get()) !== undefined,

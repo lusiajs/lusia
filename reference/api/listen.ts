@@ -26,7 +26,7 @@ export const listenEntries: ApiEntry[] = [
       { name: "fn", summary: "Called with the event." },
       {
         name: "options",
-        summary: "margin and amount for EVENT.VIEW, start, end, follow and part for EVENT.SCROLL.",
+        summary: "margin and amount, for EVENT.VIEW.",
       },
     ],
   },
@@ -41,7 +41,7 @@ export const listenEntries: ApiEntry[] = [
     bullets: [
       "Pass a member as the what argument of listen(), such as EVENT.VIEW.",
       "Each member calls fn with its own fields, listed below.",
-      "VIEW and SCROLL take the same options as animate. VIEW also takes margin and amount.",
+      "SCROLL works on window for the page, or on a box that scrolls. The other members need an element.",
       "Use on:name={fn} in markup for the same events on an element.",
     ],
     example: `<script>\nimport { EVENT, listen, onAttach, variable, type SizeEvent } from "lusiajs";\n\nconst width = variable(0);\n\nonAttach((root) => {\n  const card = root.querySelector("article")!;\n  listen(card, EVENT.SIZE, (event: SizeEvent) => {\n    width.value = Math.round(event.width);\n  });\n});\n</script>\n\n<article>\n  <p>Width: {width}px</p>\n</article>`,
@@ -54,7 +54,7 @@ export const listenEntries: ApiEntry[] = [
       {
         name: "SCROLL",
         summary:
-          "Calls fn with { progress } from 0 to 1 while the element scrolls. Options: start, end, follow, part.",
+          "Calls fn with { progress } from 0 at the top to 1 at the bottom of the page or box. Runs once at the start.",
       },
       {
         name: "SIZE",

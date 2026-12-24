@@ -1,4 +1,5 @@
 import { currentComponentCleanups } from "../dom/component/component.ts";
+import { nextValue } from "./edit.ts";
 import { batch, propagate, queueWatcher, track, untrack, type Source } from "./graph.ts";
 import { REACTIVE } from "./reactive.ts";
 import { runsAtStart } from "./update.ts";
@@ -13,6 +14,8 @@ export interface Variable<T> {
   get(): T;
   set(next: T): void;
   peek(): T;
+  /** Edits an object or a list in place: `user.update((user) => { user.name = "Ada"; })`. For any other value, returns the next one. */
+  update(change: (value: T) => unknown): void;
   onUpdate(fn: (now: T, before: T | undefined) => void, options?: UpdateOptions): () => void;
   readonly [REACTIVE]: true;
 }
@@ -37,6 +40,10 @@ export function createVariable<T>(initial: T): Variable<T> {
       propagate(source);
       for (const listener of listeners) queueWatcher(() => notify(listener, next, before));
     });
+  }
+
+  function update(change: (value: T) => unknown): void {
+    write(nextValue(value, change));
   }
 
   function notify(listener: Listener<T>, next: T, before: T): void {
@@ -64,6 +71,7 @@ export function createVariable<T>(initial: T): Variable<T> {
     get: read,
     set: write,
     peek: () => value,
+    update,
     onUpdate: listen,
     [REACTIVE]: true,
   };

@@ -247,12 +247,13 @@ listen(el, EVENT.SCROLL, fn, { start: 0.2 });
     expect(codes(source)).toContain("scroll-old-form");
   });
 
-  test("scroll-old-form accepts the pair form in listen options", () => {
+  test("scroll-old-form flags every option listen lost, also in the pair form", () => {
     const source = `<script>
 import { listen, EVENT, EDGE } from "lusiajs";
-listen(el, EVENT.SCROLL, fn, { start: [EDGE.TOP, EDGE.BOTTOM] });
+listen(el, EVENT.SCROLL, fn, { start: [EDGE.TOP, EDGE.BOTTOM], part: true });
+listen(window, EVENT.SCROLL, fn);
 </script>`;
-    expect(codes(source)).not.toContain("scroll-old-form");
+    expect(codes(source).filter((code) => code === "scroll-old-form")).toHaveLength(2);
   });
 
   test("scroll-old-form ignores listen options for other events", () => {
