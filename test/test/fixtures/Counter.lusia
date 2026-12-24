@@ -1,0 +1,11 @@
+<script>
+  import { props, variable } from "lusiajs";
+
+  const { start } = props(class {
+    start = 0;
+  });
+  const count = variable(start);
+</script>
+
+<p class="count">Count {count}</p>
+<button class="add" type="button" onclick={() => count.value++}>Add</button>

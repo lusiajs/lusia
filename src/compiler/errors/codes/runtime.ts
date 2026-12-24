@@ -9,6 +9,7 @@ import { RUNTIME_DOM_CODES } from "./runtime/dom.ts";
 import { RUNTIME_LAZY_CODES } from "./runtime/lazy.ts";
 import { RUNTIME_ROUTER_CODES } from "./runtime/router.ts";
 import { RUNTIME_SCREEN_CODES } from "./runtime/screen.ts";
+import { RUNTIME_TEST_CODES } from "./runtime/test.ts";
 import { RUNTIME_VARIABLE_CODES } from "./runtime/variable.ts";
 
 export const RUNTIME_CODES = {
@@ -23,4 +24,5 @@ export const RUNTIME_CODES = {
   ...RUNTIME_LAZY_CODES,
   ...RUNTIME_ROUTER_CODES,
   ...RUNTIME_SCREEN_CODES,
+  ...RUNTIME_TEST_CODES,
 } as const satisfies Record<string, ErrorCode>;
