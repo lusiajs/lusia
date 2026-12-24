@@ -7,6 +7,7 @@ import type { Cleanup } from "../template/bindings.ts";
 import type { Leave } from "../component/leave.ts";
 import { mountBefore, moveBefore, type Mount } from "./mount.ts";
 import { Outlet } from "./outlet.ts";
+import { rowsThatStay } from "./stay.ts";
 
 export type RowRender = (
   item: Variable<unknown>,
@@ -31,11 +32,24 @@ interface Row extends Mount {
   item: Variable<unknown>;
   key: unknown;
   index: Variable<number> | undefined;
+  /** Its index the last time the rows were placed, or -1 when that is unknown. */
+  place: number;
 }
 
 function listOf(value: unknown): readonly unknown[] {
   if (value == null) return [];
   return Array.isArray(value) ? value : Array.from(value as Iterable<unknown>);
+}
+
+/** Reads the old places and clears them, so a render that throws half way makes the next update place every row again. */
+function takePlaces(plan: readonly (Row | undefined)[]): Int32Array {
+  const places = new Int32Array(plan.length);
+  for (let i = 0; i < plan.length; i++) {
+    const row = plan[i];
+    places[i] = row ? row.place : -1;
+    if (row) row.place = -1;
+  }
+  return places;
 }
 
 /** Keyed rows between a marker and the nodes that follow it. A row with the same key is kept: it moves and takes the new item. */
@@ -87,19 +101,23 @@ class EachBlock {
   /** Walks from the end so each row is placed before the row that follows it. */
   private place(items: readonly unknown[], keys: unknown[], plan: (Row | undefined)[]): void {
     const next: Row[] = new Array(items.length);
+    const stays = rowsThatStay(takePlaces(plan));
     let anchor: Node = this.marker;
     for (let i = items.length - 1; i >= 0; i--) {
       const kept = plan[i];
-      const row = kept ? this.keep(kept, i, anchor) : this.create(items[i], keys[i], i, anchor);
+      const row = kept
+        ? this.keep(kept, i, stays[i] === 1, anchor)
+        : this.create(items[i], keys[i], i, anchor);
       next[i] = row;
       anchor = row.start;
     }
+    for (let i = 0; i < next.length; i++) next[i]!.place = i;
     this.rows = next;
   }
 
-  private keep(row: Row, index: number, anchor: Node): Row {
+  private keep(row: Row, index: number, stays: boolean, anchor: Node): Row {
     if (row.index) row.index.value = index;
-    if (this.outlet.skipLeaving(row.end.nextSibling) !== anchor) moveBefore(row, anchor);
+    if (!stays) moveBefore(row, anchor);
     return row;
   }
 
@@ -114,6 +132,7 @@ class EachBlock {
       item: itemVariable,
       key,
       index: indexVariable,
+      place: -1,
     };
     this.outlet.track(row);
     return row;
