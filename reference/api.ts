@@ -9,6 +9,7 @@ import { componentPlaceEntries } from "./api/component-places.ts";
 import { componentTagEntries } from "./api/component-tags.ts";
 import { componentTypeEntries } from "./api/component-types.ts";
 import { routerEntries } from "./api/router.ts";
+import { testingEntries } from "./api/testing.ts";
 import { screenEntries } from "./api/screen.ts";
 import { configEntries } from "./api/config.ts";
 import { eventEntries } from "./api/events.ts";
@@ -49,4 +50,5 @@ export const api: ApiEntry[] = [
   ...configEntries,
   ...screenEntries,
   ...routerEntries,
+  ...testingEntries,
 ];

@@ -1,0 +1,4 @@
+<PORTAL target="body">
+  <p class="popup">Popup</p>
+</PORTAL>
+<p class="inline">Inline</p>

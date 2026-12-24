@@ -1,0 +1,13 @@
+<script>
+  import { onDetach, props } from "lusiajs";
+  import { detached } from "./detached-log.ts";
+
+  const { label } = props(class {
+    label = "";
+  });
+  onDetach(() => {
+    detached.push(label);
+  });
+</script>
+
+<p class="label">{label}</p>

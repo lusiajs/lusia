@@ -1,0 +1,20 @@
+<script>
+  import { variable } from "lusiajs";
+
+  const name = variable("");
+  const note = variable("");
+  const color = variable("red");
+  const agreed = variable(false);
+</script>
+
+<input class="name" bind-value={name} />
+<textarea class="note" bind-value={note}></textarea>
+<select class="color" bind-value={color}>
+  <option value="red">Red</option>
+  <option value="blue">Blue</option>
+</select>
+<input class="agree" type="checkbox" bind-value={agreed} />
+<p class="name-out">{name}</p>
+<p class="note-out">{note}</p>
+<p class="color-out">{color}</p>
+<p class="agree-out">{agreed}</p>

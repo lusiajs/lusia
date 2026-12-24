@@ -1,0 +1,9 @@
+<script>
+  import { props } from "lusiajs";
+
+  const { onPick } = props(class {
+    onPick = (name: string) => {};
+  });
+</script>
+
+<button onclick={() => onPick("Ada")}>Pick</button>

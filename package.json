@@ -47,6 +47,8 @@
     "./language/*": "./src/language/*",
     "./editor/*": "./src/integrations/vscode-support/*",
     "./errors/*": "./src/compiler/errors/*",
+    "./test": "./src/test/index.ts",
+    "./test/setup": "./src/test/setup.ts",
     "./types": "./lusia.d.ts",
     "./compiler/*": "./src/compiler/*"
   },
