@@ -1,6 +1,7 @@
 import { hotVariables } from "#compiler/hot/variables.ts";
 import { markLines } from "#compiler/sourcemap/marker.ts";
 import { GenContext, type GenOptions } from "./context.ts";
+import { timersLine } from "./timers.ts";
 import type { Template } from "../types/template.ts";
 import type { ScopeClasses } from "../../style/scope-classes.ts";
 
@@ -14,6 +15,8 @@ export interface ComponentParts extends GenOptions {
   body: string;
   /** The .lusia line where `body` starts. */
   bodyLine: number;
+  /** The markup source, with the <head> block. */
+  markup: string;
   template: Template;
   /** The <head> block. Its nodes are placed in the document head while the component is. */
   head?: Template;
@@ -39,6 +42,7 @@ const RUNTIME_IMPORT = `import {
   bindIf as __bindIf,
   bindInput as __bindInput,
   bindProp as __bindProp,
+  componentTimers as __componentTimers,
   bindText as __bindText,
   bindTextContent as __bindTextContent,
   propTarget as __propTarget,
@@ -62,9 +66,16 @@ const HOT_IMPORT = `import {
   hotVariable as __hotVariable,
 } from "lusiajs/internal";`;
 
-function renderFunction(body: string, bodyLine: number, fragment: string, head?: string): string {
+function renderFunction(
+  body: string,
+  bodyLine: number,
+  timers: string[],
+  fragment: string,
+  head?: string,
+): string {
   const lines = [
     "function __render(__cleanups: __Cleanup[], __leaves: __Leave[], __host: __Host): DocumentFragment {",
+    ...timers,
     markLines(body, bodyLine),
   ];
   if (head) lines.push(`  __host.head = ${head};`);
@@ -82,6 +93,7 @@ export function generate({
   imports,
   body,
   bodyLine,
+  markup,
   template,
   head,
   noSsr,
@@ -104,7 +116,13 @@ export function generate({
     ...(dev ? [HOT_IMPORT] : []),
     `const __css = ${JSON.stringify(css)};`,
     ...ctx.declarations,
-    renderFunction(dev ? hotVariables(body) : body, bodyLine, fragment, headFragment),
+    renderFunction(
+      dev ? hotVariables(body) : body,
+      bodyLine,
+      timersLine(body, markup, imports),
+      fragment,
+      headFragment,
+    ),
     ...(head ? [RENDER_HEAD] : []),
     exportLine(id, dev, head !== undefined, noSsr),
   ].join("\n");

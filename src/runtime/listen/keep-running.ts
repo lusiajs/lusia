@@ -1,6 +1,6 @@
 let keepDepth = 0;
 
-/** Listeners started inside `run` keep running after their component detaches, until their stop is called. */
+/** Listeners and timers started inside `run` keep running after their component detaches, until they are stopped. */
 export function keepRunning(run: () => void): void {
   keepDepth++;
   try {

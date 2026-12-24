@@ -94,4 +94,32 @@ export const variableEntries: ApiEntry[] = [
       { name: "options", summary: "onInit: false skips the first run. Default true." },
     ],
   },
+  {
+    id: "variable-set-global",
+    name: "variable.setGlobal()",
+    kind: "function",
+    group: "reactivity",
+    signature: "variable.setGlobal<T>(name: string, value: T): void",
+    summary: "Stores a value under a name that every component can read.",
+    bullets: [
+      "Any value works, such as a controller or a variable.",
+      "Setting the same name again replaces the value. Markup that reads it updates.",
+      "The value stays until the page reloads. It is not removed when a component detaches.",
+    ],
+    example: `import { controller, variable } from "lusiajs";\n\nvariable.setGlobal("flash", controller());`,
+  },
+  {
+    id: "variable-get-global",
+    name: "variable.getGlobal()",
+    kind: "function",
+    group: "reactivity",
+    signature: "variable.getGlobal<T>(name: string): T | undefined",
+    summary: "Reads a value stored with variable.setGlobal().",
+    bullets: [
+      "It is undefined until the name is set.",
+      "Reads inside markup and variable.compute() are tracked, so they update when the name is set again.",
+      'Pass the type yourself: getGlobal<string>("user").',
+    ],
+    example: `import { variable } from "lusiajs";\n\nvariable.setGlobal("user", "Ada");\nconsole.log(variable.getGlobal<string>("user")); // Ada`,
+  },
 ];
