@@ -3,7 +3,7 @@ import { loadEnvFrom } from "#config/env/load-env.ts";
 import type { Command } from "./command.ts";
 import { readConfig } from "./config.ts";
 import { appDir, configDir, pathsOf } from "./paths.ts";
-import { cacheOf, DEFAULT_PORT, lazyOf, outdirOf } from "./settings.ts";
+import { cacheOf, DEFAULT_PORT, fallbacksOf, lazyOf, outdirOf } from "./settings.ts";
 import { UsageError, withUsageErrors } from "./usage-error.ts";
 import { parseMaxWarnings, parsePort } from "./values.ts";
 import type { EnvValues } from "#config/env/load-env.ts";
@@ -80,6 +80,7 @@ async function parseBuild(args: string[], env: EnvValues): Promise<Command> {
     outdir: outdirOf(dir, values.outdir, config),
     minify: values["no-minify"] ? false : (config.minify ?? true),
     routes: config.routes ?? {},
+    fallbacks: fallbacksOf(config),
     ssr: config.ssr ?? true,
     quiet: values.quiet ?? false,
     lazy: lazyOf(config),
@@ -119,6 +120,7 @@ async function parseDev(args: string[], env: EnvValues): Promise<Command> {
     animate: config.animate ?? {},
     screens: config.screens,
     routes: config.routes ?? {},
+    fallbacks: fallbacksOf(config),
     cache: cacheOf(config, values["no-cache"] === true),
   };
 }

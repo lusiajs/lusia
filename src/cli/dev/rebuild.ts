@@ -1,6 +1,7 @@
 import type { LazySettings } from "#bun-plugin/children.ts";
 import type { AnimateConfig } from "#runtime/animate/options/config.ts";
 import type { Screens } from "#runtime/screen/screens.ts";
+import type { FallbackPages } from "../args/config-types.ts";
 import { stripAnsi } from "../log/color.ts";
 import { buildDev } from "../build/dev-build.ts";
 import type { BuildCache } from "../build/build-cache.ts";
@@ -51,6 +52,7 @@ interface RebuildOptions {
   animate?: AnimateConfig;
   screens?: Screens;
   routes: Record<string, string>;
+  fallbacks: FallbackPages;
   /** Style blocks the startup warm step compiled. The startup build reports these. */
   startStyles: StyleTiming[];
   /** Called after each successful build, once its files are published. */
@@ -71,6 +73,7 @@ export function createRebuild({
   animate: startAnimate,
   screens: startScreens,
   routes: startRoutes,
+  fallbacks: startFallbacks,
   startStyles,
 }: RebuildOptions): Rebuild {
   let busy = false;
@@ -81,6 +84,7 @@ export function createRebuild({
   let animate = startAnimate;
   let screens = startScreens;
   let routes = startRoutes;
+  let fallbacks = startFallbacks;
   let env = startEnv;
   let hotBuilder: HotBuilder = createHotBuilder(animate, screens, env);
   let latestReport: BuildReport | undefined;
@@ -90,6 +94,7 @@ export function createRebuild({
     animate = config.animate;
     screens = config.screens;
     routes = config.routes ?? {};
+    fallbacks = config.fallbacks;
     hotBuilder = createHotBuilder(animate, screens, env);
   }
 
@@ -125,7 +130,7 @@ export function createRebuild({
     }
     const envChanged = change.files.some(isRootEnvFile);
     if (envChanged) applyEnv();
-    const build = await buildDev(root, cache, lazy, animate, screens, routes, env);
+    const build = await buildDev(root, cache, lazy, animate, screens, routes, env, fallbacks);
     const built = addUnpublished(owed, {
       files: [],
       changes: build.changes,

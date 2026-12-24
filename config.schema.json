@@ -27,6 +27,14 @@
         "description": "A .lusia file inside the app folder, such as src/pages/Guide.lusia"
       }
     },
+    "loadingPage": {
+      "type": "string",
+      "description": "A .lusia file inside the app folder, shown while a page takes longer than 150 ms to load. Needs routes."
+    },
+    "errorPage": {
+      "type": "string",
+      "description": "A .lusia file inside the app folder, shown when a page cannot load or throws while it is created. Gets the props error and retry. Needs routes."
+    },
     "cache": {
       "type": "object",
       "additionalProperties": false,

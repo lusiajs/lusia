@@ -2,6 +2,7 @@ import type { LazySettings } from "#bun-plugin/children.ts";
 import type { ModuleUpdate } from "#bun-plugin/update.ts";
 import type { AnimateConfig } from "#runtime/animate/options/config.ts";
 import type { Screens } from "#runtime/screen/screens.ts";
+import type { FallbackPages } from "#cli/args/config-types.ts";
 import { formatBuildFailure } from "./build-errors.ts";
 import { assetKey, bundleApp } from "./bundle.ts";
 import type { BuildCache } from "./build-cache.ts";
@@ -40,6 +41,7 @@ interface DevApp {
   animate?: AnimateConfig;
   screens?: Screens;
   routes: Record<string, string>;
+  fallbacks: FallbackPages;
   steps: Steps;
   changes: ModuleUpdate[];
   report: BuildReport;
@@ -53,12 +55,25 @@ export async function buildDev(
   screens?: Screens,
   routes: Record<string, string> = {},
   env: Record<string, string> = {},
+  fallbacks: FallbackPages = {},
 ): Promise<DevBuild> {
   const steps: Steps = {};
   const changes: ModuleUpdate[] = [];
   const report = emptyReport(dir);
   const start = now();
-  const app: DevApp = { dir, cache, env, lazy, animate, screens, routes, steps, changes, report };
+  const app: DevApp = {
+    dir,
+    cache,
+    env,
+    lazy,
+    animate,
+    screens,
+    routes,
+    fallbacks,
+    steps,
+    changes,
+    report,
+  };
   let result = await bundleDevApp(app);
   const packagesBundled = result.success && (await cache.bundleMissing(result));
   if (packagesBundled) result = await bundleDevApp({ ...app, report: emptyReport(dir) });
@@ -98,6 +113,7 @@ function bundleDevApp(app: DevApp): Promise<Bun.BuildOutput> {
     animate: app.animate,
     screens: app.screens,
     routes: app.routes,
+    fallbacks: app.fallbacks,
     report: app.report,
     onUpdate: (update) => app.changes.push(update),
   });

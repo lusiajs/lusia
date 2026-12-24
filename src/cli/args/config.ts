@@ -21,7 +21,12 @@ import {
   optionalLazy,
   optionalLint,
 } from "./config-sections.ts";
-import { checkRouteFiles, optionalRoutes } from "./config-routes.ts";
+import {
+  checkFallbackFiles,
+  checkRouteFiles,
+  optionalFallbackPages,
+  optionalRoutes,
+} from "./config-routes.ts";
 
 export type { LusiaConfig };
 
@@ -30,6 +35,8 @@ const ROOT_KEYS = [
   "outdir",
   "minify",
   "routes",
+  "loadingPage",
+  "errorPage",
   "ssr",
   "cache",
   "dev",
@@ -51,6 +58,7 @@ export async function readConfig(dir: string): Promise<LusiaConfig> {
   try {
     const config = await loadConfigFile(file);
     checkRouteFiles(config.routes, dir);
+    checkFallbackFiles(config, dir);
     return config;
   } catch (error) {
     throw configFileError(basename(file), error);
@@ -89,10 +97,12 @@ export function parseConfig(text: string): LusiaConfig {
 function checkRoot(value: unknown, readAnimate: AnimateReader): LusiaConfig {
   const root = asObject(value, "the file must hold a JSON object");
   checkKeys(root, ROOT_KEYS);
+  const routes = optionalRoutes(root);
   return {
     outdir: optionalString(root, "outdir"),
     minify: optionalBoolean(root, "minify"),
-    routes: optionalRoutes(root),
+    routes,
+    ...optionalFallbackPages(root, routes),
     ssr: optionalBoolean(root, "ssr"),
     cache: optionalCache(root),
     dev: optionalDev(root),

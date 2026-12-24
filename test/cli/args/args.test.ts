@@ -16,6 +16,7 @@ describe("parseCommand", () => {
       outdir: resolve("dist"),
       minify: true,
       routes: {},
+      fallbacks: {},
       ssr: true,
       quiet: false,
       lazy: { mode: "smart", prefetch: "idle" },
@@ -33,6 +34,7 @@ describe("parseCommand", () => {
       outdir: resolve("out"),
       minify: false,
       routes: {},
+      fallbacks: {},
       ssr: true,
       quiet: false,
       lazy: { mode: "smart", prefetch: "idle" },
@@ -71,6 +73,7 @@ describe("parseCommand", () => {
       lazy: { mode: "smart", prefetch: "idle" },
       animate: {},
       routes: {},
+      fallbacks: {},
       cache: ALL_CACHES,
     });
     expect(await parseCommand(["dev"], { PORT: "3100" })).toEqual({
@@ -84,6 +87,7 @@ describe("parseCommand", () => {
       lazy: { mode: "smart", prefetch: "idle" },
       animate: {},
       routes: {},
+      fallbacks: {},
       cache: ALL_CACHES,
     });
     expect(await parseCommand(["dev", "--port", "3196"], { PORT: "3100" })).toEqual({
@@ -97,6 +101,7 @@ describe("parseCommand", () => {
       lazy: { mode: "smart", prefetch: "idle" },
       animate: {},
       routes: {},
+      fallbacks: {},
       cache: ALL_CACHES,
     });
   });

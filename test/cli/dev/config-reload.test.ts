@@ -62,6 +62,7 @@ describe("readDevConfig", () => {
         lazy: { mode: "smart", prefetch: "idle" },
         animate: { duration: 250 },
         routes: {},
+        fallbacks: {},
       },
     });
   });
@@ -73,7 +74,7 @@ describe("readDevConfig", () => {
 
     expect(result).toEqual({
       ok: true,
-      config: { lazy: { mode: "smart", prefetch: "idle" }, animate: {}, routes: {} },
+      config: { lazy: { mode: "smart", prefetch: "idle" }, animate: {}, routes: {}, fallbacks: {} },
     });
   });
 
@@ -88,5 +89,30 @@ describe("readDevConfig", () => {
     expect(result.messages).toHaveLength(1);
     expect(result.messages[0]).toContain("lusia.config.ts");
     expect(result.messages[0]).toContain("must be true or false");
+  });
+});
+
+describe("readDevConfig with fallback pages", () => {
+  test("returns the loading and error page files", async () => {
+    const app = await appFolder();
+    await writeFile(
+      join(app, "lusia.config.json"),
+      JSON.stringify({
+        routes: { "/": "src/pages/Home.lusia" },
+        loadingPage: "src/pages/Loading.lusia",
+        errorPage: "src/pages/Error.lusia",
+      }),
+    );
+    await mkdir(join(app, "src/pages"), { recursive: true });
+    for (const name of ["Home", "Loading", "Error"]) {
+      await writeFile(join(app, `src/pages/${name}.lusia`), "<p>x</p>\n");
+    }
+    const result = await readDevConfig(app);
+    expect(result).toMatchObject({
+      ok: true,
+      config: {
+        fallbacks: { loadingPage: "src/pages/Loading.lusia", errorPage: "src/pages/Error.lusia" },
+      },
+    });
   });
 });
