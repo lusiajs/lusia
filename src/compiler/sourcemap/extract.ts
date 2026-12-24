@@ -1,14 +1,7 @@
-import { encodeVlq } from "./vlq.ts";
+import type { MapSegment } from "./decode.ts";
+import { encodeMappings } from "./encode.ts";
 
 const MARKER = /\/\*@(\d+):(\d+)\*\//g;
-
-interface Segment {
-  /** 0-based column in the generated line. */
-  column: number;
-  /** 0-based line and column in the .lusia source. */
-  sourceLine: number;
-  sourceColumn: number;
-}
 
 export interface Extracted {
   code: string;
@@ -19,7 +12,7 @@ export interface Extracted {
 /** Removes the markers from generated code and returns the source map that they describe. */
 export function extractSourceMap(generated: string, file: string, source: string): Extracted {
   const codeLines: string[] = [];
-  const lineSegments: Segment[][] = [];
+  const lineSegments: MapSegment[][] = [];
   for (const line of generated.split("\n")) {
     const stripped = stripLine(line);
     codeLines.push(stripped.code);
@@ -35,43 +28,20 @@ export function extractSourceMap(generated: string, file: string, source: string
   return { code: codeLines.join("\n"), map: JSON.stringify(map) };
 }
 
-function stripLine(line: string): { code: string; segments: Segment[] } {
+function stripLine(line: string): { code: string; segments: MapSegment[] } {
   let code = "";
   let last = 0;
-  const segments: Segment[] = [];
+  const segments: MapSegment[] = [];
   for (const match of line.matchAll(MARKER)) {
     code += line.slice(last, match.index);
     segments.push({
       column: code.length,
+      source: 0,
       sourceLine: Number(match[1]) - 1,
       sourceColumn: Number(match[2]) - 1,
+      name: -1,
     });
     last = match.index! + match[0].length;
   }
   return { code: code + line.slice(last), segments };
-}
-
-/** Each field is relative to the one before it: the generated column per line, the source position across the file. */
-function encodeMappings(lines: Segment[][]): string {
-  let sourceLine = 0;
-  let sourceColumn = 0;
-  return lines
-    .map((segments) => {
-      let column = 0;
-      return segments
-        .map((segment) => {
-          const fields = [
-            segment.column - column,
-            0,
-            segment.sourceLine - sourceLine,
-            segment.sourceColumn - sourceColumn,
-          ];
-          column = segment.column;
-          sourceLine = segment.sourceLine;
-          sourceColumn = segment.sourceColumn;
-          return fields.map(encodeVlq).join("");
-        })
-        .join(",");
-    })
-    .join(";");
 }

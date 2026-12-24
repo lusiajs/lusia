@@ -8,6 +8,8 @@ export interface CachedModule {
   key: string;
   deps: StyleDep[];
   code: string;
+  /** The source map of `code`, as JSON. */
+  map: string;
   css: string;
   id: string;
   scriptAndMarkup: string;
@@ -36,6 +38,7 @@ export function toCachedModule(read: ModuleRead, result: CompileResult): CachedM
     key: read.key,
     deps: result.deps,
     code: result.code,
+    map: result.map,
     css: result.css,
     id: result.id,
     scriptAndMarkup: result.scriptAndMarkup,
@@ -58,6 +61,11 @@ export function cachedModule(
   )
     return entry;
   return undefined;
+}
+
+/** The last compile of a file, whether or not its build succeeded. */
+export function lastModule(path: string): CachedModule | undefined {
+  return modules.get(path);
 }
 
 /** Stores a fresh compile and returns the entry it replaced. */

@@ -124,6 +124,7 @@ describe("lusia plugin cache", () => {
       key: "",
       deps: compiled.deps,
       code: compiled.code,
+      map: compiled.map,
       css: compiled.css,
       id: compiled.id,
       scriptAndMarkup: compiled.scriptAndMarkup,
