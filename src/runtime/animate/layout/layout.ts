@@ -74,6 +74,11 @@ function frame(): void {
 }
 
 function readItem(item: Watched): void {
+  if (!item.el.isConnected) {
+    // A detached element has no place, so its next connected place is a new baseline.
+    item.placed = false;
+    return;
+  }
   if (!item.placed) {
     readFirstPlace(item);
     return;
@@ -94,10 +99,10 @@ function readItem(item: Watched): void {
 
 /** The first connected place is the baseline, so an element added to the page does not glide in from (0, 0). */
 function readFirstPlace(item: Watched): void {
-  if (!item.el.isConnected) return;
   item.placed = true;
   measureBox(item.el, item.key, item.rect);
   copyBox(item.glide.view, item.rect);
+  if (item.glide.active) clearGlide(item.glide, item.el);
 }
 
 function writeItem(item: Watched, now: number): void {
