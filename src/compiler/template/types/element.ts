@@ -7,6 +7,10 @@ export interface ElementBinding {
   events: EventBinding[];
   binds: BindBinding[];
   animate?: Expr;
+  /** `use={fn}` or `use={[fn, other]}`: functions that get the element. */
+  use?: Expr;
+  /** Every attribute and `on` event of a tag that has a `{...object}`, in order. `attrs` is empty then. */
+  spread?: AttrBinding[];
   /** The whole text of a title or textarea, when it has an expression. */
   text?: AttrPart[];
 }

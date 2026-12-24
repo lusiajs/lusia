@@ -6,7 +6,7 @@ import { injectStyle } from "./styles.ts";
 import { collectAttachHooks, runAttach, type AttachHook } from "./lifecycle.ts";
 import { attachHead } from "./head.ts";
 import { runtimeError } from "../../errors.ts";
-import { childScope, currentScope, inScope, keepScope, type Scope } from "../../config/scope.ts";
+import { childScope, inScope, type Scope } from "../../config/scope.ts";
 import { isServerRender } from "../../ssr/flag.ts";
 import { placeSkipped } from "../../ssr/skip.ts";
 
@@ -15,13 +15,18 @@ export type Props = Record<string, () => unknown>;
 /** The children a parent gave a component. `<CONTENT />` places them; they render in the parent's scope. */
 export type Slot = (cleanups: Cleanup[], leaves: Leave[]) => DocumentFragment;
 
-type Bound = Record<string, Variable<unknown>>;
+export type Bound = Record<string, Variable<unknown>>;
 
-export interface Host {
+/** What a parent put between a component's tags: the plain children, and the CONTENT_PART blocks by id. */
+export interface Slots {
+  content?: Slot;
+  parts?: Record<string, Slot>;
+}
+
+export interface Host extends Slots {
   scope?: Scope;
   props: Props;
   bound: Bound;
-  content?: Slot;
   /** Tree classes of the ancestors, space-separated. The component's elements carry them. */
   inherited: string;
   /** The <head> nodes of the last render. The head option reads them. */
@@ -139,26 +144,4 @@ export function defineComponent(
     }
     return remove;
   });
-}
-
-/** A child's leave animations join the parent's list, so the parent waits for them too. */
-export function bindComponent(
-  marker: Node,
-  component: Component,
-  props: Props,
-  bound: Bound,
-  cleanups: Cleanup[],
-  leaves: Leave[],
-  content: Slot | undefined,
-  inherited: string,
-): void {
-  const host: Host = {
-    props,
-    bound,
-    content: content && keepScope(content),
-    scope: currentScope(),
-    inherited,
-  };
-  cleanups.push(component.place(marker.parentNode!, marker, host, leaves));
-  (marker as ChildNode).remove();
 }

@@ -1,0 +1,42 @@
+<script>
+  import { variable } from "lusiajs";
+  import Card from "./Card.lusia";
+  import First from "./First.lusia";
+  import Second from "./Second.lusia";
+
+  const current = variable(First);
+  const saved = variable(true);
+
+  function focusNow(element: HTMLElement) {
+    element.focus();
+  }
+
+  function showSecond() {
+    current.value = Second;
+  }
+
+  function closePopup() {
+    saved.value = false;
+  }
+</script>
+
+<Card>
+  <CONTENT_PART id="header">
+    <h1>Hello</h1>
+  </CONTENT_PART>
+  <input use={focusNow} />
+  <button id="next" onclick={showSecond}>Next</button>
+  <COMPONENT {current} title="Tab" />
+  <IF {saved}>
+    <PORTAL target="body">
+      <button class="popup" onclick={closePopup}>Saved</button>
+    </PORTAL>
+  </IF>
+</Card>
+
+<style scoped>
+  .popup {
+    margin-left: 500px;
+    color: rgb(1, 2, 3);
+  }
+</style>

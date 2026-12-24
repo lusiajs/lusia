@@ -97,6 +97,7 @@
               "description": "Old name of scroll-old-form. Still works."
             },
             "flow-chain": { "enum": ["off", "warn", "error"] },
+            "content-part": { "enum": ["off", "warn", "error"] },
             "bind-target": { "enum": ["off", "warn", "error"] },
             "unused-class": { "enum": ["off", "warn", "error"] },
             "untyped-class": { "enum": ["off", "warn", "error"] }

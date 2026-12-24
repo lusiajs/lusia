@@ -5,6 +5,7 @@ import { animateOptionEntries } from "./api/animate-options.ts";
 import { animateTriggerOptionEntries } from "./api/animate-trigger-options.ts";
 import { animateTypeEntries } from "./api/animate-types.ts";
 import { componentFunctionEntries } from "./api/component-functions.ts";
+import { componentPlaceEntries } from "./api/component-places.ts";
 import { componentTagEntries } from "./api/component-tags.ts";
 import { componentTypeEntries } from "./api/component-types.ts";
 import { routerEntries } from "./api/router.ts";
@@ -39,6 +40,7 @@ export const api: ApiEntry[] = [
   ...listenEntries,
   ...stylingEntries,
   ...componentTagEntries,
+  ...componentPlaceEntries,
   ...animateOptionEntries,
   ...animateControlEntries,
   ...animateEnumEntries,

@@ -83,7 +83,7 @@ export const componentTagEntries: ApiEntry[] = [
       "Write it in a component's markup. The children come from the parent's tags: <Card>...</Card>.",
       "The children use the parent's variables, events and scoped styles.",
       "With no children, CONTENT renders nothing.",
-      "A component has one CONTENT. It takes no attributes and must self-close.",
+      'A component has one plain CONTENT, and it must self-close. For more places, give each an id: <CONTENT id="header" />. The parent fills it with <CONTENT_PART>.',
     ],
     example: `<!-- Card.lusia -->\n<section>\n  <CONTENT />\n</section>\n\n<!-- Parent.lusia -->\n<Card>\n  <p>{count} clicks</p>\n</Card>`,
   },

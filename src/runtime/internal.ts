@@ -9,7 +9,13 @@ export {
 } from "./dom/template/bindings.ts";
 export { bindListen } from "./listen/bind-listen.ts";
 export type { Binder, Cleanup } from "./dom/template/bindings.ts";
-export { bindComponent, defineComponent } from "./dom/component/component.ts";
+export { defineComponent } from "./dom/component/component.ts";
+export { bindComponent } from "./dom/component/bind-component.ts";
+export { bindChosen } from "./dom/component/chosen.ts";
+export { spreadProps } from "./dom/component/spread-props.ts";
+export { bindPortal } from "./dom/blocks/portal.ts";
+export { bindSpread } from "./dom/template/spread.ts";
+export { bindUse } from "./dom/template/use.ts";
 export { bindTry } from "./dom/blocks/try.ts";
 export { bindImage } from "./dom/blocks/image.ts";
 export { componentTimers } from "./dom/component/timers.ts";

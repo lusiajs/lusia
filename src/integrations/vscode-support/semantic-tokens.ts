@@ -46,7 +46,10 @@ const FLOW_TAGS: ReadonlyMap<string, TokenType> = new Map([
   ["CATCH", "lusiaBranch"],
   ["EACH", "lusiaLoop"],
   ["FOR", "lusiaLoop"],
+  ["PORTAL", "lusiaSlot"],
   ["CONTENT", "lusiaSlot"],
+  ["CONTENT_PART", "lusiaSlot"],
+  ["COMPONENT", "lusiaSlot"],
   ["HTML", "lusiaSlot"],
   ["FALLBACK", "lusiaSlot"],
   ["NO_LAZY", "lusiaHint"],
@@ -55,6 +58,9 @@ const FLOW_TAGS: ReadonlyMap<string, TokenType> = new Map([
 const BLOCK_ATTRIBUTES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["EACH", new Set(["as", "index", "key"])],
   ["CATCH", new Set(["as"])],
+  ["PORTAL", new Set(["target"])],
+  ["CONTENT", new Set(["id"])],
+  ["CONTENT_PART", new Set(["id"])],
   ["FOR", new Set(["from", "to", "step"])],
 ]);
 const ENUM_NAMES = ["EVENT", "ON", "SCREEN", "EASE", "EDGE", "PRESET"];
@@ -119,7 +125,7 @@ function tagAttributeTokens(markup: string, nameEnd: number, tagName: string): R
 
 function attributeTokens(attribute: AttributeName, tagName: string): RawToken[] {
   const { name, offset } = attribute;
-  if (name === "animate" || name.startsWith("bind-"))
+  if (name === "animate" || name === "use" || name.startsWith("bind-"))
     return [token(offset, name.length, "decorator")];
   const event = eventTokens(attribute);
   if (event.length > 0) return event;

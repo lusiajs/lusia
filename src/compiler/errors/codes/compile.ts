@@ -132,8 +132,8 @@ export const COMPILE_CODES = {
     hint: "Write it between <IF {...}> and </IF>, with no </IF> before it: <IF {a}> ... <$tag> ... </IF>.",
   },
   L1035: {
-    message: "<CONTENT /> is used more than once",
-    hint: "Keep one <CONTENT /> in the component's markup.",
+    message: "$tag is used more than once",
+    hint: 'Keep one of them. For a second place, give it an id: <CONTENT id="footer" />.',
   },
   L1036: {
     message: "<CONTENT> needs />",
@@ -234,5 +234,37 @@ export const COMPILE_CODES = {
   L1060: {
     message: "An <img> with </img> holds only a <FALLBACK> and a <CATCH>, in that order",
     hint: "Write <img src={url}> <FALLBACK> ... </FALLBACK> <CATCH> ... </img>. For a plain image, remove </img>.",
+  },
+  L1061: {
+    message: "<CONTENT_PART> must be directly inside a component's tags",
+    hint: 'Write it as <Card> <CONTENT_PART id="header"> ... </CONTENT_PART> </Card>, outside any <IF> or element. An <IF> can go inside it.',
+  },
+  L1062: {
+    message: "$attr needs plain text",
+    hint: 'Write the same text on both sides: <CONTENT id="header" /> and <CONTENT_PART id="header">.',
+  },
+  L1063: {
+    message: '<CONTENT_PART id="$id"> is given twice',
+    hint: "Put everything for this place in one <CONTENT_PART>.",
+  },
+  L1064: {
+    message: "<PORTAL> needs a target",
+    hint: 'Say where to show it: <PORTAL target="body"> ... </PORTAL>.',
+  },
+  L1065: {
+    message: "{$code} is not an attribute",
+    hint: "Give it a name, such as title={title}. To pass every key of an object, write {...object}.",
+  },
+  L1066: {
+    message: "<COMPONENT> needs the component to show",
+    hint: "Write it first: <COMPONENT {current} />.",
+  },
+  L1067: {
+    message: "use needs one {function} or {[list, of, functions]}",
+    hint: "Write use={focusNow} or use={[focusNow, selectAll]}.",
+  },
+  L1068: {
+    message: "use works on elements only, not on components",
+    hint: "Put use on an element inside the component.",
   },
 } as const satisfies Record<string, ErrorCode>;

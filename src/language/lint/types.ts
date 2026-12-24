@@ -11,6 +11,7 @@ export const LINT_RULE_CODES = [
   "animate-key",
   "scroll-old-form",
   "flow-chain",
+  "content-part",
   "bind-target",
   "unused-class",
   "untyped-class",

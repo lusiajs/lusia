@@ -1,4 +1,6 @@
 import { markedCode } from "#compiler/sourcemap/marker.ts";
+import { isSpread } from "../scan/attributes.ts";
+import { ownClassNames } from "../../style/scope-classes.ts";
 import { trailingArg, type GenContext } from "./context.ts";
 import type { AttrBinding, AttrPart, BindBinding, EventBinding } from "../types/attribute.ts";
 import type { ElementBinding } from "../types/element.ts";
@@ -31,6 +33,20 @@ function textCall(parts: AttrPart[], ctx: GenContext): string {
   return `__bindTextContent(__node as Element, () => ${attrValue(parts, ctx)}, __cleanups);`;
 }
 
+/** One object for all the attributes, built in the order they are written, so later ones win. */
+function spreadCall(spread: AttrBinding[], ctx: GenContext): string {
+  const entries = spread.map((attr) => {
+    const value = attrValue(attr.parts, ctx);
+    return isSpread(attr) ? `...(${value} as object)` : `${JSON.stringify(attr.name)}: ${value}`;
+  });
+  const classes = `__joinClasses(${JSON.stringify(ownClassNames(ctx.scopes))}, __host.inherited)`;
+  return `__bindSpread(__node as Element, () => ({ ${entries.join(", ")} }), ${classes}, __cleanups);`;
+}
+
+function useCall(expr: Expr, ctx: GenContext): string {
+  return `__bindUse(__node as Element, (${markedCode(expr)}), __cleanups${trailingArg(ctx.whereOf(expr))});`;
+}
+
 function eventCall({ type, listen, expr }: EventBinding): string {
   const call = listen ? "__listenEvent" : "__listen";
   return `${call}(__node as Element, ${JSON.stringify(type)}, (${markedCode(expr)}), __cleanups);`;
@@ -60,7 +76,9 @@ export function elementBinder(binding: ElementBinding, ctx: GenContext): string 
     ...binding.events.map(eventCall),
     ...binding.binds.map((bind) => bindCall(bind, ctx)),
   ];
+  if (binding.spread) calls.unshift(spreadCall(binding.spread, ctx));
   if (binding.text !== undefined) calls.push(textCall(binding.text, ctx));
   if (binding.animate !== undefined) calls.push(animateCall(binding.animate, ctx));
+  if (binding.use !== undefined) calls.push(useCall(binding.use, ctx));
   return `(__node, __cleanups, __leaves) => {\n  ${calls.join("\n  ")}\n}`;
 }
