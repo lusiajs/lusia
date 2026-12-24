@@ -471,7 +471,7 @@ describe("script member completions", () => {
   test("offers the namespaced variable functions after variable.", () => {
     const text = `<script>\nvariable.</script>`;
     const items = completionsAt(text, text.indexOf("variable.") + "variable.".length, noProps);
-    expect(items.map((item) => item.label)).toEqual(["compute", "autoRun", "watch"]);
+    expect(items.map((item) => item.label)).toEqual(["compute", "autoRun", "watch", "setGlobal", "getGlobal"]);
     expect(items[0]).toMatchObject({
       kind: "function",
       insertText: "compute",
