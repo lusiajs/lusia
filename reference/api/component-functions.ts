@@ -13,7 +13,7 @@ export const componentFunctionEntries: ApiEntry[] = [
       "Destructure the result to read props by name: const { tone } = props(class {...}). The names stay live. The object form, const p = props(class {...}), reads p.tone and takes any name.",
       "Field names become the attribute names parents can pass. Writing a prop works only when the parent binds it with bind-<name>. Otherwise it throws.",
       'A field with a literal union type, such as "info" | "warn", lists the allowed values. The linter warns when a parent passes another value.',
-      "A prop name can't be declared again in the component (L1056).",
+      "A prop name can't be declared again (L1056). [Props in full](https://lusia.azpepoze.com/guide#props-guide) has more.",
     ],
     example: `<script>\n  import { props } from "lusiajs";\n\n  const { label, tone } = props(class {\n    label = "New";\n    tone: "info" | "warn" = "info";\n  });\n</script>\n\n<span class="badge {tone}">{label}</span>`,
     parameters: [
