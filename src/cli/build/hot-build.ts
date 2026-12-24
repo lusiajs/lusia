@@ -6,6 +6,7 @@ import { formatBuildFailure } from "./build-errors.ts";
 import { withLusiaMaps } from "./lusia-maps.ts";
 import { colorEnabled } from "../log/color.ts";
 import { isShimInput, RUNTIME_SPECIFIER, runtimeShim } from "./runtime-shim.ts";
+import { envDefine } from "./env-define.ts";
 
 export interface HotModule {
   url: string;
@@ -20,7 +21,11 @@ export interface HotBuilder {
   build(file: string): Promise<HotBuild>;
 }
 
-export function createHotBuilder(animate?: AnimateConfig, screens?: Screens): HotBuilder {
+export function createHotBuilder(
+  animate?: AnimateConfig,
+  screens?: Screens,
+  env: Record<string, string> = {},
+): HotBuilder {
   let sequence = 0;
 
   return {
@@ -31,6 +36,7 @@ export function createHotBuilder(animate?: AnimateConfig, screens?: Screens): Ho
         target: "browser",
         minify: false,
         throw: false,
+        define: envDefine(env),
         metafile: true,
         sourcemap: "external",
         external: [RUNTIME_SPECIFIER],

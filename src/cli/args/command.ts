@@ -9,6 +9,10 @@ export type Command =
   | {
       name: "build";
       dir: string;
+      /** The env file mode: production by default, or --mode. */
+      mode: string;
+      /** The LUSIA_PUBLIC_ values for this mode. The only values client code can read. */
+      env: Record<string, string>;
       outdir: string;
       minify: boolean;
       routes: Record<string, string>;
@@ -22,6 +26,9 @@ export type Command =
   | {
       name: "dev";
       dir: string;
+      /** The env file mode: dev by default, or --mode. */
+      mode: string;
+      env: Record<string, string>;
       port: number;
       /** Set by --port, $PORT or dev.port. A taken chosen port stops the dev server. */
       portChosen: boolean;

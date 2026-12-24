@@ -4,9 +4,9 @@ import { findRoute } from "./find.ts";
 import { pathState } from "./location.ts";
 import { routeKeys } from "./params.ts";
 import { followLinks } from "./links.ts";
-import { scrollToHash } from "./scroll.ts";
 import { createChunkLoader } from "../dom/lazy/chunk-load.ts";
 import { addPrefetchHandler } from "./prefetch.ts";
+import { cancelHashScroll, scrollToHash, watchTraversal } from "./scroll.ts";
 
 export type RoutePages = Record<string, () => Promise<{ default: Component }>>;
 
@@ -37,6 +37,7 @@ export function startRoutes(
 
   async function show(path: string): Promise<void> {
     const id = ++navigation;
+    cancelHashScroll();
     const route = findRoute(keys, path);
     if (!route) {
       await detachCurrent();
@@ -57,6 +58,7 @@ export function startRoutes(
       if (route) chunks[route.key]?.prefetch();
     });
   }
+  watchTraversal();
   pathState.onUpdate((now) => void show(now), { onInit: false });
   return show(pathState.peek());
 }

@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { BuildCache } from "./build-cache.ts";
 import { RUNTIME_SPECIFIER, runtimeShim } from "./runtime-shim.ts";
+import { envDefine } from "./env-define.ts";
 import { withLusiaMaps } from "./lusia-maps.ts";
 import { routePages } from "./route-pages.ts";
 
@@ -27,6 +28,8 @@ export interface BundleOptions extends Omit<LusiaPluginOptions, "routes"> {
   cache: BuildCache;
   /** Route path to page file, relative to the app folder. */
   routes?: Record<string, string>;
+  /** The LUSIA_PUBLIC_ values client code reads. Default: none. */
+  env?: Record<string, string>;
 }
 
 /** Bundles in memory. The caller writes the outputs, so the write time can be measured. */
@@ -35,6 +38,7 @@ export async function bundleApp({
   minify,
   cache,
   routes,
+  env = {},
   ...plugin
 }: BundleOptions): Promise<Bun.BuildOutput> {
   const external = cache.externals();
@@ -48,6 +52,7 @@ export async function bundleApp({
     splitting: true,
     sourcemap: "linked",
     throw: false,
+    define: envDefine(env),
     external: plugin.dev ? [RUNTIME_SPECIFIER, ...external] : external,
     plugins: [
       lusia({ ...plugin, routes: routePages(dir, routes ?? {}) }),

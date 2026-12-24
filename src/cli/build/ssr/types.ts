@@ -18,6 +18,8 @@ export interface RenderRequest {
   /** The built index.html that the page starts from. */
   indexPath: string;
   settings: RenderSettings;
+  /** The only env values the render sees, the same ones client code gets. */
+  env: Record<string, string>;
   /** Where the worker writes its RenderResult. */
   resultPath: string;
 }

@@ -14,6 +14,8 @@ import { addUnpublished, NOTHING_UNPUBLISHED, type Unpublished } from "./unpubli
 import { buildHotModules } from "./hot-plan.ts";
 import { writeScreenTypes } from "../types/screen-types.ts";
 import { type DevConfig, isConfigFile, readDevConfig } from "./config-reload.ts";
+import { loadEnvFrom } from "#config/env/load-env.ts";
+import { isRootEnvFile } from "./watch.ts";
 
 interface Change {
   files: string[];
@@ -41,6 +43,8 @@ interface RebuildOptions {
   root: string;
   cache: BuildCache;
   server: DevServer;
+  mode: string;
+  env: Record<string, string>;
   onUpdate: (update: UpdateBlock) => void;
   onBuildError: (messages: string[]) => void;
   lazy: LazySettings;
@@ -58,6 +62,8 @@ export function createRebuild({
   root,
   cache,
   server,
+  mode,
+  env: startEnv,
   onUpdate,
   onBuildError,
   onBuilt,
@@ -75,7 +81,8 @@ export function createRebuild({
   let animate = startAnimate;
   let screens = startScreens;
   let routes = startRoutes;
-  let hotBuilder: HotBuilder = createHotBuilder(animate, screens);
+  let env = startEnv;
+  let hotBuilder: HotBuilder = createHotBuilder(animate, screens, env);
   let latestReport: BuildReport | undefined;
 
   function applyConfig(config: DevConfig): void {
@@ -83,7 +90,13 @@ export function createRebuild({
     animate = config.animate;
     screens = config.screens;
     routes = config.routes ?? {};
-    hotBuilder = createHotBuilder(animate, screens);
+    hotBuilder = createHotBuilder(animate, screens, env);
+  }
+
+  // The shell's values are in process.env (see index.ts), so only the files are read again.
+  function applyEnv(): void {
+    env = loadEnvFrom(root, mode, process.env);
+    hotBuilder = createHotBuilder(animate, screens, env);
   }
 
   function report(messages: string[], owed: Unpublished): undefined {
@@ -110,7 +123,9 @@ export function createRebuild({
       applyConfig(config.config);
       await writeScreenTypes(root, config.config.screens);
     }
-    const build = await buildDev(root, cache, lazy, animate, screens, routes);
+    const envChanged = change.files.some(isRootEnvFile);
+    if (envChanged) applyEnv();
+    const build = await buildDev(root, cache, lazy, animate, screens, routes, env);
     const built = addUnpublished(owed, {
       files: [],
       changes: build.changes,
@@ -120,7 +135,9 @@ export function createRebuild({
     const buildReport = reportFor(change, build.report);
     latestReport = buildReport;
     const planned: Update =
-      built.reload || change.forceReload ? RELOAD : chooseUpdate(built.files, built.changes);
+      built.reload || change.forceReload || envChanged
+        ? RELOAD
+        : chooseUpdate(built.files, built.changes);
     let update = planned;
     let modules: HotModule[] = [];
     if (planned.kind === "hot") {
