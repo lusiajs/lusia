@@ -83,11 +83,9 @@ export function pagePrefetchCode(templates: Template[], specifiers: Map<string, 
     for (const block of pathBlocks(template)) {
       const wanted = [...new Set(block.components)].flatMap((name) => specifiers.get(name) ?? []);
       if (wanted.length === 0) continue;
-      const loads = wanted.map(
-        (specifier) => `${JSON.stringify(specifier)}: () => import(${JSON.stringify(specifier)})`,
-      );
+      const loads = wanted.map((specifier) => `() => import(${JSON.stringify(specifier)})`);
       lines.push(
-        `__registerPagePrefetch(${JSON.stringify(block.pattern)}, ${block.exact}, { ${loads.join(", ")} });`,
+        `__registerPagePrefetch(${JSON.stringify(block.pattern)}, ${block.exact}, [${loads.join(", ")}]);`,
       );
     }
   }

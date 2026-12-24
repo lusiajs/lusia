@@ -17,7 +17,7 @@ function compiled(markup: string, prefetch: LazyPrefetch = "idle", lazy = true):
   return compile(source, FILE, lazy ? { lazy: lazyOf(prefetch) } : {}).code;
 }
 
-const CHART_REGISTRATION = `__registerPagePrefetch("/guide", true, { "./Chart.lusia": () => import("./Chart.lusia") });`;
+const CHART_REGISTRATION = `__registerPagePrefetch("/guide", true, [() => import("./Chart.lusia")]);`;
 
 describe("PATH blocks prefetch the lazy components inside them", () => {
   test("PATH == a page pairs the page with its lazy component", () => {
@@ -31,7 +31,7 @@ describe("PATH blocks prefetch the lazy components inside them", () => {
   test("PATH.match a pattern pairs it with the lazy component, not an exact page", () => {
     const code = compiled(`<IF {PATH.match("/guide/:id")}><Chart /></IF>`);
     expect(code).toContain(
-      `__registerPagePrefetch("/guide/:id", false, { "./Chart.lusia": () => import("./Chart.lusia") });`,
+      `__registerPagePrefetch("/guide/:id", false, [() => import("./Chart.lusia")]);`,
     );
   });
 

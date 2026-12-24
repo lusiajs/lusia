@@ -1,13 +1,12 @@
 import { resolveConfig } from "../config/resolve.ts";
 import { APP_SCOPE } from "../config/scope.ts";
-import { createChunkLoader, type ChunkLoader } from "../dom/lazy/chunk-load.ts";
+import { createChunkLoader } from "../dom/lazy/chunk-load.ts";
 import { isPlainSameOriginLink } from "./links.ts";
 import { matchPattern, normalizePath } from "./pattern.ts";
 
 type PathHandler = (path: string) => void;
 
 const handlers: PathHandler[] = [];
-const chunks = new Map<string, ChunkLoader<unknown>>();
 let listening = false;
 
 function preloadOn(): boolean {
@@ -44,28 +43,18 @@ export function addPrefetchHandler(handler: PathHandler): void {
   listen();
 }
 
-/** Each chunk is fetched once per URL. A failed prefetch is forgotten, so the next hover tries again. */
-export function chunkPrefetch(specifier: string, load: () => Promise<unknown>): () => void {
-  let chunk = chunks.get(specifier);
-  if (!chunk) {
-    chunk = createChunkLoader(load);
-    chunks.set(specifier, chunk);
-  }
-  return chunk.prefetch;
-}
-
 /** Starts the given chunks when a link to a matching page is hovered or focused. Used by the compiler's PATH blocks. */
 export function registerPagePrefetch(
   pattern: string,
   exact: boolean,
-  loads: Record<string, () => Promise<unknown>>,
+  loads: (() => Promise<unknown>)[],
 ): void {
-  const starts = Object.entries(loads).map(([specifier, load]) => chunkPrefetch(specifier, load));
+  const chunks = loads.map((load) => createChunkLoader(load));
   const wanted = normalizePath(pattern);
   addPrefetchHandler((path) => {
     const matches = exact
       ? normalizePath(path) === wanted
       : matchPattern(pattern, path) !== undefined;
-    if (matches) for (const start of starts) start();
+    if (matches) for (const chunk of chunks) chunk.prefetch();
   });
 }

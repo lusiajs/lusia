@@ -54,7 +54,7 @@ const flush = () => new Promise((done) => setTimeout(done, 0));
 describe("registerPagePrefetch", () => {
   test("hovering a matching link starts the chunk, and a second hover does not start it again", async () => {
     const chunk = countingLoad();
-    registerPagePrefetch("/hover-once", true, { "./hover-once.lusia": chunk.load });
+    registerPagePrefetch("/hover-once", true, [chunk.load]);
     const link = linkTo("/hover-once");
     hover(link);
     hover(link);
@@ -64,21 +64,21 @@ describe("registerPagePrefetch", () => {
 
   test("focusing a matching link with the keyboard starts the chunk", async () => {
     const chunk = countingLoad();
-    registerPagePrefetch("/focus-me", true, { "./focus-me.lusia": chunk.load });
+    registerPagePrefetch("/focus-me", true, [chunk.load]);
     focus(linkTo("/focus-me"));
     expect(chunk.state.calls).toBe(1);
   });
 
   test("a pattern with :name matches the link's path", async () => {
     const chunk = countingLoad();
-    registerPagePrefetch("/item/:id", false, { "./item.lusia": chunk.load });
+    registerPagePrefetch("/item/:id", false, [chunk.load]);
     hover(linkTo("/item/42"));
     expect(chunk.state.calls).toBe(1);
   });
 
   test("a link that does not match, or is not a plain same-origin link, starts nothing", async () => {
     const chunk = countingLoad();
-    registerPagePrefetch("/only-here", true, { "./only-here.lusia": chunk.load });
+    registerPagePrefetch("/only-here", true, [chunk.load]);
     hover(linkTo("/somewhere-else"));
     hover(linkTo("/only-here", { target: "_blank" }));
     hover(linkTo("/only-here", { download: "" }));
@@ -89,7 +89,7 @@ describe("registerPagePrefetch", () => {
 
   test("setConfig with lazy.prefetch none turns preload off", async () => {
     const chunk = countingLoad();
-    registerPagePrefetch("/off-by-config", true, { "./off.lusia": chunk.load });
+    registerPagePrefetch("/off-by-config", true, [chunk.load]);
     setConfig({ lazy: { prefetch: "none" } }, SCOPE.GLOBAL);
     hover(linkTo("/off-by-config"));
     expect(chunk.state.calls).toBe(0);
@@ -97,7 +97,7 @@ describe("registerPagePrefetch", () => {
 
   test("a failed prefetch is silent, and the next hover tries again", async () => {
     const chunk = countingLoad(true);
-    registerPagePrefetch("/flaky", true, { "./flaky.lusia": chunk.load });
+    registerPagePrefetch("/flaky", true, [chunk.load]);
     const link = linkTo("/flaky");
     hover(link);
     await flush();
