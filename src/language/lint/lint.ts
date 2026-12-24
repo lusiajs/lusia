@@ -5,7 +5,11 @@ import { lintLevel, severityOf } from "./options.ts";
 import { animateAttributes } from "./rules/animate-attributes.ts";
 import { animateKeys } from "./rules/animate-keys.ts";
 import { bindTargets } from "./rules/bind-targets.ts";
+import { buttonName } from "./rules/button-name.ts";
+import { clickElement } from "./rules/click-element.ts";
 import { contentPart } from "./rules/content-part.ts";
+import { imageAlt } from "./rules/image-alt.ts";
+import { inputLabel } from "./rules/input-label.ts";
 import { emptyExpression } from "./rules/empty-expression.ts";
 import { flowChain } from "./rules/flow-chain.ts";
 import { propChoice } from "./rules/prop-choice.ts";
@@ -44,6 +48,10 @@ const RULES: LintRule[] = [
   bindTargets,
   unusedClass,
   untypedClass,
+  imageAlt,
+  clickElement,
+  buttonName,
+  inputLabel,
 ];
 
 /** `childProps` gives the props of an imported component, `childSource` its source. */
