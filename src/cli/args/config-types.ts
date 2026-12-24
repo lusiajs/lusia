@@ -12,7 +12,13 @@ export interface CacheConfig {
   packages?: boolean;
 }
 
-export interface LusiaConfig {
+/** Page files, relative to the app folder, shown by the router. */
+export interface FallbackPages {
+  loadingPage?: string;
+  errorPage?: string;
+}
+
+export interface LusiaConfig extends FallbackPages {
   outdir?: string;
   minify?: boolean;
   routes?: Record<string, string>;

@@ -25,6 +25,7 @@ import { createUpdatePrinter } from "./update-printer.ts";
 import { watchFolder } from "./watch.ts";
 import { writeScreenTypes } from "../types/screen-types.ts";
 import { terminalWidth } from "../log/terminal-width.ts";
+import type { FallbackPages } from "../args/config-types.ts";
 
 const INTERRUPT_EXIT_CODE = 130;
 
@@ -42,6 +43,7 @@ export interface DevOptions {
   animate?: AnimateConfig;
   screens?: Screens;
   routes?: Record<string, string>;
+  fallbacks?: FallbackPages;
   /** Time spent reading lusia.config, shown under the boot step. */
   configMs?: number;
   cache: CacheSettings;
@@ -63,6 +65,7 @@ export async function startDev({
   animate,
   screens,
   routes = {},
+  fallbacks = {},
   configMs,
   cache: cacheSettings,
 }: DevOptions): Promise<DevHandle> {
@@ -101,6 +104,7 @@ export async function startDev({
     animate,
     screens,
     routes,
+    fallbacks,
     startStyles: styles.blocks,
     onUpdate: (update) => printer.show(update),
     onBuildError: (messages) =>

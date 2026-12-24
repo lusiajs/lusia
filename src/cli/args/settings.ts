@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import type { LazySettings } from "#bun-plugin/children.ts";
-import type { LusiaConfig } from "./config-types.ts";
+import type { FallbackPages, LusiaConfig } from "./config-types.ts";
 
 export const DEFAULT_PORT = 3000;
 export const DEFAULT_OUTDIR = "dist";
@@ -18,6 +18,10 @@ export function lazyOf(config: LusiaConfig): LazySettings {
     mode: config.lazy?.mode ?? DEFAULT_LAZY_MODE,
     prefetch: config.lazy?.prefetch ?? DEFAULT_LAZY_PREFETCH,
   };
+}
+
+export function fallbacksOf(config: LusiaConfig): FallbackPages {
+  return { loadingPage: config.loadingPage, errorPage: config.errorPage };
 }
 
 export interface CacheSettings {

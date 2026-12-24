@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { PARAMS, PATH } from "#runtime/index.ts";
 import { startRoutes } from "#runtime/internal.ts";
-import { fakePage, resetAddress, setTestUrl, settle } from "./fake-page.ts";
+import { fakePage, leavingPage, resetAddress, setTestUrl, settle } from "./fake-page.ts";
 
 let target: HTMLElement;
 let log: string[];
@@ -97,5 +97,21 @@ describe("startRoutes", () => {
     expect(scrolled).toBe(true);
     expect(log).toEqual(["attach home"]);
     intro.remove();
+  });
+});
+
+describe("startRoutes while a page is still leaving", () => {
+  test("a quick second navigation attaches only after the leave ends", async () => {
+    await startRoutes(
+      { "/": leavingPage("home", log, 100), "/a": fakePage("a", log), "/b": fakePage("b", log) },
+      target,
+    );
+    PATH.value = "/a";
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    PATH.value = "/b";
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(target.textContent).toBe("b");
+    expect(log).not.toContain("attach a");
+    expect(log.indexOf("detach home")).toBeLessThan(log.indexOf("attach b"));
   });
 });

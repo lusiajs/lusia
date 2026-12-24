@@ -22,6 +22,33 @@ describe("startModule with prefetch off", () => {
   });
 });
 
+describe("startModule with a loading page and an error page", () => {
+  test("imports both pages with the start code and passes them to fallbackPages", () => {
+    expect(
+      startModule({ "/": "/app/src/pages/Home.lusia" }, true, {
+        loadingPage: "/app/src/pages/Loading.lusia",
+        errorPage: "/app/src/pages/Error.lusia",
+      }),
+    ).toBe(
+      'import { startRoutes, fallbackPages } from "lusiajs/internal";\n' +
+        'import lusiaLoadingPage from "/app/src/pages/Loading.lusia";\n' +
+        'import lusiaErrorPage from "/app/src/pages/Error.lusia";\n' +
+        'startRoutes({ "/": () => import("/app/src/pages/Home.lusia") }, document.body, ' +
+        "{ fallbacks: fallbackPages({ loadingPage: lusiaLoadingPage, errorPage: lusiaErrorPage }) });\n",
+    );
+  });
+
+  test("keeps prefetch off next to the fallback pages", () => {
+    expect(
+      startModule({ "/": "/app/a.lusia" }, false, { errorPage: "/app/Error.lusia" }),
+    ).toContain("{ prefetch: false, fallbacks: fallbackPages({ errorPage: lusiaErrorPage }) }");
+  });
+
+  test("an app with no fallback page does not import fallbackPages", () => {
+    expect(startModule({ "/": "/app/a.lusia" })).not.toContain("fallbackPages");
+  });
+});
+
 describe("withStartTag", () => {
   test("adds the start script before </body>", () => {
     expect(withStartTag("<body><p>hi</p></body>")).toBe(
