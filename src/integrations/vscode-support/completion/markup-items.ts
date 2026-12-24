@@ -10,7 +10,10 @@ const FLOW_TAGS: Record<string, string> = {
   CATCH: "Shown after a crash in TRY, or when an img fails",
   EACH: "Repeat for each item",
   FOR: "Repeat for a range of numbers",
+  PORTAL: "Show its content in another place, such as body",
   CONTENT: "Children given to this component",
+  CONTENT_PART: "Children for the CONTENT with the same id",
+  COMPONENT: "A component chosen while the app runs",
   HTML: "Insert an expression as HTML",
   FALLBACK: "Shown while this component's code or an img loads",
   NO_LAZY: "Keep this component in the file that imports it",
@@ -25,11 +28,19 @@ const FLOW_TAG_BODIES: Record<string, string> = {
   CATCH: "CATCH>\n\t$0",
   EACH: "EACH {$1} as={$2} key={$3}>\n\t$0\n</EACH>",
   FOR: "FOR {$1} from={$2} to={$3}>\n\t$0\n</FOR>",
+  PORTAL: 'PORTAL target="${1:body}">\n\t$0\n</PORTAL>',
   CONTENT: "CONTENT />",
+  CONTENT_PART: 'CONTENT_PART id="$1">\n\t$0\n</CONTENT_PART>',
+  COMPONENT: "COMPONENT {$1} />",
   HTML: "HTML>{$1}</HTML>",
   FALLBACK: "FALLBACK>\n\t$0\n</FALLBACK>",
   NO_LAZY: "NO_LAZY />",
   NO_SSR: "NO_SSR />",
+};
+
+const ENTRY_IDS: Record<string, string> = {
+  CONTENT_PART: "content-part",
+  COMPONENT: "component-choice",
 };
 
 const EVENT_NAMES = [
@@ -57,14 +68,20 @@ export const FLOW_TAG_ITEMS: CompletionItemData[] = Object.keys(FLOW_TAGS).map((
   insertText: FLOW_TAG_BODIES[name]!,
   snippet: true,
   detail: FLOW_TAGS[name],
-  entryId: name.toLowerCase(),
+  entryId: ENTRY_IDS[name] ?? name.toLowerCase(),
 }));
 
 export function flowAttributeItems(tag: string): CompletionItemData[] {
   if (tag === "EACH") return attributeItems(EACH_ATTRIBUTES, "Each: ");
   if (tag === "CATCH") return attributeItems(CATCH_ATTRIBUTES, "Catch: ");
+  if (tag === "PORTAL") return textItems("target", "Portal: ");
+  if (tag === "CONTENT" || tag === "CONTENT_PART") return textItems("id", "Content: ");
   if (tag === "FOR") return attributeItems(FOR_ATTRIBUTES, "For: ");
   return [];
+}
+
+function textItems(name: string, prefix: string): CompletionItemData[] {
+  return [{ ...attributeItems([name], prefix)[0]!, insertText: `${name}="$1"` }];
 }
 
 function attributeItems(names: string[], prefix: string): CompletionItemData[] {
@@ -106,6 +123,15 @@ const BIND_ELEMENT_ITEM: CompletionItemData = {
   entryId: "bind-element",
 };
 
+const USE_ITEM: CompletionItemData = {
+  label: "use",
+  kind: "property",
+  insertText: "use={$1}",
+  snippet: true,
+  detail: findApiById("use")?.summary,
+  entryId: "use",
+};
+
 const FORM_BIND_ITEMS: CompletionItemData[] = [
   {
     label: "bind-value",
@@ -126,6 +152,12 @@ const FORM_BIND_ITEMS: CompletionItemData[] = [
 ];
 
 export function markupAttributeItems(tag: string): CompletionItemData[] {
-  const common = [...MOTION_ATTRIBUTE_ITEMS, ...EVENT_ITEMS, ...ON_NAME_ITEMS, BIND_ELEMENT_ITEM];
+  const common = [
+    ...MOTION_ATTRIBUTE_ITEMS,
+    ...EVENT_ITEMS,
+    ...ON_NAME_ITEMS,
+    BIND_ELEMENT_ITEM,
+    USE_ITEM,
+  ];
   return FORM_TAGS.has(tag) ? [...common, ...FORM_BIND_ITEMS] : common;
 }

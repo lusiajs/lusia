@@ -83,6 +83,7 @@ describe("markup completions", () => {
       "on:size",
       "on:click-outside",
       "bind-element",
+      "use",
     ]);
   });
 
@@ -336,7 +337,10 @@ describe("flow and element completions", () => {
       "CATCH",
       "EACH",
       "FOR",
+      "PORTAL",
       "CONTENT",
+      "CONTENT_PART",
+      "COMPONENT",
       "HTML",
       "FALLBACK",
       "NO_LAZY",
@@ -384,6 +388,7 @@ describe("flow and element completions", () => {
       "on:size",
       "on:click-outside",
       "bind-element",
+      "use",
     ]);
   });
 
@@ -473,7 +478,13 @@ describe("script member completions", () => {
   test("offers the namespaced variable functions after variable.", () => {
     const text = `<script>\nvariable.</script>`;
     const items = completionsAt(text, text.indexOf("variable.") + "variable.".length, noProps);
-    expect(items.map((item) => item.label)).toEqual(["compute", "autoRun", "watch", "setGlobal", "getGlobal"]);
+    expect(items.map((item) => item.label)).toEqual([
+      "compute",
+      "autoRun",
+      "watch",
+      "setGlobal",
+      "getGlobal",
+    ]);
     expect(items[0]).toMatchObject({
       kind: "function",
       insertText: "compute",

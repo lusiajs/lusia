@@ -40,7 +40,10 @@ const FLOW_TAG_IDS: Record<string, string> = {
   CATCH: "catch",
   EACH: "each",
   FOR: "for",
+  PORTAL: "portal",
   CONTENT: "content",
+  CONTENT_PART: "content-part",
+  COMPONENT: "component-choice",
   HTML: "html",
   FALLBACK: "fallback",
   NO_LAZY: "nolazy",
@@ -48,7 +51,7 @@ const FLOW_TAG_IDS: Record<string, string> = {
 };
 
 const FLOW_TAG_NAME =
-  /<\/?(IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|CONTENT|HTML|FALLBACK|NO_LAZY|NO_SSR)(?=[\s/>])/g;
+  /<\/?(IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_PART|CONTENT|COMPONENT|HTML|FALLBACK|NO_LAZY|NO_SSR)(?=[\s/>])/g;
 
 function flowTagHover(text: string, offset: number): HoverResult | undefined {
   for (const match of text.matchAll(FLOW_TAG_NAME)) {
@@ -70,7 +73,8 @@ function plainAttributeHover(
 }
 
 function attributeHoverId(name: string): string | undefined {
-  if (name === "animate" || name === "bind-value" || name === "bind-element") return name;
+  if (name === "animate" || name === "use" || name === "bind-value" || name === "bind-element")
+    return name;
   if (name.startsWith("bind-")) return "bind-prop";
   if (/^on[a-z]+$/.test(name)) return "event";
   return undefined;
