@@ -78,4 +78,21 @@ export const eventEntries: ApiEntry[] = [
     ],
     example: `<script>\nimport { variable } from "lusiajs";\n\nconst field = variable<HTMLInputElement | null>(null);\n\nfunction focusField() {\n  field.value?.focus();\n}\n</script>\n\n<input bind-element={field} />\n<button onclick={focusField}>Focus</button>`,
   },
+  {
+    id: "keep-focus",
+    name: "keepFocus()",
+    kind: "function",
+    group: "events",
+    signature: "keepFocus(area: HTMLElement): () => void",
+    summary: "Moves the keyboard into an open popup, menu or drawer, and keeps Tab inside it.",
+    bullets: [
+      "It focuses the element with autofocus, or the first field, or the first button or link.",
+      "Tab and Shift+Tab go around inside the area until it closes.",
+      "When it closes, focus goes back to the element that had it before, such as the button that opened it.",
+      "With <IF>, write use={keepFocus} on the popup. It starts and stops with the popup.",
+      "For an area that stays on the page, call it when the area opens, and call the returned function when it closes.",
+    ],
+    example: `<script>\n  import { keepFocus, variable } from "lusiajs";\n\n  const open = variable(false);\n\n  function toggle() {\n    open.value = !open.value;\n  }\n</script>\n\n<button onclick={toggle}>Rename</button>\n\n<IF {open}>\n  <div role="dialog" aria-label="Rename" use={keepFocus}>\n    <input aria-label="New name">\n    <button onclick={toggle}>Close</button>\n  </div>\n</IF>`,
+    parameters: [{ name: "area", summary: "The element that holds the popup." }],
+  },
 ];

@@ -5,7 +5,7 @@ import type { ElementBinding } from "../template/types/element.ts";
 import type { Expr } from "../template/types/expression.ts";
 import type { Binding, Template } from "../template/types/template.ts";
 import { childTemplates } from "../template/child-templates.ts";
-import { rewriteProps, type PropRule } from "./rewrite.ts";
+import { rewriteExpression, type PropRule } from "./rewrite.ts";
 
 export function rewriteTemplateProps(
   template: Template,
@@ -89,7 +89,7 @@ function rewriteParts(parts: AttrPart[], walker: Walker): void {
 }
 
 function rewriteExpr(expr: Expr, { rule }: Walker): void {
-  expr.code = rewriteProps(expr.code, rule);
+  expr.code = rewriteExpression(expr.code, rule);
 }
 
 function checkLocalName(name: string | undefined, at: Expr, { rule, file }: Walker): void {

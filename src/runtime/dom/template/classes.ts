@@ -1,3 +1,4 @@
+import { unwrap } from "../../variable/reactive.ts";
 import { TREE_CLASS_PATTERN } from "../../markers.ts";
 
 /** Two space-separated class lists in one, skipping an empty list. */
@@ -9,12 +10,20 @@ export function joinClasses(first: string, second: string): string {
 
 /** A dynamic class value with the inherited tree classes added. Without inherited classes it is returned as is. */
 export function withInheritedClasses(value: unknown, inherited: string): unknown {
-  if (inherited === "") return value;
-  return joinClasses(toClassText(value), inherited);
+  if (typeof value !== "object" && inherited === "") return value;
+  return joinClasses(classText(value), inherited);
 }
 
-function toClassText(value: unknown): string {
-  return value == null || value === false ? "" : String(value);
+/** The classes of a text, a list, or an object that keeps each key whose value is true. */
+export function classText(value: unknown): string {
+  const plain = unwrap(value);
+  if (plain == null || typeof plain === "boolean") return "";
+  if (Array.isArray(plain)) return plain.map(classText).filter(Boolean).join(" ");
+  if (typeof plain !== "object") return String(plain);
+  const values = plain as Record<string, unknown>;
+  return Object.keys(values)
+    .filter((name) => unwrap(values[name]))
+    .join(" ");
 }
 
 /** The tree classes an element carries. A component mounted into it inherits them. */

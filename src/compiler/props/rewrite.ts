@@ -14,6 +14,11 @@ const WORD_CHAR = /[\w$]/;
 const OBJECT_AFTER = new Set(["(", ",", "=", ":", "[", "?", "+", "-", "*", "%", "!", "&", "|", "^", "~", "<"]);
 const KEYWORD_BEFORE_OBJECT = /\b(?:return|yield)$/;
 
+/** Rewrites one markup expression. A `{` at its start opens an object, never a block. */
+export function rewriteExpression(code: string, rule: PropRule): string {
+  return rewriteProps(`(${code}`, rule).slice(1);
+}
+
 export function rewriteProps(code: string, rule: PropRule): string {
   if (rule.names.size === 0) return code;
   let out = "";
