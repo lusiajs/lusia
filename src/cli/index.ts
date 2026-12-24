@@ -1,6 +1,7 @@
-#!/usr/bin/env bun
+#!/usr/bin/env -S bun --no-env-file
 import { LusiaError } from "#compiler/errors/error.ts";
 import { parseCommand, UsageError, type Command } from "./args/args.ts";
+import { restoreEnvironment, shellEnvironment } from "./args/shell-env.ts";
 import { USAGE } from "./args/usage.ts";
 import { formatError } from "./format/format-error.ts";
 import { colorEnabled } from "./log/color.ts";
@@ -25,7 +26,10 @@ async function main(argv: string[]): Promise<number> {
   try {
     // parseCommand reads lusia.config, so its time is the config time shown in `lusia dev`.
     const started = now();
-    const command = await parseCommand(argv, process.env);
+    // Bun read the current folder's .env files into process.env. Keep only the shell's values.
+    const shell = shellEnvironment(process.env, process.cwd());
+    restoreEnvironment(shell);
+    const command = await parseCommand(argv, shell);
     return await runCommand(command, now() - started);
   } catch (error) {
     if (error instanceof UsageError) {

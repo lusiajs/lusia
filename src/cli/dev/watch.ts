@@ -1,5 +1,6 @@
 import { watch } from "node:fs";
 import { basename, sep } from "node:path";
+import { isEnvFileName } from "#config/env/load-env.ts";
 import { now } from "../build/timings.ts";
 import { isIgnoredPath, readIgnore, type IgnoreRules } from "../utils/ignore.ts";
 
@@ -37,7 +38,8 @@ export function watchFolder(
       rules = readIgnore(dir);
       return;
     }
-    if (isIgnored(rules, source)) return;
+    // Env files are watched even when a rule or the default dot-file rule would skip them.
+    if (!isRootEnvFile(source) && isIgnored(rules, source)) return;
     if (files.size === 0) firstAt = now();
     files.add(source);
     clearTimeout(timer);
@@ -49,6 +51,11 @@ export function watchFolder(
       watcher.close();
     },
   };
+}
+
+/** An env file in the app folder, such as `.env.local`. Its values reach every build. */
+export function isRootEnvFile(file: string): boolean {
+  return !file.includes("/") && isEnvFileName(file);
 }
 
 /** Maps an editor's temp file to the file it saves, e.g. `Hero.lusia.tmp.42.ab12` to `Hero.lusia`. */

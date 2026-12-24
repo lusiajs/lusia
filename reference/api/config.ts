@@ -2,6 +2,20 @@ import type { ApiEntry } from "./types.ts";
 
 export const configEntries: ApiEntry[] = [
   {
+    id: "load-env",
+    name: "loadEnv()",
+    kind: "function",
+    group: "basics",
+    signature: "loadEnv(mode: string, dir: string, prefix?: string): Record<string, string>",
+    summary: "Reads the public env values for a mode, for use in lusia.config.",
+    bullets: [
+      "Reads .env, .env.local, .env.MODE and .env.MODE.local from dir. A later file wins. A shell value wins over every file.",
+      "Returns only names that start with LUSIA_PUBLIC_, or with prefix when you pass one.",
+      "lusia build and lusia dev read the same files. Pass --mode to pick MODE: production for build, dev for dev.",
+    ],
+    example: `import { defineConfig, loadEnv } from "lusiajs/config";\n\nconst env = loadEnv("staging", import.meta.dir);\n\nexport default defineConfig({ outdir: env.LUSIA_PUBLIC_OUT ?? "dist" });`,
+  },
+  {
     id: "set-config",
     name: "setConfig()",
     kind: "function",

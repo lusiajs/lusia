@@ -35,6 +35,7 @@ export type DevBuild =
 interface DevApp {
   dir: string;
   cache: BuildCache;
+  env: Record<string, string>;
   lazy: LazySettings;
   animate?: AnimateConfig;
   screens?: Screens;
@@ -51,12 +52,13 @@ export async function buildDev(
   animate?: AnimateConfig,
   screens?: Screens,
   routes: Record<string, string> = {},
+  env: Record<string, string> = {},
 ): Promise<DevBuild> {
   const steps: Steps = {};
   const changes: ModuleUpdate[] = [];
   const report = emptyReport(dir);
   const start = now();
-  const app: DevApp = { dir, cache, lazy, animate, screens, routes, steps, changes, report };
+  const app: DevApp = { dir, cache, env, lazy, animate, screens, routes, steps, changes, report };
   let result = await bundleDevApp(app);
   const packagesBundled = result.success && (await cache.bundleMissing(result));
   if (packagesBundled) result = await bundleDevApp({ ...app, report: emptyReport(dir) });
@@ -88,6 +90,7 @@ function bundleDevApp(app: DevApp): Promise<Bun.BuildOutput> {
   return bundleApp({
     dir: app.dir,
     cache: app.cache,
+    env: app.env,
     minify: false,
     dev: true,
     steps: app.steps,

@@ -30,6 +30,8 @@ export interface BuildOptions {
   animate?: AnimateConfig;
   screens?: Screens;
   cache: CacheSettings;
+  /** The LUSIA_PUBLIC_ values for the mode, from the env files and the shell. Default: none. */
+  env?: Record<string, string>;
 }
 
 export async function runBuild(options: BuildOptions): Promise<number> {
@@ -64,6 +66,7 @@ export async function runBuild(options: BuildOptions): Promise<number> {
     animate: options.animate,
     screens: options.screens,
     routes: options.routes,
+    env: options.env,
   });
   addBundleStep(steps, now() - bundleStart);
   if (!result.success) {
@@ -84,6 +87,7 @@ export async function runBuild(options: BuildOptions): Promise<number> {
         outdir,
         routes: options.routes ?? {},
         settings: { lazy: options.lazy, animate: options.animate, screens: options.screens },
+        env: options.env ?? {},
       });
     } catch (error) {
       log.error(error instanceof Error ? error.message : String(error));
