@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { formatShortcutGrid, formatShortcuts, SHORTCUTS } from "#cli/dev/shortcuts.ts";
+import { stripAnsi } from "#cli/log/color.ts";
 
 describe("SHORTCUTS", () => {
   test("each key is used once", () => {
@@ -19,6 +20,14 @@ describe("formatShortcuts", () => {
 });
 
 describe("formatShortcutGrid", () => {
+  test("no line is wider than the terminal at any width", () => {
+    for (const width of [20, 30, 40, 60, 80, Infinity]) {
+      for (const line of formatShortcutGrid(width, false).split("\n")) {
+        expect(stripAnsi(line).length).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+
   test("lays the keys out in three columns at 100 columns, ctrl+c last", () => {
     expect(formatShortcutGrid(100, false)).toBe(
       [

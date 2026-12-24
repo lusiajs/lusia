@@ -1,5 +1,6 @@
 import type { StartupSteps } from "../build/timings.ts";
-import { ANSI, categoryCode, stripAnsi } from "./color.ts";
+import { ANSI, categoryCode } from "./color.ts";
+import { cutLine, visibleLength } from "./cut-line.ts";
 import { startupRows, type StartupDetails } from "./dev-timing.ts";
 import { styled } from "./style.ts";
 
@@ -20,7 +21,8 @@ export interface HeaderOptions {
   /** Shows only the total row. */
   quiet: boolean;
   watching: string;
-  width: number;
+  /** Read at each print, so the header fits the terminal as it is now. */
+  width: () => number;
   color: boolean;
 }
 
@@ -48,21 +50,40 @@ const PLAIN_BOX = {
 };
 
 export function formatHeader(header: HeaderOptions): string {
-  const box = header.color ? UNICODE_BOX : PLAIN_BOX;
+  const width = header.width();
+  const urlRows = header.urls.map((item) => formatUrlRow(item, header.color));
   const rows = [
     "",
-    ...header.urls.map((item) => formatUrlRow(item, header.color)),
+    ...urlRows,
     ...(header.notice ? ["", `   ${header.notice}`] : []),
     "",
     watchingRow(header),
     "",
     ...startupBlock(header).map((row) => `   ${row}`),
   ];
-  const inner = innerWidth(rows, header);
-  const top = topBorder(header, inner, box);
-  const body = rows.map((row) => `${box.vertical}${padVisible(row, inner)}${box.vertical}`);
+  // A URL is never cut, so when one is wider than the box, the box is dropped.
+  if (urlRows.some((row) => visibleLength(row) > width - 2))
+    return formatPlain(header, rows, urlRows, width);
+  const inner = innerWidth(rows, header, width);
+  const box = header.color ? UNICODE_BOX : PLAIN_BOX;
+  const top = cutLine(topBorder(header, inner, box), inner + 2);
+  const body = rows.map(
+    (row) => `${box.vertical}${padVisible(cutLine(row, inner), inner)}${box.vertical}`,
+  );
   const bottom = `${box.bottomLeft}${box.horizontal.repeat(inner)}${box.bottomRight}`;
   return [top, ...body, bottom].join("\n");
+}
+
+// Plain rows keep their URLs whole, and the rest are cut to the width.
+function formatPlain(
+  header: HeaderOptions,
+  rows: string[],
+  urlRows: string[],
+  width: number,
+): string {
+  const title = `${styled(TITLE, categoryCode(TITLE_CATEGORY), header.color)} ${styled(header.version, ANSI.dim, header.color)}`;
+  const body = rows.map((row) => (urlRows.includes(row) ? row : cutLine(row, width)));
+  return [cutLine(title, width), ...body].join("\n");
 }
 
 export function formatUrlRow({ label, url }: HeaderUrl, color: boolean): string {
@@ -78,11 +99,11 @@ function startupBlock(header: HeaderOptions): string[] {
   return startupRows(header.startup, header.color, header.details);
 }
 
-function innerWidth(rows: string[], header: HeaderOptions): number {
+function innerWidth(rows: string[], header: HeaderOptions, width: number): number {
   const widest = Math.max(...rows.map(visibleLength));
   const titleWidth = TITLE.length + header.version.length + BORDER_OVERHEAD;
   const wanted = Math.max(widest + RIGHT_PADDING, titleWidth);
-  return Math.max(0, Math.min(wanted, header.width - 2));
+  return Math.max(0, Math.min(wanted, width - 2));
 }
 
 function topBorder(header: HeaderOptions, inner: number, box: typeof UNICODE_BOX): string {
@@ -95,8 +116,4 @@ function topBorder(header: HeaderOptions, inner: number, box: typeof UNICODE_BOX
 
 function padVisible(text: string, width: number): string {
   return `${text}${" ".repeat(Math.max(0, width - visibleLength(text)))}`;
-}
-
-function visibleLength(text: string): number {
-  return stripAnsi(text).length;
 }

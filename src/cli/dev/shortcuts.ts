@@ -1,4 +1,5 @@
-import { ANSI, stripAnsi } from "../log/color.ts";
+import { ANSI } from "../log/color.ts";
+import { cutLine, visibleLength } from "../log/cut-line.ts";
 import { renderTree } from "../log/dev-tree.ts";
 import { styled } from "../log/style.ts";
 
@@ -50,7 +51,7 @@ export function formatShortcutGrid(width: number, color: boolean): string {
     lines.push(gridLine(cells.slice(start, start + columns)));
   }
   lines.push(formatStopLine(color));
-  return lines.join("\n");
+  return lines.map((line) => cutLine(line, width)).join("\n");
 }
 
 function formatStopLine(color: boolean): string {
@@ -75,5 +76,5 @@ function gridLine(cells: string[]): string {
 }
 
 function padVisible(text: string, width: number): string {
-  return `${text}${" ".repeat(Math.max(0, width - stripAnsi(text).length))}`;
+  return `${text}${" ".repeat(Math.max(0, width - visibleLength(text)))}`;
 }

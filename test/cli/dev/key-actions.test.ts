@@ -7,7 +7,7 @@ import type { Rebuild } from "#cli/dev/rebuild.ts";
 const CLEAR_SCREEN = "\x1b[2J\x1b[H";
 const URLS = [{ label: "Local", url: "http://localhost:3000/" }];
 
-function setup() {
+function setup(width: () => number = () => 100) {
   const written: string[] = [];
   const printer = createUpdatePrinter((text) => written.push(text), {
     color: false,
@@ -29,7 +29,7 @@ function setup() {
     onInterrupt: () => {},
     keys: { pause: () => {}, resume: () => {} },
     output,
-    columns: 100,
+    width,
   });
   return { written, actions };
 }
@@ -43,6 +43,14 @@ describe("createKeyActions", () => {
       "   ➜  Local    http://localhost:3000/",
       formatShortcutGrid(100, false),
     ]);
+  });
+
+  test("reads the width at each print, so a later clear uses the new width", () => {
+    let width = 100;
+    const { written, actions } = setup(() => width);
+    width = 40;
+    actions.clear();
+    expect(written.at(-1)).toBe(formatShortcutGrid(40, false));
   });
 
   test("u prints only the URLs", () => {

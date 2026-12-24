@@ -24,6 +24,7 @@ import { startupSteps } from "./startup.ts";
 import { createUpdatePrinter } from "./update-printer.ts";
 import { watchFolder } from "./watch.ts";
 import { writeScreenTypes } from "../types/screen-types.ts";
+import { terminalWidth } from "../log/terminal-width.ts";
 
 const INTERRUPT_EXIT_CODE = 130;
 
@@ -123,7 +124,7 @@ export async function startDev({
       notice: portChosen ? undefined : portNotice(port, Number(server.url.port)),
       quiet,
       watching: `${basename(root)}/`,
-      width: terminalWidth(),
+      width: terminalWidth,
       color,
     }),
   );
@@ -156,10 +157,4 @@ export async function startDev({
 function relativeTo(root: string, messages: string[]): string[] {
   const prefix = `${root}${sep}`;
   return messages.map((message) => message.split(prefix).join(""));
-}
-
-// Some terminals report 0 columns, which would squash the box.
-function terminalWidth(): number {
-  const columns = process.stderr.columns;
-  return columns && columns > 0 ? columns : Infinity;
 }
