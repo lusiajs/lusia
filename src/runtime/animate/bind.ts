@@ -2,12 +2,12 @@ import type { Cleanup } from "../dom/template/bindings.ts";
 import type { Leave } from "../dom/component/leave.ts";
 import { itemsOf, type Animate } from "./animation.ts";
 import { prepareTimeline } from "./options/keyframes.ts";
-import { readItem } from "./options/options.ts";
+import { readItem, type ItemOptions } from "./options/options.ts";
 import { Player } from "./play/player.ts";
 import { ownTimelines } from "./play/timeline.ts";
 import { ON } from "./modes/trigger.ts";
 import { bindTrigger } from "./play/triggers.ts";
-import { groupSlots, type Slot } from "./play/slots.ts";
+import { glideSpecOf, groupSlots, timingOf, type Slot } from "./play/slots.ts";
 import { runtimeError, withWhere, type KeyWheres } from "../errors.ts";
 import { currentScope } from "../config/scope.ts";
 import { resolveConfig } from "../config/resolve.ts";
@@ -47,10 +47,14 @@ function bindAnimate(
 ): void {
   const first = withWhere(where, () => itemsOf(readValue()).map(readItem), keys);
   const players = first.map(() => new Player(el.style));
-  const load = (): void => loadTimelines(el, readValue, players);
+  const glides = first.map(glideSpecOf);
+  const load = (): void => {
+    const items = loadTimelines(el, readValue, players);
+    glides.forEach((glide, i) => glide && Object.assign(glide, timingOf(items[i]!)));
+  };
   const reload = (): void => withElementConfig(el, () => withWhere(where, load, keys));
   reload();
-  const slots = groupSlots(first, players, reload);
+  const slots = groupSlots(first, players, glides, reload);
   for (const slot of startOrder(slots)) slot.group.show(0);
   cleanups.push(() => slots.forEach((slot) => slot.group.cancel()));
   for (const slot of slots) {
@@ -59,7 +63,11 @@ function bindAnimate(
   }
 }
 
-function loadTimelines(el: HTMLElement, readValue: () => Animate, players: Player[]): void {
+function loadTimelines(
+  el: HTMLElement,
+  readValue: () => Animate,
+  players: Player[],
+): ItemOptions[] {
   const items = itemsOf(readValue()).map(readItem);
   if (items.length !== players.length) throw runtimeError("L2039");
   const timelines = ownTimelines(
@@ -69,6 +77,7 @@ function loadTimelines(el: HTMLElement, readValue: () => Animate, players: Playe
     })),
   );
   players.forEach((player, i) => player.load(timelines[i]!, items[i]!.timing));
+  return items;
 }
 
 /** DETACH slots write their start first, so an enter item's start values win on a shared property. */

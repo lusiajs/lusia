@@ -41,9 +41,14 @@ interface Bucket {
   players: Player[];
 }
 
-export function groupSlots(items: ItemOptions[], players: Player[], refresh: () => void): Slot[] {
+export function groupSlots(
+  items: ItemOptions[],
+  players: Player[],
+  glides: (GlideSpec | undefined)[],
+  refresh: () => void,
+): Slot[] {
   const buckets: Bucket[] = [];
-  items.forEach((item, i) => addToBucket(buckets, item, players[i]!));
+  items.forEach((item, i) => addToBucket(buckets, item, players[i]!, glides[i]));
   return buckets.map((bucket) => ({
     on: bucket.on,
     once: bucket.once,
@@ -58,15 +63,19 @@ export function groupSlots(items: ItemOptions[], players: Player[], refresh: () 
   }));
 }
 
-function addToBucket(buckets: Bucket[], item: ItemOptions, player: Player): void {
-  const bucket = bucketFor(buckets, item);
+function addToBucket(
+  buckets: Bucket[],
+  item: ItemOptions,
+  player: Player,
+  glide: GlideSpec | undefined,
+): void {
+  const bucket = bucketFor(buckets, item, glide);
   bucket.players.push(player);
   if (item.timing.loop !== undefined) bucket.loops = true;
 }
 
-function bucketFor(buckets: Bucket[], item: ItemOptions): Bucket {
+function bucketFor(buckets: Bucket[], item: ItemOptions, glide: GlideSpec | undefined): Bucket {
   const { on, once, control, options, space, pointer, glideTarget } = item;
-  const glide = glideSpecOf(item);
   const alone = glide || space || pointer;
   const found = alone
     ? undefined
@@ -95,7 +104,7 @@ function bucketFor(buckets: Bucket[], item: ItemOptions): Bucket {
 }
 
 /** A glide item holds its end box. A layout trigger returns to its layout box. */
-function glideSpecOf(item: ItemOptions): GlideSpec | undefined {
+export function glideSpecOf(item: ItemOptions): GlideSpec | undefined {
   if (item.glideTarget !== undefined) {
     return { ...timingOf(item), mode: layoutModeOf(ON.MOVE_OR_RESIZE), hold: true };
   }
@@ -103,7 +112,7 @@ function glideSpecOf(item: ItemOptions): GlideSpec | undefined {
   return { ...timingOf(item), mode: layoutModeOf(item.on), hold: false };
 }
 
-function timingOf(item: ItemOptions): Omit<GlideSpec, "mode" | "hold"> {
+export function timingOf(item: ItemOptions): Omit<GlideSpec, "mode" | "hold"> {
   return {
     duration: item.timing.duration,
     delay: item.timing.delay,

@@ -5,7 +5,7 @@ import type { Player } from "./player.ts";
 export class Group implements Member {
   constructor(
     private readonly players: Player[],
-    private readonly refresh: () => void,
+    readonly refresh: () => void,
   ) {}
 
   show(progress: number): void {

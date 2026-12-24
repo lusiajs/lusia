@@ -34,7 +34,7 @@ const watched = new Set<Watched>();
 const probe: LayoutKey = { x: 0, y: 0, width: 0, height: 0 };
 let scheduled = false;
 
-/** Glides el whenever its layout box changes. `onChange` runs at each change, in the write phase. Returns the stop function. */
+/** Glides el whenever its layout box changes. `onChange` runs before each glide, in the write phase, and may update `spec`. Returns the stop function. */
 export function watchLayout(
   el: HTMLElement,
   spec: GlideSpec,
@@ -109,10 +109,10 @@ function writeItem(item: Watched, now: number): void {
   const { el, glide } = item;
   if (item.pending) {
     item.pending = false;
+    item.onChange();
     if (prefersReducedMotion()) clearGlide(glide, el);
     else withElementConfig(el, () => startGlide(glide, el, now));
     if (item.once) item.spent = true;
-    item.onChange();
   }
   if (glide.active) stepGlide(glide, el, now);
   copyBox(glide.view, glide.active ? glide.visual : item.rect);
