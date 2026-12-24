@@ -158,7 +158,9 @@ describe("motion completions", () => {
 
   test("says an element bigger than the screen counts against the screen in amount", () => {
     const text = "<div animate={{ on: ON.VIEW, options: { ";
-    const amount = completionsAt(text, text.length, noProps).find((item) => item.label === "amount");
+    const amount = completionsAt(text, text.length, noProps).find(
+      (item) => item.label === "amount",
+    );
     expect(amount?.detail).toBe(
       "Share that must be visible, 0 to 1 (default 0.15). An element bigger than the screen counts against the screen.",
     );
@@ -440,7 +442,7 @@ describe("script member completions", () => {
     const text = `<script>\nconst p = props(class {\n  label = "x";\n  tone: "info" | "warn" = "info";\n});\np.`;
     const items = completionsAt(text, text.length, noProps);
     expect(items.map((item) => [item.label, item.detail])).toEqual([
-      ["label", "default \"x\""],
+      ["label", 'default "x"'],
       ["tone", '"info" | "warn"'],
     ]);
   });
