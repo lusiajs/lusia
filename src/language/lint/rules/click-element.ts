@@ -16,13 +16,15 @@ const KEYBOARD_TAGS = new Set([
   "details",
 ]);
 
+const CLICK_ATTRIBUTES = ["onclick", "on:click"];
+
 /** onclick on a tag that a keyboard cannot reach, with no role or tabindex to make it reachable. */
 export const clickElement: LintRule = ({ markup }) =>
   plainElements(markup)
     .filter(
       (tag) =>
         !KEYBOARD_TAGS.has(tag.name) &&
-        hasAttribute(tag, "onclick") &&
+        CLICK_ATTRIBUTES.some((name) => hasAttribute(tag, name)) &&
         !hasAttribute(tag, "role") &&
         !hasAttribute(tag, "tabindex"),
     )
@@ -32,7 +34,7 @@ function clickFinding(tag: OpeningTag): LintFinding {
   return {
     offset: tag.start,
     code: "click-element",
-    message: `A keyboard cannot use this <${tag.name}>. onclick works only with a mouse here. Use a <button>.`,
+    message: `A keyboard cannot use this <${tag.name}>. It reacts only to a click or a touch. Use a <button>.`,
     severity: "warning",
   };
 }

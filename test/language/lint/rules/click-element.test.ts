@@ -6,7 +6,7 @@ function clickIssues(source: string) {
 }
 
 function messageFor(tag: string): string {
-  return `A keyboard cannot use this <${tag}>. onclick works only with a mouse here. Use a <button>.`;
+  return `A keyboard cannot use this <${tag}>. It reacts only to a click or a touch. Use a <button>.`;
 }
 
 describe("click-element", () => {
@@ -19,6 +19,7 @@ describe("click-element", () => {
 
   test("warns on any other tag that is not in the keyboard list", () => {
     expect(clickIssues("<span onclick={save}>x</span>")[0]?.message).toBe(messageFor("span"));
+    expect(clickIssues("<p on:click={save}>x</p>")[0]?.message).toBe(messageFor("p"));
     expect(clickIssues("<img src={a} onclick={save}>")[0]?.message).toBe(messageFor("img"));
   });
 
