@@ -8,7 +8,11 @@ export function unknownKeysAt(source: string, start: number, script: ScriptRange
 }
 
 /** Finds the old start and end forms of the SCROLL animate items at `start`. */
-export function oldScrollFormsAt(source: string, start: number, script: ScriptRange): OldScrollForm[] {
+export function oldScrollFormsAt(
+  source: string,
+  start: number,
+  script: ScriptRange,
+): OldScrollForm[] {
   const scan = new KeyScan(source, script);
   scan.value(start, 0);
   return scan.scrollForms();

@@ -117,7 +117,8 @@ export class KeyScan {
   }
 
   private addOldScrollForms(entries: Entry[]): void {
-    for (const form of oldScrollForms(this.source, entries)) this.oldScrollForms.set(form.offset, form);
+    for (const form of oldScrollForms(this.source, entries))
+      this.oldScrollForms.set(form.offset, form);
   }
 
   /** Calls `visit` with the start of the script value that `start` names, when it names one. */
