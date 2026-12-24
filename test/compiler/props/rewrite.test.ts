@@ -1,8 +1,17 @@
 import { describe, expect, test } from "bun:test";
-import { rewriteProps } from "#compiler/props/rewrite.ts";
+import { rewriteExpression, rewriteProps } from "#compiler/props/rewrite.ts";
 import { findShadow } from "#compiler/props/shadow.ts";
 
 const rule = { names: new Set(["label", "tone", "id"]), target: "__props" };
+
+describe("rewriteExpression", () => {
+  test("a brace at the start is an object, so its keys stay", () => {
+    expect(rewriteExpression(" { label, tone: tone }", rule)).toBe(
+      " { label: __props.label, tone: __props.tone }",
+    );
+    expect(rewriteExpression("label", rule)).toBe("__props.label");
+  });
+});
 
 describe("rewriteProps", () => {
   test("rewrites reads and writes", () => {
