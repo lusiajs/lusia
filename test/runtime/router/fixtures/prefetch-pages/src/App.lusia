@@ -1,0 +1,9 @@
+<script>
+  import { PATH } from "lusiajs";
+  import Chart from "./Chart.lusia";
+</script>
+
+<a href="/guide">Go to guide</a>
+<IF {PATH == "/guide"}>
+  <Chart />
+</IF>

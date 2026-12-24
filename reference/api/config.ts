@@ -10,6 +10,7 @@ export const configEntries: ApiEntry[] = [
     summary: "Sets runtime settings for a component, or for the whole app.",
     bullets: [
       "config takes animate and lazy.prefetch. Build settings such as outdir go in lusia.config.",
+      'Hovering or focusing a same-site link starts loading the page it points to. Each page loads once. lazy.prefetch "none" turns this off.',
       "Reach SCOPE.TREE (the default) covers this component and every component inside it. SCOPE.SCOPED covers only this component's own markup.",
       "Call TREE and SCOPED at the top of a component script. Call SCOPE.GLOBAL in onAttach, onDetach or a function.",
       "SCOPE.GLOBAL sets the whole app and lasts until the page ends. Nearest wins: a component setting beats a global one.",

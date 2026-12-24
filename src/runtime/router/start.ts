@@ -6,11 +6,21 @@ import { routeKeys } from "./params.ts";
 import { followLinks } from "./links.ts";
 import { scrollToHash } from "./scroll.ts";
 import { createChunkLoader } from "../dom/lazy/chunk-load.ts";
+import { addPrefetchHandler } from "./prefetch.ts";
 
 export type RoutePages = Record<string, () => Promise<{ default: Component }>>;
 
+export interface RouteOptions {
+  /** False when lazy.prefetch is "none" in lusia.config. Default true. */
+  prefetch?: boolean;
+}
+
 /** Shows the page for the address in `target`. Pages load when first needed. Resolves after the first page is attached. */
-export function startRoutes(pages: RoutePages, target: Element): Promise<void> {
+export function startRoutes(
+  pages: RoutePages,
+  target: Element,
+  options: RouteOptions = {},
+): Promise<void> {
   const keys = Object.keys(pages);
   routeKeys.set(keys);
   const chunks = Object.fromEntries(
@@ -41,6 +51,12 @@ export function startRoutes(pages: RoutePages, target: Element): Promise<void> {
   }
 
   followLinks();
+  if (options.prefetch !== false) {
+    addPrefetchHandler((path) => {
+      const route = findRoute(keys, path);
+      if (route) chunks[route.key]?.prefetch();
+    });
+  }
   pathState.onUpdate((now) => void show(now), { onInit: false });
   return show(pathState.peek());
 }
