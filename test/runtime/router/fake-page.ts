@@ -46,3 +46,24 @@ export async function resetAddress(path: string): Promise<void> {
   syncFromLocation();
   await settle();
 }
+
+/** A page that takes `leaveMs` to detach, so the next navigation can start while it is still leaving. */
+export function leavingPage(name: string, log: string[], leaveMs: number): PageLoad {
+  return async () => {
+    const component = (target: Element) => {
+      const root = document.createElement("p");
+      root.textContent = name;
+      target.append(root);
+      log.push(`attach ${name}`);
+      return {
+        root,
+        detach: async () => {
+          await new Promise((resolve) => setTimeout(resolve, leaveMs));
+          log.push(`detach ${name}`);
+          root.remove();
+        },
+      };
+    };
+    return { default: Object.assign(component, { place: () => () => {} }) as unknown as Component };
+  };
+}

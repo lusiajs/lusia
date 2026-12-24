@@ -40,6 +40,7 @@ export { setAnimateConfig } from "./animate/options/config.ts";
 export { setScreens } from "./screen/screens-store.ts";
 export { animateConfigFromNames } from "./animate/options/config-names.ts";
 export { startRoutes } from "./router/start.ts";
+export { fallbackPages } from "./router/fallback-pages.ts";
 export { registerPagePrefetch } from "./router/prefetch.ts";
 export { settledRenders } from "./ssr/hold.ts";
 export type { RoutePages } from "./router/start.ts";
