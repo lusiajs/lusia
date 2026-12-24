@@ -12,8 +12,8 @@ function apiId(result: HoverResult | undefined): string | undefined {
 
 describe("hover", () => {
   test("shows the API entry for a name in the script", () => {
-    const text = "<script>\nconst s = variable(0);\n</script>";
-    expect(apiId(hoverAt(text, text.indexOf("variable") + 2, noProps))).toBe("variable");
+    const text = '<script>\nimport { variable } from "lusiajs";\nconst s = variable(0);\n</script>';
+    expect(apiId(hoverAt(text, text.lastIndexOf("variable") + 2, noProps))).toBe("variable");
   });
 
   test("shows the scoped style entry on a style tag", () => {
@@ -157,7 +157,7 @@ const symbolsOf: SymbolLookup = (specifier) => (specifier === "./math.ts" ? [ADD
 
 describe("hover for script names", () => {
   test("shows variable.compute on every segment, with the whole range", () => {
-    const text = `<script>\nconst value = variable.compute(() => 0);\n</script>`;
+    const text = `<script>\nimport { variable } from "lusiajs";\nconst value = variable.compute(() => 0);\n</script>`;
     const start = text.indexOf("variable.compute");
     const end = start + "variable.compute".length;
     for (const offset of [start, start + 1, start + 8, start + 12, end]) {
@@ -168,11 +168,21 @@ describe("hover for script names", () => {
   });
 
   test("shows the enum entry on a nested member in a markup expression, with the whole range", () => {
-    const text = "<p>{EASE.STYLE.QUART}</p>";
-    const start = text.indexOf("EASE");
+    const text = '<script>\nimport { EASE } from "lusiajs";\n</script>\n<p>{EASE.STYLE.QUART}</p>';
+    const start = text.indexOf("EASE.STYLE");
     const result = hoverAt(text, text.lastIndexOf("QUART") + 2, noProps);
     expect(apiId(result)).toBe("ease");
     expect(result?.range).toEqual({ start, end: start + "EASE.STYLE.QUART".length });
+  });
+
+  test("shows nothing for an enum name in a markup expression without an import", () => {
+    const text = "<p>{EASE.STYLE.QUART}</p>";
+    expect(hoverAt(text, text.lastIndexOf("QUART") + 2, noProps)).toBeUndefined();
+  });
+
+  test("shows the enum entry in a markup expression under the script's alias", () => {
+    const text = '<script>\nimport { EASE as Ease } from "lusiajs";\n</script>\n<p>{Ease.STYLE.QUART}</p>';
+    expect(apiId(hoverAt(text, text.lastIndexOf("QUART") + 2, noProps))).toBe("ease");
   });
 
   test("shows an imported symbol under its alias in the script", () => {
