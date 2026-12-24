@@ -13,6 +13,7 @@ export { defineComponent } from "./dom/component/component.ts";
 export { bindComponent } from "./dom/component/bind-component.ts";
 export { bindChosen } from "./dom/component/chosen.ts";
 export { spreadProps } from "./dom/component/spread-props.ts";
+export { bindLazyEach } from "./dom/blocks/lazy-each/lazy-each.ts";
 export { bindPortal } from "./dom/blocks/portal.ts";
 export { classText } from "./dom/template/classes.ts";
 export { bindStyle } from "./dom/template/style-object.ts";

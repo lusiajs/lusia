@@ -53,6 +53,14 @@ const EVENT_NAMES = [
   "onblur",
 ];
 
+const EACH_LAZY_ITEM: CompletionItemData = {
+  label: "lazy",
+  kind: "property",
+  insertText: "lazy",
+  snippet: false,
+  detail: findApiById("each-lazy")?.summary,
+  entryId: "each-lazy",
+};
 const EACH_ATTRIBUTES = ["as", "index", "key"];
 const CATCH_ATTRIBUTES = ["as"];
 const FOR_ATTRIBUTES = ["from", "to", "step"];
@@ -72,7 +80,7 @@ export const FLOW_TAG_ITEMS: CompletionItemData[] = Object.keys(FLOW_TAGS).map((
 }));
 
 export function flowAttributeItems(tag: string): CompletionItemData[] {
-  if (tag === "EACH") return attributeItems(EACH_ATTRIBUTES, "Each: ");
+  if (tag === "EACH") return [...attributeItems(EACH_ATTRIBUTES, "Each: "), EACH_LAZY_ITEM];
   if (tag === "CATCH") return attributeItems(CATCH_ATTRIBUTES, "Catch: ");
   if (tag === "PORTAL") return textItems("target", "Portal: ");
   if (tag === "CONTENT" || tag === "CONTENT_PART") return textItems("id", "Content: ");

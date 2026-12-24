@@ -1,0 +1,35 @@
+<script>
+  import { onAttach, variable } from "lusiajs";
+
+  interface Message {
+    id: number;
+    lines: number;
+  }
+
+  const make = (id: number): Message => ({ id, lines: 1 + ((id * 7) % 5) });
+  const rows = variable(Array.from({ length: 100_000 }, (_, id) => make(id)));
+
+  onAttach(() => {
+    Object.assign(globalThis, { rows, make });
+  });
+</script>
+
+<div id="box">
+  <EACH {rows} as={row} index={place} key={row.id} lazy>
+    <div class="row" data-id={row.id} style={{ height: `${row.lines * 20}px` }}>
+      {place.value}: {row.id}
+    </div>
+  </EACH>
+</div>
+
+<style scoped>
+  #box {
+    height: 400px;
+    width: 300px;
+    overflow: auto;
+  }
+
+  .row {
+    margin-bottom: 4px;
+  }
+</style>

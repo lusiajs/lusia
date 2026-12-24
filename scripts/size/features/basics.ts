@@ -65,6 +65,32 @@ export const BASIC_FEATURES: SizeFeature[] = [
 `,
   },
   {
+    name: "EACH lazy",
+    source: `<script>
+  import { variable } from "lusiajs";
+
+  const count = variable(0);
+
+  function increment() {
+    count.value++;
+  }
+
+  const items = variable([
+    { id: 1, title: "One" },
+    { id: 2, title: "Two" },
+  ]);
+</script>
+
+<p>Count {count}</p>
+<button onclick={increment}>Add</button>
+<ul>
+  <EACH {items} as={item} key={item.id} lazy>
+    <li>{item.title}</li>
+  </EACH>
+</ul>
+`,
+  },
+  {
     name: "FOR",
     source: `<script>
   import { variable } from "lusiajs";
