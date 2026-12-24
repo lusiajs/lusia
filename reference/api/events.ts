@@ -95,4 +95,39 @@ export const eventEntries: ApiEntry[] = [
     example: `<script>\n  import { keepFocus, variable } from "lusiajs";\n\n  const open = variable(false);\n\n  function toggle() {\n    open.value = !open.value;\n  }\n</script>\n\n<button onclick={toggle}>Rename</button>\n\n<IF {open}>\n  <div role="dialog" aria-label="Rename" use={keepFocus}>\n    <input aria-label="New name">\n    <button onclick={toggle}>Close</button>\n  </div>\n</IF>`,
     parameters: [{ name: "area", summary: "The element that holds the popup." }],
   },
+  {
+    id: "form",
+    name: "form()",
+    kind: "function",
+    group: "events",
+    signature: "form<Values>(send: (values) => void | problems, options?: { check }): Form",
+    summary: "Checks a form, sends its values, and tells you what is wrong, being sent or done.",
+    bullets: [
+      "Put it on the form with use={signup}. Give each field a name: the values and the errors use that name.",
+      'Write the rules in the HTML: required, type="email", minlength. For other rules, use check: it gives a message for each wrong field.',
+      "send runs only when all fields are right. It gets one value per field: a number field gives a number, a checkbox gives true or false.",
+      'If the server refuses a field, return a message for it from send: return { email: "Already used" }. If send throws, the error is in failed.',
+      "Errors show after the first submit, then update while the person types. The first wrong field gets the focus.",
+    ],
+    table: [
+      ["Part", "What it is"],
+      ["errors", "A variable with a message for each wrong field, by name."],
+      ["sending", "A variable that is true while send runs. A second submit is ignored."],
+      ["sent", "A variable that is true once send has finished."],
+      ["failed", "A variable with the error send threw, or null."],
+      ["submit()", "Checks and sends, as the submit button does."],
+      ["reset()", "Empties the form."],
+    ],
+    example: `<script>\n  import { form } from "lusiajs";\n\n  const signup = form(async (values) => {\n    const reply = await fetch("/api/signup", {\n      method: "POST",\n      body: JSON.stringify(values),\n    });\n    if (!reply.ok) return { email: "This email is already used" };\n  });\n</script>\n\n<form use={signup}>\n  <label>\n    Email\n    <input name="email" type="email" required>\n  </label>\n  <p>{signup.errors.value.email}</p>\n\n  <button disabled={signup.sending}>Sign up</button>\n  <IF {signup.sent}>\n    <p>Welcome!</p>\n  </IF>\n  <IF {signup.failed}>\n    <p>Could not send. Try again.</p>\n  </IF>\n</form>`,
+    examples: [
+      {
+        title: "A rule of your own",
+        code: `<script>\n  import { form } from "lusiajs";\n\n  interface Password {\n    first: string;\n    again: string;\n  }\n\n  const password = form<Password>(save, {\n    check: ({ first, again }) => ({ again: first !== again && "The passwords are different" }),\n  });\n\n  function save({ first }: Password) {\n    console.log("Saved", first.length);\n  }\n</script>\n\n<form use={password}>\n  <input name="first" type="password" aria-label="Password" required minlength="8">\n  <input name="again" type="password" aria-label="Password again" required>\n  <p>{password.errors.value.again}</p>\n  <button>Save</button>\n</form>`,
+      },
+    ],
+    parameters: [
+      { name: "send", summary: "Gets the values. It can be async." },
+      { name: "options", summary: "check: your own rules, run after the rules in the HTML." },
+    ],
+  },
 ];
