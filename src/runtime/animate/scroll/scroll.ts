@@ -4,6 +4,7 @@ import { unwrap } from "../../variable/reactive.ts";
 import type { ComputedVariable } from "../../variable/compute.ts";
 import { watch } from "../../variable/graph.ts";
 import { holdSize, releaseSize, startSizes, stopSizes } from "./scroll-sizes.ts";
+import { restBox } from "../measure/rest-box.ts";
 
 interface Tracked {
   el: Element;
@@ -122,14 +123,14 @@ function followedProgress(el: Element | null, scroll: ScrollRead): number {
   if (!scroll.pinned) return scrollProgress(el, scroll.range);
   const found = measured.get(el);
   if (found !== undefined) return found;
-  const progress = pinnedProgress(el.getBoundingClientRect(), window.innerHeight);
+  const progress = pinnedProgress(restBox(el), window.innerHeight);
   measured.set(el, progress);
   return progress;
 }
 
 /** 0 when the element meets the window at `start`, 1 when it meets it at `end`. Linear, clamped. */
 function scrollProgress(el: Element, range: ScrollRange): number {
-  const rect = el.getBoundingClientRect();
+  const rect = restBox(el);
   const viewport = window.innerHeight;
   const startTop = topWhenTouching(range.start, viewport, rect.height);
   const endTop = topWhenTouching(range.end, viewport, rect.height);
