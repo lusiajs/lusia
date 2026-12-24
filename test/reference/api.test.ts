@@ -12,6 +12,7 @@ const GROUPS = new Set([
   "styling",
   "motion",
   "routing",
+  "testing",
 ]);
 
 const presetMemberNames = () =>
