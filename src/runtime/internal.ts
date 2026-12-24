@@ -16,6 +16,8 @@ export { spreadProps } from "./dom/component/spread-props.ts";
 export { bindPortal } from "./dom/blocks/portal.ts";
 export { classText } from "./dom/template/classes.ts";
 export { bindStyle } from "./dom/template/style-object.ts";
+export { onComponentTime } from "./dom/hot/component-time.ts";
+export type { ComponentTime } from "./dom/hot/component-time.ts";
 export { bindSpread } from "./dom/template/spread.ts";
 export { bindUse } from "./dom/template/use.ts";
 export { bindTry } from "./dom/blocks/try.ts";

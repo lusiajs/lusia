@@ -15,6 +15,7 @@ import { openBuildCache } from "../build/build-cache.ts";
 import type { CacheSettings } from "../args/settings.ts";
 import { createCacheSaver } from "./cache-saver.ts";
 import { DEFAULT_SCREENS } from "#runtime/screen/screens.ts";
+import { formatSlowSpot } from "./slow-spot.ts";
 import { createDevServer } from "./dev-server.ts";
 import { portNotice } from "./bind-port.ts";
 import { startShortcuts } from "./key-actions.ts";
@@ -88,6 +89,7 @@ export async function startDev({
     onReady: (ms) => printer.ready(ms),
     onBrowserError: (error) =>
       printer.print(formatBrowserError({ time: new Date(), ...error }, color)),
+    onSlowSpot: quiet ? undefined : (spot) => printer.print(formatSlowSpot(spot, color)),
   });
   const cacheStart = now();
   const cache = await openBuildCache(root, "development", cacheSettings);

@@ -7,6 +7,7 @@ import { formatBuildFailure } from "./build-errors.ts";
 import { assetKey, bundleApp } from "./bundle.ts";
 import type { BuildCache } from "./build-cache.ts";
 import { colorEnabled } from "../log/color.ts";
+import { PERFORMANCE_PATH, performanceScript } from "../dev/performance-script.ts";
 import { withHotReload } from "../dev/hot-reload.ts";
 import { RUNTIME_PATH, runtimeModule } from "./runtime-module.ts";
 import { RUNTIME_SPECIFIER } from "./runtime-shim.ts";
@@ -91,9 +92,10 @@ export async function buildDev(
   const toPageEntry = toEntry(importMapTag(cache.importMap()));
   const entries = await Promise.all(result.outputs.map(toPageEntry));
   const runtime = [assetKey(RUNTIME_PATH), await runtimeModule()] as const;
+  const performance = [assetKey(PERFORMANCE_PATH), await performanceScript()] as const;
   return {
     ok: true,
-    assets: new Map([...entries, runtime, ...cache.assets()]),
+    assets: new Map([...entries, runtime, performance, ...cache.assets()]),
     changes,
     steps,
     report,
