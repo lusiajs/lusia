@@ -18,6 +18,7 @@ async function runCommand(command: Command, configMs: number): Promise<number> {
   if (command.name === "clean") return (await import("./clean/clean.ts")).runClean(command);
   if (command.name === "format") return (await import("./format/format.ts")).runFormat(command);
   if (command.name === "lint") return (await import("./lint/lint.ts")).runLint(command);
+  if (command.name === "check") return (await import("./check/check.ts")).runCheck(command);
   await (await import("./dev/dev.ts")).startDev({ ...command, configMs });
   return 0;
 }

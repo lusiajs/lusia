@@ -22,6 +22,7 @@ export function readComponent(
   const binding: ComponentBinding = {
     kind: "component",
     name,
+    ...c.locate(start),
     props: attrs.filter((attr) => !isBindName(attr.name)),
     binds: componentBindsOf(attrs),
   };

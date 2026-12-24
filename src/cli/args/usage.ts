@@ -3,9 +3,11 @@ export const USAGE = `Usage:
   lusia dev    [dir] [--port 3000] [--mode name] [--no-cache] [--quiet]
   lusia format [paths...] [--check] [--no-cache] [--quiet]
   lusia lint   [paths...] [--fix] [--max-warnings 0] [--quiet]
+  lusia check  [dir] [--quiet]
   lusia clean  [dir] [--quiet]
 
   dir       App folder with an index.html and optional lusia.config.json (default: .)
+  check     Finds type errors in scripts, markup and props. Needs the typescript package
   clean     Deletes the .lusia/cache folder of the app (the disk caches). Nothing else
   paths     .lusia files, folders or globs (default: .)
   --outdir  Output folder, relative to the current folder (default: dist inside the app folder)
