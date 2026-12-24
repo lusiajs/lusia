@@ -154,8 +154,10 @@ describe("lazy", () => {
     };
     try {
       const el = host();
+      // The same error each time, as for a module that throws while it runs: no reload helps.
+      const thrown = new Error("no file");
       mount(
-        lazyComponent(() => Promise.reject(new Error("no file")), Loading, "none"),
+        lazyComponent(() => Promise.reject(thrown), Loading, "none"),
         el,
       );
       await flush();

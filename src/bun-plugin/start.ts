@@ -11,18 +11,23 @@ const START_SPECIFIER = "lusia:start";
 const START_NAMESPACE = "lusia-start";
 const START_TAG = `<script type="module" src="${START_SPECIFIER}"></script>`;
 
-export function startModule(pages: Record<string, string>): string {
+export function startModule(pages: Record<string, string>, prefetch = true): string {
   const entries = Object.entries(pages).map(
     ([route, file]) => `${JSON.stringify(route)}: () => import(${JSON.stringify(file)})`,
   );
-  return `import { startRoutes } from "lusiajs/internal";\nstartRoutes({ ${entries.join(", ")} }, document.body);\n`;
+  const options = prefetch ? "" : ", { prefetch: false }";
+  return `import { startRoutes } from "lusiajs/internal";\nstartRoutes({ ${entries.join(", ")} }, document.body${options});\n`;
 }
 
 export function withStartTag(html: string): string {
   return html.replace(/<\/body>/i, `${START_TAG}$&`);
 }
 
-export function setupStart(build: PluginBuilder, routes: RoutePages | undefined): void {
+export function setupStart(
+  build: PluginBuilder,
+  routes: RoutePages | undefined,
+  prefetch = true,
+): void {
   if (!routes) return;
   build.onLoad({ filter: /index\.html$/ }, async ({ path }) => {
     if (path !== routes.entry) return undefined;
@@ -33,7 +38,7 @@ export function setupStart(build: PluginBuilder, routes: RoutePages | undefined)
     namespace: START_NAMESPACE,
   }));
   build.onLoad({ filter: /.*/, namespace: START_NAMESPACE }, () => ({
-    contents: startModule(routes.pages),
+    contents: startModule(routes.pages, prefetch),
     loader: "ts",
   }));
 }

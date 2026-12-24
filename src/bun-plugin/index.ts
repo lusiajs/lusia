@@ -80,7 +80,7 @@ export function lusia({
       });
       setupFallback(build, dev);
       setupRaw(build);
-      setupStart(build, routes);
+      setupStart(build, routes, lazy?.prefetch !== "none");
     },
   };
 }

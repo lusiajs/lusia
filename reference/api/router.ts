@@ -28,6 +28,7 @@ export const routerEntries: ApiEntry[] = [
       "A :name segment matches one non-empty segment. /guide/:id matches /guide/42 but not /guide.",
       '"*" matches any path.',
       "Reactive: in markup it updates when the page changes.",
+      "An <IF {PATH.match(...)}> block that holds lazy components starts their code when a link to a matching path is hovered or focused.",
     ],
     example: `<script>\n  import { PATH } from "lusiajs";\n</script>\n\n<a href="/guide" aria-current={PATH.match("/guide") ? "page" : null}>Guide</a>`,
     parameters: [{ name: "pattern", summary: "A route pattern such as /guide/:id, or *." }],

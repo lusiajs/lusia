@@ -9,7 +9,7 @@ export const configEntries: ApiEntry[] = [
     signature: "setConfig(config: RuntimeConfig, reach?: ConfigScope): void",
     summary: "Sets runtime settings for a component, or for the whole app.",
     bullets: [
-      "config takes animate and lazy. Build-only keys, such as outdir, throw L2072: put them in lusia.config.",
+      'config takes animate and lazy.prefetch ("none" also stops loading a page when its link is hovered). Build-only keys, such as outdir, throw L2072: put them in lusia.config.',
       "Reach is one of the three SCOPE values. TREE is the default. See SCOPE for what each one covers.",
       "TREE and SCOPED go at the top of a component script. GLOBAL goes in onAttach, onDetach or a function. Elsewhere they throw L2075 or L2076.",
       "Settings are fixed when an element binds: a later setConfig does not change that element. Nearest wins: a component beats SCOPE.GLOBAL, which beats lusia.config.",
