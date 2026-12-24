@@ -344,6 +344,7 @@ describe("flow and element completions", () => {
       "HTML",
       "FALLBACK",
       "NO_LAZY",
+      "EMBED",
       "NO_SSR",
     ]);
     expect(flow.find((item) => item.label === "IF")?.insertText).toBe("IF {$1}>\n\t$0\n</IF>");

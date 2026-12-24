@@ -28,6 +28,8 @@ export interface ParsedFile {
   nolazy: boolean;
   /** The file has <NO_SSR />: the page build skips it and writes its <FALLBACK> instead. */
   nossr: boolean;
+  /** The file has <EMBED />: `lusia build` writes it into index.html. */
+  embed: boolean;
 }
 
 interface SectionMatch {
@@ -124,6 +126,7 @@ export function parse(source: string, file: string): ParsedFile {
     head: null,
     nolazy: false,
     nossr: false,
+    embed: false,
   };
   let markup = "";
   let last = 0;
@@ -149,6 +152,7 @@ export function parse(source: string, file: string): ParsedFile {
   result.head = markers.head;
   result.nolazy = markers.nolazy;
   result.nossr = markers.nossr;
+  result.embed = markers.embed;
   result.markup = markers.markup.trim();
   result.markupLine = lineAt(
     markers.markup,

@@ -48,10 +48,11 @@ const FLOW_TAG_IDS: Record<string, string> = {
   FALLBACK: "fallback",
   NO_LAZY: "nolazy",
   NO_SSR: "nossr",
+  EMBED: "embed",
 };
 
 const FLOW_TAG_NAME =
-  /<\/?(IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_PART|CONTENT|COMPONENT|HTML|FALLBACK|NO_LAZY|NO_SSR)(?=[\s/>])/g;
+  /<\/?(IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_PART|CONTENT|COMPONENT|HTML|FALLBACK|NO_LAZY|NO_SSR|EMBED)(?=[\s/>])/g;
 
 function flowTagHover(text: string, offset: number): HoverResult | undefined {
   for (const match of text.matchAll(FLOW_TAG_NAME)) {

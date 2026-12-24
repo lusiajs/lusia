@@ -30,7 +30,7 @@ async function render(request: RenderRequest): Promise<RenderResult> {
   GlobalRegistrator.register({ url: `http://localhost${request.urlPath}` });
   (globalThis as { __LUSIA_SSR__?: boolean }).__LUSIA_SSR__ = true;
   Bun.plugin(lusia({ ...request.settings, dev: false }));
-  await loadIndex(request.indexPath);
+  if (request.indexPath) await loadIndex(request.indexPath);
   const { startRoutes, settledRenders } = await import("#runtime/internal.ts");
   await startRoutes(pageLoaders(request.pages), document.body);
   await settledRenders();

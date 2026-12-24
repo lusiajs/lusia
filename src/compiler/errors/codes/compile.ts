@@ -263,6 +263,14 @@ export const COMPILE_CODES = {
     message: "use needs one {function} or {[list, of, functions]}",
     hint: "Write use={focusNow} or use={[focusNow, selectAll]}.",
   },
+  L1070: {
+    message: "<EMBED /> can only be used once",
+    hint: "Remove the extra <EMBED /> from this file.",
+  },
+  L1071: {
+    message: "<EMBED /> takes no children",
+    hint: "Write it as <EMBED /> with no content between the tags.",
+  },
   L1069: {
     message: "$attr takes no value",
     hint: "Write only its name: <EACH {rows} as={row} lazy>.",

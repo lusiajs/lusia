@@ -54,6 +54,7 @@ const FLOW_TAGS: ReadonlyMap<string, TokenType> = new Map([
   ["FALLBACK", "lusiaSlot"],
   ["NO_LAZY", "lusiaHint"],
   ["NO_SSR", "lusiaHint"],
+  ["EMBED", "lusiaHint"],
 ]);
 const BLOCK_ATTRIBUTES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["EACH", new Set(["as", "index", "key", "lazy"])],
