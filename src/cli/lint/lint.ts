@@ -3,11 +3,11 @@ import { LusiaError } from "#compiler/errors/error.ts";
 import { lintLusia, type LintIssue, type LintRuleSettings } from "#language/lint/lint.ts";
 import { applyFixes } from "#language/lint/fixes.ts";
 import { readFileSync, writeFileSync } from "node:fs";
-import { relative } from "node:path";
 import { childPropsLookup, childSourceLookup } from "../build/component-file.ts";
 import { classTypeResolver } from "./class-types.ts";
 import { loadClassTypes, type ClassTypes } from "./type-program.ts";
 import { ANSI, colorEnabled, paint } from "../log/color.ts";
+import { displayPath } from "../utils/display-path.ts";
 import { collectFiles } from "../files.ts";
 import { formatError } from "../format/format-error.ts";
 
@@ -96,7 +96,7 @@ function compileErrorOf(source: string, file: string): LusiaError | undefined {
 }
 
 function formatIssue(file: string, issue: LintIssue, color: boolean): string {
-  const place = `${display(file)}:${issue.line}:${issue.column}`;
+  const place = `${displayPath(file)}:${issue.line}:${issue.column}`;
   const severity = issue.severity === "error" ? "error" : "warning";
   const detail = `${severity} ${issue.code}: ${issue.message}`;
   if (!color) return `${place} ${detail}`;
@@ -126,8 +126,4 @@ function report(
   process.stdout.write(
     `${files} checked: ${errors} ${errorWord}, ${warnings} ${warningWord}${fixes}.\n`,
   );
-}
-
-function display(file: string): string {
-  return relative(process.cwd(), file) || file;
 }

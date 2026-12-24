@@ -92,6 +92,8 @@ describe("animate attribute", () => {
     expect(bindings).toEqual([
       {
         kind: "component",
+        line: 1,
+        column: 1,
         name: "badge",
         props: [{ name: "animate", parts: [{ code: "a", line: 1, column: 17 }] }],
         binds: [],

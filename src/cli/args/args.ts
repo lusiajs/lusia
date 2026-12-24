@@ -32,13 +32,14 @@ export async function parseCommand(
   if (!name || name === "help" || name === "--help" || name === "-h") return { name: "help" };
   if (name === "build") return parseBuild(rest, env);
   if (name === "dev") return parseDev(rest, env);
-  if (name === "clean") return parseClean(rest);
+  if (name === "clean") return { name: "clean", ...parseDirAndQuiet(rest) };
   if (name === "format") return parseFormat(rest);
   if (name === "lint") return parseLint(rest);
+  if (name === "check") return { name: "check", ...parseDirAndQuiet(rest) };
   throw new UsageError(`unknown command "${name}"`);
 }
 
-function parseClean(args: string[]): Command {
+function parseDirAndQuiet(args: string[]): { dir: string; quiet: boolean } {
   const { values, positionals } = withUsageErrors(() =>
     parseArgs({
       args,
@@ -49,7 +50,6 @@ function parseClean(args: string[]): Command {
     }),
   );
   return {
-    name: "clean",
     dir: appDir(positionals),
     quiet: values.quiet ?? false,
   };

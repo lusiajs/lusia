@@ -2,9 +2,9 @@
   import { variable } from "lusiajs";
 
   // The cursor glides to whichever item was clicked last.
-  const cursor = variable(null);
+  const cursor = variable<EventTarget | null>(null);
 
-  function pick(event) {
+  function pick(event: Event) {
     cursor.value = event.currentTarget;
   }
 </script>
