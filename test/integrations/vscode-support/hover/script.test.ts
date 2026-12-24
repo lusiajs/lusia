@@ -80,4 +80,9 @@ describe("script hover needs a lusiajs import", () => {
     const text = '<script>\nimport { listen } from "other-package";\nlisten();\n</script>';
     expect(hoverOn(text, text.indexOf("listen();") + 2)).toBeUndefined();
   });
+
+  test("an imported name after a spread shows its docs", () => {
+    const text = 'import { variable } from "lusiajs";\nconst all = [...variable([]).value];';
+    expect(apiId(hoverOn(text, text.lastIndexOf("variable") + 2))).toBe("variable");
+  });
 });

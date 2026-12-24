@@ -49,7 +49,7 @@ function lusiaWordEntry(word: string, bindings: LusiaBindings): ApiEntry | undef
 function isMemberName(text: string, offset: number): boolean {
   let start = offset;
   while (start > 0 && WORD_CHAR.test(text.charAt(start - 1))) start--;
-  return text.charAt(start - 1) === ".";
+  return text.charAt(start - 1) === "." && text.charAt(start - 2) !== ".";
 }
 
 function withRange(result: HoverResult, start: number, end: number): HoverResult {
