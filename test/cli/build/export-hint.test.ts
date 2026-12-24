@@ -56,7 +56,8 @@ describe("exportsOf", () => {
 
   test("a star re-export inside a comment or a string is not followed", async () => {
     const dir = await folderWith({
-      "lib.ts": '// export * from "./inner.ts";\nconst text = \'export * from "./inner.ts"\';\nexport const own = 1;\n',
+      "lib.ts":
+        '// export * from "./inner.ts";\nconst text = \'export * from "./inner.ts"\';\nexport const own = 1;\n',
       "inner.ts": "export function formatName() {}\n",
     });
     expect(exportsOf("./lib.ts", dir)).toEqual(["own"]);
