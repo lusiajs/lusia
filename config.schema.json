@@ -184,7 +184,7 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1,
-              "description": "Share of the element that must be visible, 0 to 1. Default: 0.15"
+              "description": "Share that must be visible, 0 to 1. Default: 0.15. An element bigger than the screen counts against the screen."
             },
             "reverse": {
               "type": "boolean",

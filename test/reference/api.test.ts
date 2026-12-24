@@ -157,3 +157,12 @@ describe("reference api: flow, events and bind-value", () => {
     expect(names).not.toContain("untrack()");
   });
 });
+
+describe("VIEW amount wording", () => {
+  test("the animate options entry says an element bigger than the screen counts against the screen", () => {
+    const entry = api.find((item) => item.id === "animate-options");
+    expect(entry?.bullets?.join(" ")).toContain(
+      "amount (share that must be visible, 0 to 1, default 0.15; an element bigger than the screen counts against the screen)",
+    );
+  });
+});

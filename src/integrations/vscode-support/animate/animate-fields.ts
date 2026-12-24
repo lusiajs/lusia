@@ -116,7 +116,8 @@ const OPTION_FIELDS: Record<string, CompletionItemData[]> = {
       kind: "property",
       insertText: "amount: $1",
       snippet: true,
-      detail: "Share of the element that must be visible, 0 to 1 (default 0.15)",
+      detail:
+        "Share that must be visible, 0 to 1 (default 0.15). An element bigger than the screen counts against the screen.",
     },
     {
       label: "reverse",

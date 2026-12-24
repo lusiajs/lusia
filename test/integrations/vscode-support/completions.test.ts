@@ -156,6 +156,14 @@ describe("motion completions", () => {
     ]);
   });
 
+  test("says an element bigger than the screen counts against the screen in amount", () => {
+    const text = "<div animate={{ on: ON.VIEW, options: { ";
+    const amount = completionsAt(text, text.length, noProps).find((item) => item.label === "amount");
+    expect(amount?.detail).toBe(
+      "Share that must be visible, 0 to 1 (default 0.15). An element bigger than the screen counts against the screen.",
+    );
+  });
+
   test("offers animateSpace after on: ON.DETACH", () => {
     const text = "<div animate={{ on: ON.DETACH, options: { ";
     expect(completionsAt(text, text.length, noProps).map((item) => item.label)).toEqual([
