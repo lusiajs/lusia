@@ -88,7 +88,7 @@ export function compileParts(
     parsed.script?.attrs,
     parsed.markup,
     parsed.head?.content,
-    parsed.nossr,
+    parsed.options.ssr,
   ]);
   const markup = `${parsed.markup}\n${parsed.head?.content ?? ""}`;
   const imports = importsWithSplits(statements, markup, body, options.lazy);
@@ -113,7 +113,7 @@ export function compileParts(
     markup,
     template,
     head,
-    noSsr: noSsrParts(parsed.nossr, parsed.fallback !== null, file),
+    noSsr: noSsrParts(!parsed.options.ssr, parsed.loading !== null, file),
     css,
     id,
     scopes,
@@ -127,9 +127,9 @@ export function compileParts(
   return { code, css, id, map, deps, sassMs, styleBlocks, scriptAndMarkup };
 }
 
-function noSsrParts(nossr: boolean, hasFallback: boolean, file: string): NoSsrParts | undefined {
+function noSsrParts(nossr: boolean, hasLoading: boolean, file: string): NoSsrParts | undefined {
   if (!nossr) return undefined;
-  return hasFallback ? { fallbackSpecifier: `./${basename(file)}?fallback` } : {};
+  return hasLoading ? { fallbackSpecifier: `./${basename(file)}?fallback` } : {};
 }
 
 function styleBlockTiming(index: number, style: StyleResult): StyleBlockTiming {

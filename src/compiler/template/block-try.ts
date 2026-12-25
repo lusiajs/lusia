@@ -25,6 +25,6 @@ export function readTry(c: Cursor, body: BodyReader): TryBinding {
 }
 
 /** `</CATCH>` is a likely slip, so it gets its own message. */
-export function failCatchClose(c: Cursor): void {
+function failCatchClose(c: Cursor): void {
   if (c.match(CLOSE_TAG)?.[1] === "CATCH") c.fail("L1058");
 }

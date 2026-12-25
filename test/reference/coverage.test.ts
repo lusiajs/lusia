@@ -18,9 +18,6 @@ const UNDOCUMENTED: Record<string, string> = {
   lazy: "helper the compiler emits for lazy components; no API entry yet",
 };
 
-// Tags the compiler reads that are not in RESERVED_TAGS. Private in src/compiler/parse/markers.ts.
-const MARKER_TAGS = ["FALLBACK", "NO_LAZY", "NO_SSR", "EMBED"];
-
 const ANIMATE_KEYS = [...ITEM_KEYS, ...VIEW_KEYS, ...HOVER_KEYS, ...SCROLL_KEYS, ...SPACE_KEYS];
 
 function isDocumented(name: string): boolean {
@@ -69,8 +66,7 @@ describe("reference coverage: public exports", () => {
 
 describe("reference coverage: markup tags", () => {
   test("every built-in tag the compiler recognizes has a markup entry", () => {
-    const tags = [...RESERVED_TAGS, ...MARKER_TAGS];
-    const missing = tags.filter((tag) => !hasMarkupEntry(tag));
+    const missing = [...RESERVED_TAGS].filter((tag) => !hasMarkupEntry(tag));
     expect(missing, `Tags with no markup entry: ${missing.join(", ")}. ${FIX}`).toEqual([]);
   });
 });

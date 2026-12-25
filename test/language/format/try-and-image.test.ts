@@ -10,11 +10,12 @@ const FORMATTED = `<TRY>
 </TRY>
 
 <img src={url} alt="Cat">
-  <FALLBACK>
+  <LOADING>
     <Spinner />
+  </LOADING>
+  <FALLBACK>
+    <p>Image not found</p>
   </FALLBACK>
-<CATCH>
-  <p>Image not found</p>
 </img>
 `;
 
@@ -43,7 +44,8 @@ describe("TRY and an img with parts", () => {
 
   test("the lint rule accepts them and reports a stray CATCH", () => {
     expect(lint(FORMATTED)).toEqual([]);
-    expect(lint("<CATCH>x")).toEqual(["<CATCH> must be inside a <TRY> block or an <img>"]);
+    expect(lint("<CATCH>x")).toEqual(["<CATCH> must be inside a <TRY> block"]);
+    expect(lint("<img src={a}><CATCH>x</img>")).toEqual(["<CATCH> must be inside a <TRY> block"]);
     expect(lint("<TRY>a<CATCH>b</CATCH></TRY>")).toEqual([
       "</CATCH> is not used. <CATCH> has no closing tag",
     ]);

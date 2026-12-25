@@ -2,7 +2,7 @@
   const text = ["Load", "ing"].join("");
 </script>
 
-<EMBED />
+<OPTIONS embed />
 
 <p class="loader">{text}</p>
 

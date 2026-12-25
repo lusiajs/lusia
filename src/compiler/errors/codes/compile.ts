@@ -145,23 +145,23 @@ export const COMPILE_CODES = {
   },
   L1038: {
     message: "<$tag> must be at the top level of the file",
-    hint: "Move it out of the other elements, to the top level of the markup. FALLBACK can also be the first thing inside an <img> ... </img>.",
+    hint: "Move it out of the other elements, to the top level of the markup. LOADING can also be the first thing inside an <img> ... </img>.",
   },
   L1039: {
-    message: "<FALLBACK> can only be used once",
-    hint: "Keep one <FALLBACK> block, and move its content into it.",
+    message: "<LOADING> can only be used once",
+    hint: "Keep one <LOADING> block, and move its content into it.",
   },
   L1040: {
-    message: "<NO_LAZY /> can only be used once",
-    hint: "Remove the extra <NO_LAZY /> from this file.",
+    message: "<OPTIONS /> can only be used once",
+    hint: "Put every option in one tag: <OPTIONS lazy={false} ssr={false} />.",
   },
   L1041: {
-    message: "<NO_LAZY /> takes no children",
-    hint: "Write it as <NO_LAZY /> with no content between the tags.",
+    message: "<OPTIONS /> takes no children",
+    hint: "Write it as <OPTIONS lazy={false} /> with no content between the tags.",
   },
   L1042: {
-    message: "$what is not allowed in <FALLBACK>",
-    hint: "<FALLBACK> shows before the script runs, so use plain elements and text only.",
+    message: "$what is not allowed in <LOADING>",
+    hint: "<LOADING> shows before the script runs, so use plain elements and text only.",
   },
   L1043: {
     message: "</$tag> is not used. <$tag> has no closing tag",
@@ -192,20 +192,12 @@ export const COMPILE_CODES = {
     hint: "Use one of: $names. Sizes come from screens in lusia.config.ts.",
   },
   L1050: {
-    message: "<NOLAZY /> was renamed to <NO_LAZY />",
-    hint: "Write <NO_LAZY /> instead.",
+    message: "<$tag /> was replaced by <OPTIONS />",
+    hint: "Write <OPTIONS $option /> instead.",
   },
   L1051: {
     message: "<head> can only be used once",
     hint: "Keep one <head> block, and move its content into it.",
-  },
-  L1052: {
-    message: "<NO_SSR /> can only be used once",
-    hint: "Remove the extra <NO_SSR /> from this file.",
-  },
-  L1053: {
-    message: "<NO_SSR /> takes no children",
-    hint: "Write it as <NO_SSR /> with no content between the tags.",
   },
   L1054: {
     message: "props() is called twice",
@@ -220,32 +212,32 @@ export const COMPILE_CODES = {
     hint: "Pick another name, or read it as an object: `const p = props(class {...})`.",
   },
   L1057: {
-    message: "<CATCH> must be inside a <TRY> block or an <img>",
-    hint: "Write it before </TRY>, outside any other block that is still open: <TRY> ... <CATCH> ... </TRY>.",
+    message: "<CATCH> must be inside a <TRY> block",
+    hint: "Write it before </TRY>, outside any other block that is still open: <TRY> ... <CATCH> ... </TRY>. For an image that cannot load, use <FALLBACK> ... </FALLBACK> inside <img> ... </img>.",
   },
   L1058: {
     message: "</CATCH> is not used. <CATCH> has no closing tag",
-    hint: "Remove </CATCH>. The closing </TRY> or </img> ends it.",
+    hint: "Remove </CATCH>. The closing </TRY> ends it.",
   },
   L1059: {
     message: "<TRY> needs a <CATCH>",
     hint: "Add what to show after a crash: <TRY> ... <CATCH> <p>Something went wrong</p> </TRY>.",
   },
   L1060: {
-    message: "An <img> with </img> holds only a <FALLBACK> and a <CATCH>, in that order",
-    hint: "Write <img src={url}> <FALLBACK> ... </FALLBACK> <CATCH> ... </img>. For a plain image, remove </img>.",
+    message: "An <img> with </img> holds only a <LOADING> and a <FALLBACK>, in that order",
+    hint: "Write <img src={url}> <LOADING> ... </LOADING> <FALLBACK> ... </FALLBACK> </img>. For a plain image, remove </img>.",
   },
   L1061: {
-    message: "<CONTENT_PART> must be directly inside a component's tags",
-    hint: 'Write it as <Card> <CONTENT_PART id="header"> ... </CONTENT_PART> </Card>, outside any <IF> or element. An <IF> can go inside it.',
+    message: "<CONTENT_AT> must be directly inside a component's tags",
+    hint: 'Write it as <Card> <CONTENT_AT id="header"> ... </CONTENT_AT> </Card>, outside any <IF> or element. An <IF> can go inside it.',
   },
   L1062: {
     message: "$attr needs plain text",
-    hint: 'Write the same text on both sides: <CONTENT id="header" /> and <CONTENT_PART id="header">.',
+    hint: 'Write the same text on both sides: <CONTENT id="header" /> and <CONTENT_AT id="header">.',
   },
   L1063: {
-    message: '<CONTENT_PART id="$id"> is given twice',
-    hint: "Put everything for this place in one <CONTENT_PART>.",
+    message: '<CONTENT_AT id="$id"> is given twice',
+    hint: "Put everything for this place in one <CONTENT_AT>.",
   },
   L1064: {
     message: "<PORTAL> needs a target",
@@ -256,20 +248,20 @@ export const COMPILE_CODES = {
     hint: "Give it a name, such as title={title}. To pass every key of an object, write {...object}.",
   },
   L1066: {
-    message: "<COMPONENT> needs the component to show",
-    hint: "Write it first: <COMPONENT {current} />.",
+    message: "<RENDER> needs the component to show",
+    hint: "Write it first: <RENDER {current} />.",
   },
   L1067: {
     message: "use needs one {function} or {[list, of, functions]}",
     hint: "Write use={focusNow} or use={[focusNow, selectAll]}.",
   },
   L1070: {
-    message: "<EMBED /> can only be used once",
-    hint: "Remove the extra <EMBED /> from this file.",
+    message: '<OPTIONS> has no option "$attr"',
+    hint: "Use lazy={false} to keep the component in the file that imports it, ssr={false} to leave it out of pages built on the server, or embed to show it from index.html.",
   },
   L1071: {
-    message: "<EMBED /> takes no children",
-    hint: "Write it as <EMBED /> with no content between the tags.",
+    message: "$attr needs {true} or {false}",
+    hint: "The build reads it without running your code, so a variable does not work. Write $attr={true} or $attr={false}.",
   },
   L1069: {
     message: "$attr takes no value",
@@ -278,5 +270,29 @@ export const COMPILE_CODES = {
   L1068: {
     message: "use works on elements only, not on components",
     hint: "Put use on an element inside the component.",
+  },
+  L1072: {
+    message: "<FALLBACK> must be directly inside an <img>",
+    hint: "It shows when the image cannot load. To show something while a component loads, write <LOADING> at the top level of the file.",
+  },
+  L1073: {
+    message: "$attr needs a name and one {expression}",
+    hint: "Write class:active={isOn} or style:color={color}.",
+  },
+  L1074: {
+    message: "$attr works on elements only, not on components",
+    hint: "Pass a prop, and use $attr on an element inside the component.",
+  },
+  L1075: {
+    message: "class cannot be an object or a list",
+    hint: 'Write one class:name for each class: class="card" class:active={isOn}.',
+  },
+  L1076: {
+    message: "style cannot be an object",
+    hint: "Write one style:name for each property: style:color={color} style:--gap={gap}.",
+  },
+  L1077: {
+    message: "style:name cannot be next to a style with an {expression}",
+    hint: "That style replaces every property when it updates. Write each property as style:name={value}.",
   },
 } as const satisfies Record<string, ErrorCode>;

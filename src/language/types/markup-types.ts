@@ -94,6 +94,9 @@ function writeElement(code: TypedCode, binding: ElementBinding): void {
   for (const attr of [...binding.attrs, ...(binding.spread ?? [])]) writeAttribute(code, attr);
   for (const event of binding.events) writeEvent(code, event);
   for (const bind of binding.binds) writeStatement(code, bind.expr);
+  for (const { expr } of [...(binding.classes ?? []), ...(binding.styles ?? [])]) {
+    writeStatement(code, expr);
+  }
   if (binding.animate) code.add("__animate").expression(binding.animate).add(";\n");
   if (binding.use) code.add("__use").expression(binding.use).add(";\n");
   if (binding.text) writeParts(code, binding.text);

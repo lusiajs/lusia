@@ -11,9 +11,13 @@ function script(body: string): string {
 
 describe("props(class {...})", () => {
   test("passes the field names as the keys argument", () => {
-    const source = script(`const { label, count } = props(class {\n  label = "New";\n  count?: number;\n});`);
+    const source = script(
+      `const { label, count } = props(class {\n  label = "New";\n  count?: number;\n});`,
+    );
     const { code } = compile(source, FILE);
-    expect(code).toContain('const __props = props(class {\n  label = "New";\n  count?: number;\n}, ["label","count"]);');
+    expect(code).toContain(
+      'const __props = props(class {\n  label = "New";\n  count?: number;\n}, ["label","count"]);',
+    );
   });
 
   test("keeps the props call in dev mode", () => {
@@ -22,7 +26,9 @@ describe("props(class {...})", () => {
   });
 
   test("a second props() call is an error", () => {
-    const source = script(`const { a } = props(class {\n  a = 1;\n});\nconst p = props(class {\n  b = 2;\n});`);
+    const source = script(
+      `const { a } = props(class {\n  a = 1;\n});\nconst p = props(class {\n  b = 2;\n});`,
+    );
     const error = catchError(() => compile(source, FILE));
     expect(error.message).toBe("props() is called twice");
     expect(error.code).toBe("L1054");
@@ -38,16 +44,18 @@ describe("props(class {...})", () => {
 
 describe("props() prop reads", () => {
   test("rewrites reads, writes and shorthand in the script", () => {
-    const source = script(`const { label } = props(class {\n  label = "New";\n});\nconst o = { label };\nlabel = "x";`);
+    const source = script(
+      `const { label } = props(class {\n  label = "New";\n});\nconst o = { label };\nlabel = "x";`,
+    );
     const { code } = compile(source, FILE);
-    expect(code).toContain('const o = { label: __props.label };');
+    expect(code).toContain("const o = { label: __props.label };");
     expect(code).toContain('__props.label = "x";');
   });
 
   test("rewrites markup expressions, including bind targets", () => {
     const source = script(`const { label } = props(class {\n  label = "New";\n});`).replace(
       "<p>x</p>",
-      '<input bind-checked={label} /><b title={label.trim()}>{label}</b>',
+      "<input bind-checked={label} /><b title={label.trim()}>{label}</b>",
     );
     const { code } = compile(source, FILE);
     expect(code).toContain('__propTarget(__props, "label")');
@@ -55,17 +63,20 @@ describe("props() prop reads", () => {
   });
 
   test("the object form reads through its name", () => {
-    const source = script(`const p = props(class {\n  tone: "info" | "warn" = "info";\n});`).replace(
-      "<p>x</p>",
-      '<input bind-checked={p.tone} />',
-    );
+    const source = script(
+      `const p = props(class {\n  tone: "info" | "warn" = "info";\n});`,
+    ).replace("<p>x</p>", "<input bind-checked={p.tone} />");
     const { code } = compile(source, FILE);
-    expect(code).toContain('const p = props(class {\n  tone: "info" | "warn" = "info";\n}, ["tone"]);');
+    expect(code).toContain(
+      'const p = props(class {\n  tone: "info" | "warn" = "info";\n}, ["tone"]);',
+    );
     expect(code).toContain('__propTarget(p, "tone")');
   });
 
   test("a prop name declared again is an error", () => {
-    const source = script(`const { label } = props(class {\n  label = "New";\n});\nfunction f(label) { return label; }`);
+    const source = script(
+      `const { label } = props(class {\n  label = "New";\n});\nfunction f(label) { return label; }`,
+    );
     const error = catchError(() => compile(source, FILE));
     expect(error.code).toBe("L1056");
     expect(error.message).toBe("`label` is a prop, so it can't be declared again");
@@ -75,7 +86,7 @@ describe("props() prop reads", () => {
     const source = script(`const { label } = props(class {\n  label = "New";\n});`).replace(
       "<p>x</p>",
       `<TRY><p>{label + 1}</p><CATCH><p>{label + 2}</p></TRY>
-<img src="a.png"><FALLBACK><p>{label + 3}</p></FALLBACK><CATCH><p>{label + 4}</p></img>`,
+<img src="a.png"><LOADING><p>{label + 3}</p></LOADING><FALLBACK><p>{label + 4}</p></FALLBACK></img>`,
     );
     const { code } = compile(source, FILE);
     for (const part of [1, 2, 3, 4]) expect(code).toContain(`__props.label + ${part}`);

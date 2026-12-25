@@ -7,6 +7,12 @@ export interface AttrBinding {
   parts: AttrPart[];
 }
 
+/** `class:active={isOn}` or `style:color={color}`, without the prefix. */
+export interface NamedExpr {
+  name: string;
+  expr: Expr;
+}
+
 export interface EventBinding {
   type: string;
   listen: boolean;

@@ -84,6 +84,8 @@ describe("markup completions", () => {
       "on:click-outside",
       "bind-element",
       "use",
+      "class:",
+      "style:",
     ]);
   });
 
@@ -339,15 +341,32 @@ describe("flow and element completions", () => {
       "FOR",
       "PORTAL",
       "CONTENT",
-      "CONTENT_PART",
-      "COMPONENT",
+      "CONTENT_AT",
+      "RENDER",
       "HTML",
+      "LOADING",
       "FALLBACK",
-      "NO_LAZY",
-      "EMBED",
-      "NO_SSR",
+      "OPTIONS",
     ]);
     expect(flow.find((item) => item.label === "IF")?.insertText).toBe("IF {$1}>\n\t$0\n</IF>");
+  });
+
+  test("offers lazy, ssr and embed inside OPTIONS, with their insert text", () => {
+    const text = "<OPTIONS ";
+    const items = completionsAt(text, text.length, noProps);
+    expect(items.map((item) => [item.label, item.insertText, item.snippet])).toEqual([
+      ["lazy", "lazy={false}", false],
+      ["ssr", "ssr={false}", false],
+      ["embed", "embed", false],
+    ]);
+    expect(items.map((item) => item.entryId)).toEqual(["options", "options", "options"]);
+  });
+
+  test("offers class: and style: among the element attributes", () => {
+    const text = `${BADGE_SCRIPT}\n<p `;
+    const labels = completionsAt(text, text.length, noProps).map((item) => item.label);
+    expect(labels).toContain("class:");
+    expect(labels).toContain("style:");
   });
 
   test("offers as, index, key and lazy inside EACH", () => {
@@ -391,6 +410,8 @@ describe("flow and element completions", () => {
       "on:click-outside",
       "bind-element",
       "use",
+      "class:",
+      "style:",
     ]);
   });
 

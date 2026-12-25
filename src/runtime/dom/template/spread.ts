@@ -4,7 +4,7 @@ import { watch } from "../../variable/graph.ts";
 import { unwrap } from "../../variable/reactive.ts";
 import { bindEvent, setAttribute, type Cleanup } from "./bindings.ts";
 import { styleSetter } from "./style-object.ts";
-import { withInheritedClasses } from "./classes.ts";
+import { classText, withInheritedClasses } from "./classes.ts";
 
 type Handler = (event: unknown) => void;
 
@@ -13,15 +13,23 @@ const LISTEN_PREFIX = "on:";
 /** These need the compiler, so they only work when written on the tag. */
 const TAG_ONLY = /^(?:animate|use|bind-.*)$/;
 
+/** The `class:name` and `style:name` attributes of the tag. They add to what the object gives. */
+interface NamedValues {
+  classes: Record<string, unknown>;
+  styles: Record<string, unknown>;
+}
+
 /** Keeps the attributes and `on` events of an element equal to the keys of one object. */
 export function bindSpread(
   el: Element,
   read: () => Record<string, unknown>,
   classes: string,
   cleanups: Cleanup[],
+  readNamed?: () => NamedValues,
 ): void {
   const handlers = new Map<string, Handler | undefined>();
   const setStyle = styleSetter(el);
+  const setNamedStyles = styleSetter(el);
   let shown: Record<string, unknown> = {};
 
   const setKey = (name: string, value: unknown): void => {
@@ -46,11 +54,15 @@ export function bindSpread(
   cleanups.push(
     watch(() => {
       const next = valuesOf(read());
+      const named = readNamed?.();
+      if (named) next.class = classText([next.class, named.classes]);
       for (const name in shown) if (!(name in next)) setKey(name, undefined);
       for (const name in next) {
         if (!(name in shown) || next[name] !== shown[name]) setKey(name, next[name]);
       }
       shown = next;
+      // Last, because a style text from the object replaces every property.
+      if (named) setNamedStyles(named.styles);
     }),
   );
 }

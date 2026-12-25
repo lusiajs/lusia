@@ -61,8 +61,8 @@ describe("lusia check", () => {
 <Child label={title} count={2} tone="cool" onPick={(name) => name.length} />
 <Child bind-label={title} {...rest} />
 <input bind-value={title} onkeydown={(event) => event.key.length} on:view={({ in: seen }) => seen} />
-<COMPONENT {current} label="x" />
-<div class={{ on: open }} use={(element) => element.focus()}></div>`;
+<RENDER {current} label="x" />
+<div class:on={open} use={(element) => element.focus()}></div>`;
       const script = `const user = variable<{ name: string } | null>(null);
   const users = variable([{ name: "Ada" }]);
   const open = variable(false); const title = variable("Hi");
@@ -95,6 +95,17 @@ describe("lusia check", () => {
         "Page.lusia:11:8 2353",
         "Page.lusia:12:35 2339",
         "Page.lusia:13:45 18047",
+      ]);
+    },
+    CHECK_MS,
+  );
+
+  test(
+    "a class:name value with a missing name is shown at its place",
+    async () => {
+      const markup = `<p class:on={missing.value}>x</p>`;
+      expect(await errorsOf({ "Child.lusia": CHILD, "Page.lusia": page("", markup) })).toEqual([
+        "Page.lusia:6:14 2304",
       ]);
     },
     CHECK_MS,

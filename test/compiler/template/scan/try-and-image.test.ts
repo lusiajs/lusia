@@ -45,37 +45,50 @@ describe("TRY", () => {
 describe("an img with parts", () => {
   test("keeps the image in the template and compiles both parts", () => {
     const code = codeOf(
-      '<img src={url} alt="Cat">\n  <FALLBACK>\n    <Card />\n  </FALLBACK>\n  <CATCH>\n    <p>{text}</p>\n</img>',
+      '<img src={url} alt="Cat">\n  <LOADING>\n    <Card />\n  </LOADING>\n  <FALLBACK>\n    <p>{text}</p>\n  </FALLBACK>\n</img>',
     );
     expect(code).toMatch(/<img alt=\\"Cat\\" [\w-]+><!--l-->/);
     expect(code).toContain("__bindImage(__node, (__cleanups, __leaves) =>");
   });
 
   test("either part can be left out", () => {
-    expect(codeOf("<img src={a}><CATCH>x</img>")).toContain("__bindImage(__node, undefined, (");
-    expect(codeOf("<img src={a}><FALLBACK>x</FALLBACK></img>")).toMatch(
+    expect(codeOf("<img src={a}><FALLBACK>x</FALLBACK></img>")).toContain(
+      "__bindImage(__node, undefined, (",
+    );
+    expect(codeOf("<img src={a}><LOADING>x</LOADING></img>")).toMatch(
       /__bindImage\([\s\S]*, undefined, __cleanups/,
     );
   });
 
   test("an image can sit in the parts of another image", () => {
     const code = codeOf(
-      "<img src={a}><FALLBACK><img src={b}></FALLBACK><CATCH><img src={c}></img>",
+      "<img src={a}><LOADING><img src={b}></LOADING><FALLBACK><img src={c}></FALLBACK></img>",
     );
     expect(code.match(/__bindImage\(/g)).toHaveLength(1);
   });
 
-  test("a plain image is untouched, also right before a CATCH or the file's own FALLBACK", () => {
+  test("a part can hold a TRY", () => {
+    const code = codeOf(
+      "<img src={a}><LOADING><TRY><Card /><CATCH>x</TRY></LOADING><FALLBACK>y</FALLBACK></img>",
+    );
+    expect(code.match(/__bind(Image|Try)\(/g)).toHaveLength(2);
+  });
+
+  test("a plain image is untouched, also right before a CATCH or the file's own LOADING", () => {
     expect(codeOf("<TRY><img src={a}><CATCH><img src={b}></TRY>")).not.toContain("__bindImage(");
-    expect(codeOf("<img src={a}>\n<FALLBACK><p>x</p></FALLBACK>")).not.toContain("__bindImage(");
+    expect(codeOf("<img src={a}>\n<LOADING><p>x</p></LOADING>")).not.toContain("__bindImage(");
     expect(codeOf("<img src={a} /><img src={b}><p>x</p><img src={c}></img>")).not.toContain(
       "__bindImage(",
     );
   });
 
   test("mistakes have their own messages", () => {
-    expect(failure("<img src={a}><FALLBACK>x</FALLBACK><p>y</p></img>")).toStartWith("L1060");
-    expect(failure("<img src={a}><CATCH>x</CATCH></img>")).toBe("L1058 1:22");
-    expect(failure("<div><FALLBACK>x</FALLBACK></div>")).toBe("L1038 1:6");
+    expect(failure("<img src={a}><LOADING>x</LOADING><p>y</p></img>")).toStartWith("L1060");
+    expect(failure("<img src={a}><FALLBACK>x</FALLBACK><LOADING>y</LOADING></img>")).toStartWith(
+      "L1060",
+    );
+    expect(failure("<img src={a}><LOADING>x</LOADING><CATCH>y</img>")).toStartWith("L10");
+    expect(failure("<div><LOADING>x</LOADING></div>")).toBe("L1038 1:6");
+    expect(failure("<div><FALLBACK>x</FALLBACK></div>")).toBe("L1072 1:6");
   });
 });

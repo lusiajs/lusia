@@ -1,14 +1,12 @@
 import { readTags } from "../../parse/tags.ts";
 import type { AttrKind } from "../check/checks.ts";
 import { readHeader } from "../block-header.ts";
-import { failCatchClose } from "../block-try.ts";
 import type { ImageBinding } from "../types/image.ts";
 import type { Template } from "../types/template.ts";
 import type { Cursor } from "./cursor.ts";
 
-const FALLBACK_OPEN = /<FALLBACK(?=[\s/>])/y;
-const CATCH_OPEN = /<CATCH(?=[\s/>])/y;
-const FALLBACK_CLOSE = "</FALLBACK>";
+const LOADING = "LOADING";
+const FALLBACK = "FALLBACK";
 const IMAGE_CLOSE = "</img>";
 const NO_ATTRS: ReadonlyMap<string, AttrKind> = new Map();
 
@@ -19,35 +17,34 @@ export function pairedImages(markup: string): ReadonlySet<number> {
   return new Set(paired.map((tag) => tag.start));
 }
 
-/** Reads `<FALLBACK> ... </FALLBACK> <CATCH> ... </img>`. The cursor must be just past the `<img ...>` tag. */
+/** Reads `<LOADING> ... </LOADING> <FALLBACK> ... </FALLBACK> </img>`. The cursor must be just past the `<img ...>` tag. */
 export function readImageParts(
   c: Cursor,
   start: number,
   scanUntil: (close: string) => Template,
 ): ImageBinding {
+  const loading = readPart(c, LOADING, scanUntil);
+  const fallback = readPart(c, FALLBACK, scanUntil);
   c.skipWhitespace();
-  const fallback = c.match(FALLBACK_OPEN)
-    ? readPart(c, "FALLBACK", FALLBACK_CLOSE, scanUntil)
-    : undefined;
-  if (fallback) c.pos += FALLBACK_CLOSE.length;
-  c.skipWhitespace();
-  const caught = c.match(CATCH_OPEN) ? readPart(c, "CATCH", IMAGE_CLOSE, scanUntil) : undefined;
   if (!c.startsWith(IMAGE_CLOSE)) c.fail("L1060");
-  if (!fallback && !caught) c.fail("L1060", {}, start);
+  if (!loading && !fallback) c.fail("L1060", {}, start);
   c.pos += IMAGE_CLOSE.length;
-  return { kind: "image", fallback, caught };
+  return { kind: "image", loading, fallback };
 }
 
+/** Undefined when the next tag is not `name`. */
 function readPart(
   c: Cursor,
   name: string,
-  close: string,
   scanUntil: (close: string) => Template,
-): Template {
+): Template | undefined {
+  c.skipWhitespace();
   const start = c.pos;
+  if (!c.match(new RegExp(`<${name}(?=[\\s/>])`, "y"))) return undefined;
   readHeader(c, name, NO_ATTRS, false);
+  const close = `</${name}>`;
   const part = scanUntil(close);
-  failCatchClose(c);
   if (!c.startsWith(close)) c.fail("L1001", { tag: name }, start);
+  c.pos += close.length;
   return part;
 }

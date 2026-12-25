@@ -16,7 +16,7 @@
 
 <div id="box">
   <EACH {rows} as={row} index={place} key={row.id} lazy>
-    <div class="row" data-id={row.id} style={{ height: `${row.lines * 20}px` }}>
+    <div class="row" data-id={row.id} style:height={`${row.lines * 20}px`}>
       {place.value}: {row.id}
     </div>
   </EACH>

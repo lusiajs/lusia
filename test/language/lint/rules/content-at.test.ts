@@ -12,18 +12,18 @@ function messages(markup: string): string[] {
     {},
     () => ({ ...child, resolveClassType: undefined }),
   )
-    .filter((issue) => issue.code === "content-part")
+    .filter((issue) => issue.code === "content-at")
     .map((issue) => issue.message);
 }
 
-describe("content-part", () => {
+describe("content-at", () => {
   test("warns when the component has no CONTENT with that id", () => {
-    expect(messages('<Card><CONTENT_PART id="footer">x</CONTENT_PART></Card>')).toEqual([
+    expect(messages('<Card><CONTENT_AT id="footer">x</CONTENT_AT></Card>')).toEqual([
       'This part is not shown. Card has no <CONTENT id="footer" />.',
     ]);
   });
 
   test("passes a part the component places", () => {
-    expect(messages('<Card><br><CONTENT_PART id="header">x</CONTENT_PART></Card>')).toEqual([]);
+    expect(messages('<Card><br><CONTENT_AT id="header">x</CONTENT_AT></Card>')).toEqual([]);
   });
 });

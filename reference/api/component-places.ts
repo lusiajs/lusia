@@ -2,20 +2,20 @@ import type { ApiEntry } from "./types.ts";
 
 export const componentPlaceEntries: ApiEntry[] = [
   {
-    id: "content-part",
-    name: "<CONTENT_PART>",
+    id: "content-at",
+    name: "<CONTENT_AT>",
     kind: "markup",
     group: "components",
-    signature: '<CONTENT_PART id="header"> ... </CONTENT_PART>',
+    signature: '<CONTENT_AT id="header"> ... </CONTENT_AT>',
     summary: "Gives children to one named place in a component, such as a header or footer.",
     bullets: [
-      'The component marks the place with <CONTENT id="header" />. The parent fills it with <CONTENT_PART id="header">.',
-      "Everything outside a CONTENT_PART goes to the plain <CONTENT />.",
+      'The component marks the place with <CONTENT id="header" />. The parent fills it with <CONTENT_AT id="header">.',
+      "Everything outside a CONTENT_AT goes to the plain <CONTENT />.",
       "Write it directly inside the component's tags. An IF or EACH can go inside it, not around it.",
       "The id only matches the two. It is plain text, it is not added to the page, and each id is used once.",
       "The children use the parent's variables, events and scoped styles. A place that gets nothing stays empty.",
     ],
-    example: `<script>\n  import { variable } from "lusiajs";\n  import Card from "./Card.lusia";\n\n  const open = variable(true);\n\n  function close() {\n    open.value = false;\n  }\n</script>\n\n<IF {open}>\n  <Card>\n    <CONTENT_PART id="header">\n      <h2>Hi</h2>\n      <button onclick={close}>Close</button>\n    </CONTENT_PART>\n    <p>Body</p>\n  </Card>\n</IF>`,
+    example: `<script>\n  import { variable } from "lusiajs";\n  import Card from "./Card.lusia";\n\n  const open = variable(true);\n\n  function close() {\n    open.value = false;\n  }\n</script>\n\n<IF {open}>\n  <Card>\n    <CONTENT_AT id="header">\n      <h2>Hi</h2>\n      <button onclick={close}>Close</button>\n    </CONTENT_AT>\n    <p>Body</p>\n  </Card>\n</IF>`,
     examples: [
       {
         title: "Card.lusia",
@@ -24,11 +24,11 @@ export const componentPlaceEntries: ApiEntry[] = [
     ],
   },
   {
-    id: "component-choice",
-    name: "<COMPONENT>",
+    id: "render",
+    name: "<RENDER>",
     kind: "markup",
     group: "components",
-    signature: '<COMPONENT {current} prop="text" />',
+    signature: '<RENDER {current} prop="text" />',
     summary: "Shows a component that is chosen while the app runs, such as the open tab.",
     bullets: [
       "The first {expression} is the component. The rest of the tag works like any component tag: props, bind-<prop> and children.",
@@ -36,7 +36,7 @@ export const componentPlaceEntries: ApiEntry[] = [
       "null or false shows nothing.",
       "For two or three fixed choices, <IF> and <ELSEIF> are easier to read.",
     ],
-    example: `<script>\n  import { variable } from "lusiajs";\n  import Home from "./Home.lusia";\n  import About from "./About.lusia";\n\n  const current = variable(Home);\n\n  function showHome() {\n    current.value = Home;\n  }\n\n  function showAbout() {\n    current.value = About;\n  }\n</script>\n\n<button onclick={showHome}>Home</button>\n<button onclick={showAbout}>About</button>\n<COMPONENT {current} title="Hi" />`,
+    example: `<script>\n  import { variable } from "lusiajs";\n  import Home from "./Home.lusia";\n  import About from "./About.lusia";\n\n  const current = variable(Home);\n\n  function showHome() {\n    current.value = Home;\n  }\n\n  function showAbout() {\n    current.value = About;\n  }\n</script>\n\n<button onclick={showHome}>Home</button>\n<button onclick={showAbout}>About</button>\n<RENDER {current} title="Hi" />`,
   },
   {
     id: "spread",

@@ -15,13 +15,13 @@ export function importsWithSplits(
     .map((statement) => {
       const item = statement.lusia;
       if (!item || !split.has(item.name)) return statement.text;
-      const hasFallback = lazy.childOf(item.specifier).fallback;
-      return splitImportCode(item, hasFallback, lazy.prefetch);
+      const hasLoading = lazy.childOf(item.specifier).loading;
+      return splitImportCode(item, hasLoading, lazy.prefetch);
     })
     .join("\n");
 }
 
-/** The names of the imports to split, under the mode's rule. `<NO_LAZY />` files and self imports are never split. */
+/** The names of the imports to split, under the mode's rule. `<OPTIONS lazy={false} />` files and self imports are never split. */
 export function namesToSplit(
   lazy: LazyOptions,
   imports: LusiaImport[],
@@ -43,12 +43,12 @@ export function namesToSplit(
 /** The code that replaces `import Name from "./Name.lusia"`: a lazy component, with its fallback when the file has one. */
 export function splitImportCode(
   item: LusiaImport,
-  hasFallback: boolean,
+  hasLoading: boolean,
   prefetch: LazyPrefetch,
 ): string {
   const load = `() => import(${JSON.stringify(item.specifier)})`;
   const mode = JSON.stringify(prefetch);
-  if (!hasFallback) return `const ${item.name} = __lazyComponent(${load}, undefined, ${mode});`;
+  if (!hasLoading) return `const ${item.name} = __lazyComponent(${load}, undefined, ${mode});`;
   const fallback = `__${item.name}Fallback`;
   const fallbackImport = `import ${fallback} from ${JSON.stringify(`${item.specifier}?fallback`)};`;
   return `${fallbackImport}\nconst ${item.name} = __lazyComponent(${load}, ${fallback}, ${mode});`;

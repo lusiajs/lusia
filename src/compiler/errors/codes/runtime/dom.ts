@@ -14,7 +14,7 @@ export const RUNTIME_DOM_CODES = {
     hint: "Bind to a variable made with variable(), not to a computed value.",
   },
   L2092: {
-    message: "<COMPONENT> got a $value, not a component",
+    message: "<RENDER> got a $value, not a component",
     hint: "Give it an imported .lusia component, or null to show nothing.",
   },
   L2093: {

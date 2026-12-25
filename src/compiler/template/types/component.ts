@@ -17,12 +17,12 @@ export interface ComponentBinding {
   /** The 1-based position of the tag in the .lusia file. */
   line: number;
   column: number;
-  /** Set by `<COMPONENT {current} />`: the component to show, chosen while the app runs. */
+  /** Set by `<RENDER {current} />`: the component to show, chosen while the app runs. */
   chosen?: Expr;
   props: AttrBinding[];
   binds: ComponentBind[];
   /** The markup between the component's tags, compiled in the parent's scope. Missing when blank. */
   children?: Template;
-  /** The `<CONTENT_PART id="...">` children, by id. Missing when there are none. */
+  /** The `<CONTENT_AT id="...">` children, by id. Missing when there are none. */
   parts?: Record<string, Template>;
 }

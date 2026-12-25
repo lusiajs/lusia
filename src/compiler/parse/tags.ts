@@ -6,7 +6,7 @@ export interface Tag {
   end: number;
   closing: boolean;
   selfClosing: boolean;
-  /** An <img> that has a closing </img>, so it holds a FALLBACK or CATCH. */
+  /** An <img> that has a closing </img>, so it holds a LOADING or FALLBACK. */
   paired?: boolean;
 }
 
@@ -77,7 +77,7 @@ export function readTags(markup: string, expressions: number[]): Tag[] {
 }
 
 const IMAGE = "img";
-const IMAGE_PARTS: ReadonlySet<string> = new Set(["FALLBACK", "CATCH"]);
+const IMAGE_PARTS: ReadonlySet<string> = new Set(["LOADING", "FALLBACK"]);
 
 /** A plain <img> has no closing tag, so only one that is followed by a part can own the next </img>. */
 function pairImages(tags: Tag[]): void {

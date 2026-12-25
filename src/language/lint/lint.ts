@@ -7,7 +7,7 @@ import { animateKeys } from "./rules/animate-keys.ts";
 import { bindTargets } from "./rules/bind-targets.ts";
 import { buttonName } from "./rules/button-name.ts";
 import { clickElement } from "./rules/click-element.ts";
-import { contentPart } from "./rules/content-part.ts";
+import { contentAt } from "./rules/content-at.ts";
 import { imageAlt } from "./rules/image-alt.ts";
 import { inputLabel } from "./rules/input-label.ts";
 import { emptyExpression } from "./rules/empty-expression.ts";
@@ -44,7 +44,7 @@ const RULES: LintRule[] = [
   animateKeys,
   scrollLines,
   flowChain,
-  contentPart,
+  contentAt,
   bindTargets,
   unusedClass,
   untypedClass,

@@ -42,11 +42,12 @@ ${BASE_MARKUP}
 
 ${BASE_MARKUP}
 <img src={url} alt="A cat" width="320" height="200">
-  <FALLBACK>
+  <LOADING>
     <p>Loading the picture</p>
-  </FALLBACK>
-  <CATCH>
+  </LOADING>
+  <FALLBACK>
     <p>The picture is missing</p>
+  </FALLBACK>
 </img>
 `,
   },

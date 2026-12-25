@@ -10,7 +10,7 @@ interface OpenBlock {
   sawLast: boolean;
 }
 
-/** Mirrors the compiler: ELSEIF and ELSE sit inside an open <IF>, CATCH inside an open <TRY> or <img>, and ELSE and CATCH come last. */
+/** Mirrors the compiler: ELSEIF and ELSE sit inside an open <IF>, CATCH inside an open <TRY>, and ELSE and CATCH come last. */
 export const flowChain: LintRule = ({ markup }) => {
   const findings: LintFinding[] = [];
   const open: OpenBlock[] = [];
@@ -63,9 +63,7 @@ function trackImage(match: RegExpMatchArray, open: OpenBlock[], images: Readonly
 }
 
 function catchMessage(top: OpenBlock | undefined): string | undefined {
-  if ((top?.name !== "TRY" && top?.name !== "img") || top.sawLast) {
-    return "<CATCH> must be inside a <TRY> block or an <img>";
-  }
+  if (top?.name !== "TRY" || top.sawLast) return "<CATCH> must be inside a <TRY> block";
   top.sawLast = true;
   return undefined;
 }

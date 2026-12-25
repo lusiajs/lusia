@@ -86,4 +86,27 @@ suite("component features in a browser", () => {
     },
     TEST_MS,
   );
+
+  test(
+    "OPTIONS, LOADING, FALLBACK, class:name and style:name work in a built app",
+    async () => {
+      const html = await readFile(join(outdir, "index.html"), "utf8");
+      expect(html).toContain("Preparing");
+      expect(html).not.toContain("Preview");
+
+      const { page, errors } = await openApp();
+      await page.locator(".missing").waitFor();
+      expect(await page.locator(".waiting").count()).toBe(0);
+      const look = () =>
+        page.locator("#widen").evaluate((element) => {
+          const { color, padding } = getComputedStyle(element);
+          return { color, padding, isHalf: element.classList.contains("w-1/2") };
+        });
+      expect(await look()).toMatchObject({ padding: "2px", isHalf: false });
+      await page.click("#widen");
+      expect(await look()).toEqual({ color: "rgb(4, 5, 6)", padding: "8px", isHalf: true });
+      expect(errors).toEqual([]);
+    },
+    TEST_MS,
+  );
 });

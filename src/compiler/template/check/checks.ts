@@ -2,6 +2,7 @@ import { checkAnimateAttribute } from "../animate.ts";
 import { expressionOf, hasExpression, type AttrCheck, type Fail } from "../scan/attributes.ts";
 import { BIND_NAME, FORM_TAGS, isBindName } from "../bind.ts";
 import { isEventName, isListenName } from "../events.ts";
+import { checkClassAndStyle, isNamed } from "../scan/named.ts";
 import type { AttrBinding } from "../types/attribute.ts";
 
 export type AttrKind = "expression" | "identifier" | "text" | "value" | "flag";
@@ -24,6 +25,7 @@ function checkUse(attr: AttrBinding, previous: AttrBinding[], fail: Fail): void 
 export function elementCheck(tag: string): AttrCheck {
   return (attr, previous, fail) => {
     checkAnimateAttribute(attr, previous, fail);
+    checkClassAndStyle(attr, previous, fail);
     if (attr.name === USE) checkUse(attr, previous, fail);
     if (isBindName(attr.name)) checkBind(tag, attr, fail);
     else if (
@@ -40,6 +42,7 @@ export function elementCheck(tag: string): AttrCheck {
 export const componentCheck: AttrCheck = (attr, _previous, fail) => {
   if (isListenName(attr.name)) fail("L1045", { attr: attr.name });
   if (attr.name === USE) fail("L1068");
+  if (isNamed(attr.name)) fail("L1074", { attr: attr.name });
   if (!isBindName(attr.name)) return;
   if (!BIND_NAME.test(attr.name)) fail("L1014");
   if (expressionOf(attr) === undefined) fail("L1015", { attr: attr.name });

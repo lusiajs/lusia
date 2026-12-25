@@ -34,19 +34,16 @@ function unusedClasses(
 const LEAF_IMPORT = '<script>\nimport Leaf from "./leaf.lusia";\n</script>\n';
 
 describe("unused-class", () => {
-  test("reads the keys of a class object, also when a value is a prop", () => {
+  test("reads the class:name attributes, also when a value is a prop", () => {
     const script = `<script>
 import { props } from "lusiajs";
 const { open } = props(class { open = false; });
 </script>
 <style>.active { color: red; } .is-open { color: red; } .gone { color: red; }</style>`;
-    const markup = `<p class={{ active: open, "is-open": open }}></p>`;
-    const mixed = `<p class="card {{ active: open, 'is-open': open }}"></p>`;
-    for (const tag of [markup, mixed]) {
-      expect(unusedClasses(script + tag).map(([message]) => message.split(" ")[0])).toEqual([
-        '".gone"',
-      ]);
-    }
+    const markup = `<p class:active={open} class:is-open={open}></p>`;
+    expect(unusedClasses(script + markup).map(([message]) => message.split(" ")[0])).toEqual([
+      '".gone"',
+    ]);
   });
 
   test("warns on a class that no markup uses, with its line", () => {

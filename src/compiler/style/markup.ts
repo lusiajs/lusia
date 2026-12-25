@@ -4,7 +4,6 @@ import {
   type PropDef,
   type PropsCall,
 } from "#language/parse/props.ts";
-import { listItems, objectEntries } from "../template/check/literals.ts";
 import { blankSections, scriptSection } from "#language/parse/sections.ts";
 
 /** The class names a value can give: its literal strings, or `{ wide }` with its printed type when it could be any string. */
@@ -46,6 +45,7 @@ interface ReadContext {
 
 const CLASS_WORD = /^[A-Za-z_-][\w:-]*$/;
 const STATIC_CLASS = /\sclass=(?:"([^"]*)"|'([^']*)')/g;
+const CLASS_NAME = /\sclass:([^\s=>]+)=\{/g;
 const CLASS_EXPRESSION = /\sclass=\{/g;
 const TEMPLATE_HOLE = /\$\{[^}]*\}/g;
 const CONCAT = /\+\s*["'`]|["'`]\s*\+|\$\{/;
@@ -77,6 +77,7 @@ export function markupClasses(source: string, resolveType?: ClassTypeResolver): 
   const script = scriptText(source);
   const used = new Set<string>();
   for (const match of markup.matchAll(STATIC_CLASS)) addTokens(match[1] ?? match[2] ?? "", used);
+  for (const match of markup.matchAll(CLASS_NAME)) used.add(match[1]!);
   addWords(script, used);
   for (const expression of braceExpressions(markup)) addWords(expression, used);
 
@@ -100,8 +101,6 @@ export function markupClasses(source: string, resolveType?: ClassTypeResolver): 
 }
 
 function readExpression(expression: ClassExpression, context: ReadContext): ExpressionReading {
-  const open = expression.code.search(/\S/);
-  if (expression.code[open] === "{") return readClassObject(expression.code, open);
   if (usesConcat(expression.code, context.script) || ON_PURPOSE_COMMENT.test(expression.code)) {
     return unsafeReading();
   }
@@ -111,13 +110,6 @@ function readExpression(expression: ClassExpression, context: ReadContext): Expr
   if (undeclared.length === 0) return reading;
   if (!context.resolveType) return unsafeReading();
   return readUndeclared(reading, undeclared, expression, context.resolveType);
-}
-
-// In `{ active: isOn }` only the keys are classes. A computed key or a spread stays unknown.
-function readClassObject(code: string, open: number): ExpressionReading {
-  const entries = objectEntries(code, open);
-  const values = entries.flatMap(({ key }) => key.split(/\s+/));
-  return { ...emptyReading(), values, unsafe: entries.length !== listItems(code, open).length };
 }
 
 // A prop with a literal union gives its choices; any other prop value is unknown.

@@ -103,7 +103,7 @@ export async function runBuild(options: BuildOptions): Promise<number> {
   return 0;
 }
 
-/** The HTML files. Pages built on the server already show before the JavaScript, so they need no <EMBED />. */
+/** The HTML files. Pages built on the server already show before the JavaScript, so they need no <OPTIONS embed />. */
 async function writePages(dir: string, outdir: string, options: BuildOptions): Promise<void> {
   const { routes = {}, env = {}, lazy, animate, screens } = options;
   const settings = { lazy, animate, screens };

@@ -7,12 +7,12 @@
 <h1>Lazy playground</h1>
 
 <section>
-  <h2>&lt;FALLBACK&gt;</h2>
+  <h2>&lt;LOADING&gt;</h2>
   <LazyToggle />
 </section>
 
 <section>
-  <h2>&lt;NO_LAZY /&gt;</h2>
+  <h2>&lt;OPTIONS lazy=&#123;false&#125; /&gt;</h2>
   <AlwaysLoaded />
 </section>
 

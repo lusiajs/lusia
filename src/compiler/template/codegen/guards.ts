@@ -11,8 +11,8 @@ export function tryBinder({ body, error, caught }: TryBinding, ctx: GenContext):
   return `(__node, __cleanups, __leaves) => __bindTry(__node, ${ctx.body(body, PARAMS)}, ${renderCatch}, __cleanups, __leaves)`;
 }
 
-export function imageBinder({ fallback, caught }: ImageBinding, ctx: GenContext): string {
+export function imageBinder({ loading, fallback }: ImageBinding, ctx: GenContext): string {
   const part = (template: Template | undefined): string =>
     template ? ctx.body(template, PARAMS) : "undefined";
-  return `(__node, __cleanups, __leaves) => __bindImage(__node, ${part(fallback)}, ${part(caught)}, __cleanups, __leaves)`;
+  return `(__node, __cleanups, __leaves) => __bindImage(__node, ${part(loading)}, ${part(fallback)}, __cleanups, __leaves)`;
 }

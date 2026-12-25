@@ -39,7 +39,7 @@ ${BASE_MARKUP}
     },
   },
   {
-    name: "CONTENT_PART",
+    name: "CONTENT_AT",
     source: `<script>
 ${BASE_SCRIPT}
 
@@ -48,9 +48,9 @@ ${BASE_SCRIPT}
 
 ${BASE_MARKUP}
 <Card>
-  <CONTENT_PART id="header">
+  <CONTENT_AT id="header">
     <h2>Title</h2>
-  </CONTENT_PART>
+  </CONTENT_AT>
   <p>Body</p>
 </Card>
 `,
@@ -65,7 +65,7 @@ ${BASE_MARKUP}
     },
   },
   {
-    name: "COMPONENT",
+    name: "RENDER",
     source: `<script>
 ${BASE_SCRIPT}
 
@@ -86,7 +86,7 @@ ${BASE_SCRIPT}
 ${BASE_MARKUP}
 <button onclick={showHome}>Home</button>
 <button onclick={showAbout}>About</button>
-<COMPONENT {current} />
+<RENDER {current} />
 `,
     files: {
       "src/Home.lusia": `<p>Home page</p>\n`,

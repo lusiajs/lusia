@@ -42,7 +42,7 @@ async function build(ssr: boolean, dir = FIXTURE): Promise<{ code: number; outdi
   return { code, outdir };
 }
 
-describe("EMBED", () => {
+describe("OPTIONS embed", () => {
   test(
     "is in every html file of an app without server pages",
     async () => {
@@ -72,7 +72,7 @@ describe("EMBED", () => {
     async () => {
       const dir = await temporary();
       await cp(FIXTURE, dir, { recursive: true });
-      await writeFile(join(dir, "src/Other.lusia"), "<EMBED />\n<p>x</p>");
+      await writeFile(join(dir, "src/Other.lusia"), "<OPTIONS embed />\n<p>x</p>");
       expect((await build(false, dir)).code).toBe(1);
     },
     TEST_MS,
@@ -80,13 +80,13 @@ describe("EMBED", () => {
 
   test("is a hint that is written once, with no children", () => {
     const codeOf = (source: string) => catchError(() => parse(source, "A.lusia")).code;
-    expect(parse("<EMBED />\n<p>x</p>", "A.lusia")).toMatchObject({
-      embed: true,
+    expect(parse("<OPTIONS embed />\n<p>x</p>", "A.lusia")).toMatchObject({
+      options: { embed: true },
       markup: "<p>x</p>",
     });
-    expect(codeOf("<EMBED /><EMBED />")).toBe("L1070");
-    expect(codeOf("<EMBED>x</EMBED>")).toBe("L1071");
-    expect(codeOf("<p><EMBED /></p>")).toBe("L1038");
+    expect(codeOf("<OPTIONS embed /><OPTIONS embed />")).toBe("L1040");
+    expect(codeOf("<OPTIONS embed>x</OPTIONS>")).toBe("L1041");
+    expect(codeOf("<p><OPTIONS embed /></p>")).toBe("L1038");
   });
 
   (browser ? test : test.skip)(

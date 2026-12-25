@@ -4,9 +4,9 @@
   const bars = variable([40, 70, 55, 90]);
 </script>
 
-<FALLBACK>
+<LOADING>
   <p>Loading the chart...</p>
-</FALLBACK>
+</LOADING>
 
 <div class="chart">
   <EACH {bars} as={height}>

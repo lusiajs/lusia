@@ -12,7 +12,7 @@ export function childTemplates(binding: Binding): Template[] {
     case "try":
       return [binding.body, binding.caught];
     case "image":
-      return present([binding.fallback, binding.caught]);
+      return present([binding.loading, binding.fallback]);
     case "component":
       return present([binding.children, ...Object.values(binding.parts ?? {})]);
     case "text":

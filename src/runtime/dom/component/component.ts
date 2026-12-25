@@ -17,7 +17,7 @@ export type Slot = (cleanups: Cleanup[], leaves: Leave[]) => DocumentFragment;
 
 export type Bound = Record<string, Variable<unknown>>;
 
-/** What a parent put between a component's tags: the plain children, and the CONTENT_PART blocks by id. */
+/** What a parent put between a component's tags: the plain children, and the CONTENT_AT blocks by id. */
 export interface Slots {
   content?: Slot;
   parts?: Record<string, Slot>;
@@ -35,7 +35,7 @@ export interface Host extends Slots {
 
 export interface ComponentOptions {
   head?: Render;
-  /** Set by <NO_SSR />: a server render skips the component and shows `fallback` instead. */
+  /** Set by <OPTIONS ssr={false} />: a server render skips the component and shows `fallback` instead. */
   noSsr?: boolean;
   fallback?: Component;
 }

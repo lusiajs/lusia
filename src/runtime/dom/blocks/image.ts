@@ -13,11 +13,11 @@ const HIDDEN = "data-lusia-waiting";
 // The image keeps a box, because a browser never loads a loading="lazy" image that has none.
 const HIDDEN_CSS = `[${HIDDEN}]{position:absolute!important;visibility:hidden!important}`;
 
-/** Shows FALLBACK while the image before `marker` loads, and CATCH when it fails. A new src starts again. */
+/** Shows LOADING while the image before `marker` loads, and FALLBACK when it fails. A new src starts again. */
 export function bindImage(
   marker: Comment,
+  loading: BodyRender | undefined,
   fallback: BodyRender | undefined,
-  failed: BodyRender | undefined,
   cleanups: Cleanup[],
   leaves: Leave[],
 ): void {
@@ -26,8 +26,8 @@ export function bindImage(
   const image = marker.previousSibling as HTMLImageElement;
   const outlet = new Outlet(leaves);
   const parts: Record<ImageState, BodyRender | undefined> = {
-    loading: fallback && keepPlace(keepScope(fallback)),
-    failed: failed && keepPlace(keepScope(failed)),
+    loading: loading && keepPlace(keepScope(loading)),
+    failed: fallback && keepPlace(keepScope(fallback)),
     loaded: undefined,
   };
   let state: ImageState | undefined;

@@ -1,4 +1,4 @@
-<NO_LAZY />
+<OPTIONS lazy={false} />
 
 <span class="badge">Always loaded, never split out</span>
 

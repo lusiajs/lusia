@@ -9,11 +9,11 @@
   });
 </script>
 
-<NO_SSR />
+<OPTIONS ssr={false} />
 
-<FALLBACK>
+<LOADING>
   <p class="loading">Editor loads in the browser...</p>
-</FALLBACK>
+</LOADING>
 
 <textarea rows="6"></textarea>
 

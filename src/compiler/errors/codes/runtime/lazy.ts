@@ -7,6 +7,6 @@ export const RUNTIME_LAZY_CODES = {
   },
   L2059: {
     message: "lazy() was removed",
-    hint: "Import the component normally. It loads later by itself. Put its loading view in a <FALLBACK> block in that file.",
+    hint: "Import the component normally. It loads later by itself. Put its loading view in a <LOADING> block in that file.",
   },
 } as const satisfies Record<string, ErrorCode>;

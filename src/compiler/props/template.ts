@@ -72,6 +72,8 @@ function walkElement(binding: ElementBinding, walker: Walker): void {
   for (const event of binding.events) rewriteExpr(event.expr, walker);
   for (const bind of binding.binds) rewriteExpr(bind.expr, walker);
   for (const attr of binding.spread ?? []) rewriteParts(attr.parts, walker);
+  for (const { expr } of binding.classes ?? []) rewriteExpr(expr, walker);
+  for (const { expr } of binding.styles ?? []) rewriteExpr(expr, walker);
   if (binding.use) rewriteExpr(binding.use, walker);
   if (binding.animate) rewriteExpr(binding.animate, walker);
 }
