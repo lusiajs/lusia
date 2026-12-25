@@ -2,6 +2,7 @@
   import { variable } from "lusiajs";
   import Card from "./Card.lusia";
   import First from "./First.lusia";
+  import Preview from "./Preview.lusia";
   import Second from "./Second.lusia";
 
   const current = variable(First);
@@ -33,6 +34,7 @@
     </PORTAL>
   </IF>
 </Card>
+<Preview />
 
 <style scoped>
   .popup {

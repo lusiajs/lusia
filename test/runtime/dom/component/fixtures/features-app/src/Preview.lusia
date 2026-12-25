@@ -1,0 +1,39 @@
+<OPTIONS lazy={false} ssr={false} />
+
+<LOADING>
+  <p class="waiting">Preparing</p>
+</LOADING>
+
+<script>
+  import { variable } from "lusiajs";
+
+  const wide = variable(false);
+  const gap = variable("2px");
+
+  function widen() {
+    wide.value = true;
+    gap.value = "8px";
+  }
+</script>
+
+<button id="widen" class="preview" class:is-wide={wide} class:w-1/2={wide} style:--gap={gap} onclick={widen}>
+  Preview
+</button>
+<img src="/missing.png" alt="Photo">
+  <LOADING>
+    <p>Loading</p>
+  </LOADING>
+  <FALLBACK>
+    <p class="missing">No photo</p>
+  </FALLBACK>
+</img>
+
+<style scoped>
+  .preview {
+    padding: var(--gap);
+  }
+
+  .is-wide {
+    color: rgb(4, 5, 6);
+  }
+</style>
