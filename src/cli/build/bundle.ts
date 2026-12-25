@@ -6,6 +6,7 @@ import { RUNTIME_SPECIFIER, runtimeShim } from "./runtime-shim.ts";
 import { envDefine } from "./env-define.ts";
 import { withLusiaMaps } from "./lusia-maps.ts";
 import { routePages } from "./route-pages.ts";
+import type { FallbackPages } from "#cli/args/config-types.ts";
 
 const ENTRY_FILE = "index.html";
 const INDEX_KEY = "index.html";
@@ -28,6 +29,8 @@ export interface BundleOptions extends Omit<LusiaPluginOptions, "routes"> {
   cache: BuildCache;
   /** Route path to page file, relative to the app folder. */
   routes?: Record<string, string>;
+  /** The loading and error page files, relative to the app folder. Each is optional. */
+  fallbacks?: FallbackPages;
   /** The LUSIA_PUBLIC_ values client code reads. Default: none. */
   env?: Record<string, string>;
 }
@@ -38,6 +41,7 @@ export async function bundleApp({
   minify,
   cache,
   routes,
+  fallbacks,
   env = {},
   ...plugin
 }: BundleOptions): Promise<Bun.BuildOutput> {
@@ -55,7 +59,7 @@ export async function bundleApp({
     define: envDefine(env),
     external: plugin.dev ? [RUNTIME_SPECIFIER, ...external] : external,
     plugins: [
-      lusia({ ...plugin, routes: routePages(dir, routes ?? {}) }),
+      lusia({ ...plugin, routes: routePages(dir, routes ?? {}, fallbacks) }),
       ...(plugin.dev ? [runtimeShim()] : []),
       ...cache.plugins(),
     ],

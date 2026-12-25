@@ -145,7 +145,7 @@ export const COMPILE_CODES = {
   },
   L1038: {
     message: "<$tag> must be at the top level of the file",
-    hint: "Move it out of the other elements, to the top level of the markup.",
+    hint: "Move it out of the other elements, to the top level of the markup. FALLBACK can also be the first thing inside an <img> ... </img>.",
   },
   L1039: {
     message: "<FALLBACK> can only be used once",
@@ -218,5 +218,21 @@ export const COMPILE_CODES = {
   L1056: {
     message: "`$name` is a prop, so it can't be declared again",
     hint: "Pick another name, or read it as an object: `const p = props(class {...})`.",
+  },
+  L1057: {
+    message: "<CATCH> must be inside a <TRY> block or an <img>",
+    hint: "Write it before </TRY>, outside any other block that is still open: <TRY> ... <CATCH> ... </TRY>.",
+  },
+  L1058: {
+    message: "</CATCH> is not used. <CATCH> has no closing tag",
+    hint: "Remove </CATCH>. The closing </TRY> or </img> ends it.",
+  },
+  L1059: {
+    message: "<TRY> needs a <CATCH>",
+    hint: "Add what to show after a crash: <TRY> ... <CATCH> <p>Something went wrong</p> </TRY>.",
+  },
+  L1060: {
+    message: "An <img> with </img> holds only a <FALLBACK> and a <CATCH>, in that order",
+    hint: "Write <img src={url}> <FALLBACK> ... </FALLBACK> <CATCH> ... </img>. For a plain image, remove </img>.",
   },
 } as const satisfies Record<string, ErrorCode>;

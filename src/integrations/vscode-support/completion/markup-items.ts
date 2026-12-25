@@ -6,11 +6,13 @@ const FLOW_TAGS: Record<string, string> = {
   IF: "Show when true",
   ELSEIF: "Another branch of IF",
   ELSE: "Shown when no branch is true",
+  TRY: "Show something else when its content crashes",
+  CATCH: "Shown after a crash in TRY, or when an img fails",
   EACH: "Repeat for each item",
   FOR: "Repeat for a range of numbers",
   CONTENT: "Children given to this component",
   HTML: "Insert an expression as HTML",
-  FALLBACK: "Shown while this component's code loads",
+  FALLBACK: "Shown while this component's code or an img loads",
   NO_LAZY: "Keep this component in the file that imports it",
   NO_SSR: "Skip this component when pages are built on the server",
 };
@@ -19,6 +21,8 @@ const FLOW_TAG_BODIES: Record<string, string> = {
   IF: "IF {$1}>\n\t$0\n</IF>",
   ELSEIF: "ELSEIF {$1}>\n\t$0",
   ELSE: "ELSE>\n\t$0",
+  TRY: "TRY>\n\t$1\n<CATCH as={error}>\n\t$0\n</TRY>",
+  CATCH: "CATCH>\n\t$0",
   EACH: "EACH {$1} as={$2} key={$3}>\n\t$0\n</EACH>",
   FOR: "FOR {$1} from={$2} to={$3}>\n\t$0\n</FOR>",
   CONTENT: "CONTENT />",
@@ -39,6 +43,7 @@ const EVENT_NAMES = [
 ];
 
 const EACH_ATTRIBUTES = ["as", "index", "key"];
+const CATCH_ATTRIBUTES = ["as"];
 const FOR_ATTRIBUTES = ["from", "to", "step"];
 
 export function isFlowTag(name: string): boolean {
@@ -57,6 +62,7 @@ export const FLOW_TAG_ITEMS: CompletionItemData[] = Object.keys(FLOW_TAGS).map((
 
 export function flowAttributeItems(tag: string): CompletionItemData[] {
   if (tag === "EACH") return attributeItems(EACH_ATTRIBUTES, "Each: ");
+  if (tag === "CATCH") return attributeItems(CATCH_ATTRIBUTES, "Catch: ");
   if (tag === "FOR") return attributeItems(FOR_ATTRIBUTES, "For: ");
   return [];
 }

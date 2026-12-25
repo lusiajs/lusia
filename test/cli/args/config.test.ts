@@ -128,7 +128,7 @@ describe("config file errors", () => {
   test.each([
     [
       '{ "outdr": "x" }',
-      'unknown key "outdr", allowed: $schema, outdir, minify, routes, ssr, cache, dev, lazy, lint, format, animate',
+      'unknown key "outdr", allowed: $schema, outdir, minify, routes, loadingPage, errorPage, ssr, cache, dev, lazy, lint, format, animate',
     ],
     ['{ "lazy": { "mode": "some" } }', '"lazy.mode" must be one of: smart, all, off'],
     ['{ "lazy": { "prefetch": "soon" } }', '"lazy.prefetch" must be one of: idle, view, none'],
@@ -156,6 +156,18 @@ describe("config file errors", () => {
     [
       '{ "routes": { "/guide": "src/missing.lusia" } }',
       'route "/guide" points to a file that does not exist: src/missing.lusia',
+    ],
+    [
+      '{ "routes": { "/guide": "src/pages/Guide.lusia" }, "loadingPage": "Loading.html" }',
+      '"loadingPage" must point to a .lusia file inside the app folder, such as src/pages/Loading.lusia',
+    ],
+    [
+      '{ "routes": { "/guide": "src/pages/Guide.lusia" }, "errorPage": "../Error.lusia" }',
+      '"errorPage" must point to a .lusia file inside the app folder, such as src/pages/Error.lusia',
+    ],
+    [
+      '{ "loadingPage": "src/pages/Loading.lusia" }',
+      '"loadingPage" needs "routes". It is shown only in an app with routes',
     ],
     ['{ "minify": "yes" }', '"minify" must be true or false'],
     ['{ "ssr": "yes" }', '"ssr" must be true or false'],
@@ -251,5 +263,59 @@ describe("CLI merge", () => {
       port: 6000,
     });
     expect(await parseCommand(["dev"], {})).toMatchObject({ port: 3000 });
+  });
+});
+
+describe("loadingPage and errorPage", () => {
+  test("keep their files when the app has routes", async () => {
+    const dir = appWith(
+      JSON.stringify({
+        routes: { "/guide": "src/pages/Guide.lusia" },
+        loadingPage: "src/pages/Loading.lusia",
+        errorPage: "src/pages/Error.lusia",
+      }),
+    );
+    writePage(dir, "src/pages/Guide.lusia");
+    writePage(dir, "src/pages/Loading.lusia");
+    writePage(dir, "src/pages/Error.lusia");
+    expect(await readConfig(dir)).toMatchObject({
+      loadingPage: "src/pages/Loading.lusia",
+      errorPage: "src/pages/Error.lusia",
+    });
+  });
+
+  test("are left out of the config when not set", async () => {
+    const dir = appWith(JSON.stringify({ routes: { "/guide": "Guide.lusia" } }));
+    writePage(dir, "Guide.lusia");
+    const config = await readConfig(dir);
+    expect("loadingPage" in config).toBe(false);
+    expect("errorPage" in config).toBe(false);
+  });
+
+  test("a missing page file is named", async () => {
+    const dir = appWith(
+      JSON.stringify({ routes: { "/guide": "Guide.lusia" }, errorPage: "Oops.lusia" }),
+    );
+    writePage(dir, "Guide.lusia");
+    await expect(readConfig(dir)).rejects.toThrow(
+      '"errorPage" points to a file that does not exist: Oops.lusia',
+    );
+  });
+
+  test("the build and dev commands carry the two files", async () => {
+    const dir = appWith(
+      JSON.stringify({
+        routes: { "/guide": "Guide.lusia" },
+        errorPage: "Error.lusia",
+      }),
+    );
+    writePage(dir, "Guide.lusia");
+    writePage(dir, "Error.lusia");
+    expect(await parseCommand(["build", dir], {})).toMatchObject({
+      fallbacks: { errorPage: "Error.lusia" },
+    });
+    expect(await parseCommand(["dev", dir], {})).toMatchObject({
+      fallbacks: { errorPage: "Error.lusia" },
+    });
   });
 });

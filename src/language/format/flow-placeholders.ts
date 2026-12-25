@@ -1,21 +1,31 @@
 import { expressionEnd } from "./format-expressions.ts";
+import { pairedImages } from "#compiler/template/scan/image.ts";
 import { closingQuote } from "./object-literal.ts";
 
-const PAIRED_OPEN = /^<(IF|EACH|FOR|HTML|FALLBACK)(?=[\s/>])/;
-const CHAIN_OPEN = /^<(ELSEIF|ELSE)(?=[\s/>])/;
-const PAIRED_CLOSE = /^<\/(IF|EACH|FOR|HTML|FALLBACK)\s*>/;
+const PAIRED_OPEN = /^<(IF|EACH|FOR|TRY|HTML|FALLBACK)(?=[\s/>])/;
+const CHAIN_OPEN = /^<(ELSEIF|ELSE|CATCH)(?=[\s/>])/;
+const PAIRED_CLOSE = /^<\/(IF|EACH|FOR|TRY|HTML|FALLBACK)\s*>/;
+const IMAGE_CLOSE = /^<\/img\s*>/;
+
 export interface FlowTag {
   /** The original opening tag, put back as it was. */
   open: string;
-  /** The tag name that closes the placeholder: IF for a chain branch. */
+  /** The tag name that closes the placeholder: the open block for a chain branch. */
   type: string;
-  /** ELSEIF or ELSE: it closes the branch before it instead of opening a block. */
+  /** ELSEIF, ELSE or CATCH: it closes the branch before it instead of opening a block. */
   chain: boolean;
 }
 
 export interface ProtectedFlow {
   text: string;
   tags: FlowTag[];
+}
+
+interface OpenBlocks {
+  /** Where each <img> that has a closing </img> starts. */
+  images: ReadonlySet<number>;
+  /** The names of the blocks that are open, outermost first. */
+  names: string[];
 }
 
 interface Replacement {
@@ -26,6 +36,7 @@ interface Replacement {
 /** Keeps each opening tag whole, for restoreFlowTags. */
 export function protectFlowTags(markup: string): ProtectedFlow {
   const tags: FlowTag[] = [];
+  const blocks: OpenBlocks = { images: pairedImages(markup), names: [] };
   let text = "";
   let index = 0;
   let paragraphs = 0;
@@ -50,7 +61,7 @@ export function protectFlowTags(markup: string): ProtectedFlow {
       index = next;
       continue;
     }
-    const replacement = paragraphs === 0 ? flowReplacement(markup, index, tags) : undefined;
+    const replacement = paragraphs === 0 ? flowReplacement(markup, index, tags, blocks) : undefined;
     if (replacement) {
       text += replacement.text;
       index += replacement.length;
@@ -67,9 +78,15 @@ export function protectFlowTags(markup: string): ProtectedFlow {
 }
 
 /** The placeholder for a flow tag at index, or undefined for any other tag. */
-function flowReplacement(markup: string, index: number, tags: FlowTag[]): Replacement | undefined {
+function flowReplacement(
+  markup: string,
+  index: number,
+  tags: FlowTag[],
+  { images, names }: OpenBlocks,
+): Replacement | undefined {
   const rest = markup.slice(index);
-  const close = PAIRED_CLOSE.exec(rest);
+  const close = PAIRED_CLOSE.exec(rest) ?? (names.at(-1) === "img" ? IMAGE_CLOSE.exec(rest) : null);
+  if (close) names.pop();
   if (close) return { text: "</div>", length: close[0].length };
   const end = tagEnd(markup, index);
   if (end === -1) return undefined;
@@ -77,12 +94,13 @@ function flowReplacement(markup: string, index: number, tags: FlowTag[]): Replac
   const next = tags.length;
   const chain = CHAIN_OPEN.exec(rest);
   if (chain) {
-    tags.push({ open, type: "IF", chain: true });
+    tags.push({ open, type: names.at(-1) ?? "IF", chain: true });
     return { text: `</div><div data-lusia-flow="${next}">`, length: open.length };
   }
-  const paired = PAIRED_OPEN.exec(rest);
-  if (paired) {
-    tags.push({ open, type: paired[1] ?? "", chain: false });
+  const type = images.has(index) ? "img" : PAIRED_OPEN.exec(rest)?.[1];
+  if (type) {
+    names.push(type);
+    tags.push({ open, type, chain: false });
     return { text: `<div data-lusia-flow="${next}">`, length: open.length };
   }
   return undefined;

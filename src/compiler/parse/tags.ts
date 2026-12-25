@@ -6,9 +6,11 @@ export interface Tag {
   end: number;
   closing: boolean;
   selfClosing: boolean;
+  /** An <img> that has a closing </img>, so it holds a FALLBACK or CATCH. */
+  paired?: boolean;
 }
 
-export const VOID_TAGS = new Set([
+const VOID_TAGS = new Set([
   "area",
   "base",
   "br",
@@ -70,12 +72,36 @@ export function readTags(markup: string, expressions: number[]): Tag[] {
       pos++;
     }
   }
+  pairImages(tags);
   return tags;
+}
+
+const IMAGE = "img";
+const IMAGE_PARTS: ReadonlySet<string> = new Set(["FALLBACK", "CATCH"]);
+
+/** A plain <img> has no closing tag, so only one that is followed by a part can own the next </img>. */
+function pairImages(tags: Tag[]): void {
+  const waiting: Tag[] = [];
+  tags.forEach((tag, index) => {
+    if (tag.name !== IMAGE) return;
+    const next = tags[index + 1];
+    if (tag.closing) {
+      const open = waiting.pop();
+      if (open) open.paired = true;
+    } else if (!tag.selfClosing && next && !next.closing && IMAGE_PARTS.has(next.name)) {
+      waiting.push(tag);
+    }
+  });
+}
+
+/** True when the tag opens an element that a later closing tag ends. */
+export function opensElement(tag: Tag): boolean {
+  if (tag.closing || tag.selfClosing) return false;
+  return tag.paired === true || !VOID_TAGS.has(tag.name.toLowerCase());
 }
 
 /** The depth after `tag`, where depth counts the open elements. Void and self-closing tags do not open one. */
 export function nextDepth(depth: number, tag: Tag): number {
   if (tag.closing) return Math.max(0, depth - 1);
-  if (tag.selfClosing || VOID_TAGS.has(tag.name.toLowerCase())) return depth;
-  return depth + 1;
+  return opensElement(tag) ? depth + 1 : depth;
 }

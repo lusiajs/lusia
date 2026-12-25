@@ -3,6 +3,7 @@ import type { AnimateConfig } from "#runtime/animate/options/config.ts";
 import type { Screens } from "#runtime/screen/screens.ts";
 import type { LintRuleSettings } from "#language/lint/lint.ts";
 import type { CacheSettings } from "./settings.ts";
+import type { FallbackPages } from "./config-types.ts";
 
 export type Command =
   | { name: "help" }
@@ -16,6 +17,8 @@ export type Command =
       outdir: string;
       minify: boolean;
       routes: Record<string, string>;
+      /** The loading and error page files. Each is optional. */
+      fallbacks: FallbackPages;
       ssr: boolean;
       quiet: boolean;
       lazy: LazySettings;
@@ -37,6 +40,8 @@ export type Command =
       animate: AnimateConfig;
       screens?: Screens;
       routes: Record<string, string>;
+      /** The loading and error page files. Each is optional. */
+      fallbacks: FallbackPages;
       cache: CacheSettings;
     }
   | {

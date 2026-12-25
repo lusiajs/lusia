@@ -1,0 +1,11 @@
+<script>
+  import { props } from "lusiajs";
+
+  const { error, retry } = props(class {
+    error = { message: "" };
+    retry = () => {};
+  });
+</script>
+
+<p>error page: {error.message}</p>
+<button onclick={retry}>Try again</button>

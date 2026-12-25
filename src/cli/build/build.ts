@@ -16,6 +16,7 @@ import { addBundleStep, addStep, formatBuildSteps, now, type Steps } from "./tim
 import { prepareStyles } from "./sass-warm.ts";
 import { openBuildCache } from "./build-cache.ts";
 import type { CacheSettings } from "../args/settings.ts";
+import type { FallbackPages } from "../args/config-types.ts";
 
 export interface BuildOptions {
   dir: string;
@@ -23,6 +24,8 @@ export interface BuildOptions {
   outdir: string;
   minify: boolean;
   routes?: Record<string, string>;
+  /** The loading and error page files. Each is optional. */
+  fallbacks?: FallbackPages;
   /** Render each route page to HTML. Default true. */
   ssr?: boolean;
   quiet?: boolean;
@@ -66,6 +69,7 @@ export async function runBuild(options: BuildOptions): Promise<number> {
     animate: options.animate,
     screens: options.screens,
     routes: options.routes,
+    fallbacks: options.fallbacks,
     env: options.env,
   });
   addBundleStep(steps, now() - bundleStart);

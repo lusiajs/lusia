@@ -332,6 +332,8 @@ describe("flow and element completions", () => {
       "IF",
       "ELSEIF",
       "ELSE",
+      "TRY",
+      "CATCH",
       "EACH",
       "FOR",
       "CONTENT",

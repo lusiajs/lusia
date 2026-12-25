@@ -6,6 +6,7 @@ import { memoizeLoad, whenIdle, whenNear, type LazyLoad } from "./lazy-load.ts";
 import type { ChunkLoader } from "./chunk-load.ts";
 import { placementPrefetch } from "./placement-prefetch.ts";
 import { placeServerLoad } from "./lazy-server.ts";
+import { currentGuard, runGuarded } from "../../variable/guard.ts";
 import { keepPlace } from "../hot/owner.ts";
 import { isServerRender } from "../../ssr/flag.ts";
 
@@ -80,6 +81,9 @@ function placeLoading(
     component.place(marker.parentNode!, marker, host, leaves),
   );
 
+  // The code arrives later, so a failure goes to the TRY block around this spot.
+  const guard = currentGuard();
+
   const show = () => {
     sentinel?.remove();
     sentinel = undefined;
@@ -90,10 +94,15 @@ function placeLoading(
         removeFallback();
         removeFallback = noop;
         // The parent may have changed since placement: it can be a fragment that was already emptied.
-        removeLoaded = placeLoaded(component);
+        runGuarded(guard, () => {
+          removeLoaded = placeLoaded(component);
+        });
       },
       (error: unknown) => {
-        reportError(runtimeError("L2057", { message: messageOf(error) }));
+        if (detached) return;
+        const failure = runtimeError("L2057", { message: messageOf(error) });
+        if (guard) guard(failure);
+        else reportError(failure);
       },
     );
   };
