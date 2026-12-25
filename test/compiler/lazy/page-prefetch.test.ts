@@ -8,7 +8,7 @@ function lazyOf(prefetch: LazyPrefetch): LazyOptions {
   return {
     mode: "smart",
     prefetch,
-    childOf: () => ({ nolazy: false, fallback: false }),
+    childOf: () => ({ nolazy: false, loading: false }),
   };
 }
 
@@ -61,7 +61,7 @@ describe("PATH blocks prefetch the lazy components inside them", () => {
     const lazy: LazyOptions = {
       mode: "off",
       prefetch: "idle",
-      childOf: () => ({ nolazy: false, fallback: false }),
+      childOf: () => ({ nolazy: false, loading: false }),
     };
     const code = compile(source, FILE, { lazy }).code;
     expect(code).not.toContain("__registerPagePrefetch");

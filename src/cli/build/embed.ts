@@ -13,7 +13,7 @@ export interface EmbedOptions {
 
 const BODY_OPEN = /<body[^>]*>/i;
 
-/** Writes the component that has <EMBED /> into index.html, so it shows before any JavaScript loads. */
+/** Writes the component that has <OPTIONS embed /> into index.html, so it shows before any JavaScript loads. */
 export async function writeEmbed({ dir, outdir, settings, env }: EmbedOptions): Promise<void> {
   const file = await findEmbed(dir, outdir);
   if (!file) return;
@@ -44,11 +44,11 @@ async function findEmbed(dir: string, outdir: string): Promise<string | undefine
   const found: string[] = [];
   for (const file of files) {
     const source = await Bun.file(file).text();
-    if (source.includes("<EMBED") && parse(source, file).embed) found.push(file);
+    if (source.includes("<OPTIONS") && parse(source, file).options.embed) found.push(file);
   }
   if (found.length > 1) {
     const names = found.map((file) => relative(dir, file)).join(" and ");
-    throw new Error(`Only one component can have <EMBED />. Found it in ${names}.`);
+    throw new Error(`Only one component can have <OPTIONS embed />. Found it in ${names}.`);
   }
   return found[0];
 }

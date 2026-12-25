@@ -19,18 +19,19 @@ const SOURCE = `<script>
 </script>
 <div style="height: 10px"></div>
 <img id="main" src={url} alt="Cat" width="40" height="40">
-  <FALLBACK>
+  <LOADING>
     <p class="wait">Loading</p>
-  </FALLBACK>
-  <CATCH>
+  </LOADING>
+  <FALLBACK>
     <p class="bad">Not found</p>
+  </FALLBACK>
 </img>
 <div style="height: 5000px"></div>
 <img id="far" src="/far.svg" loading="lazy" width="40" height="40">
-  <FALLBACK><p class="far-wait">Loading</p></FALLBACK>
+  <LOADING><p class="far-wait">Loading</p></LOADING>
 </img>
 <img id="plain" src="/missing.svg" alt="plain">
-  <FALLBACK><p class="plain-wait">Loading</p></FALLBACK>
+  <LOADING><p class="plain-wait">Loading</p></LOADING>
 </img>`;
 const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40"/></svg>';
@@ -91,7 +92,7 @@ async function openPage(): Promise<{ page: Page; requests: string[]; release: ()
   return { page, requests, release };
 }
 
-suite("an img with FALLBACK and CATCH", () => {
+suite("an img with LOADING and FALLBACK", () => {
   test("waits, loads, starts again for a new src, and shows CATCH when it fails", async () => {
     const { page, release } = await openPage();
     try {

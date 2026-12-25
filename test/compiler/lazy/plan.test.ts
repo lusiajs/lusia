@@ -7,7 +7,7 @@ function options(children: Record<string, ChildInfo>): LazyOptions {
   return {
     mode: "smart",
     prefetch: "idle",
-    childOf: (specifier) => children[specifier] ?? { nolazy: false, fallback: false },
+    childOf: (specifier) => children[specifier] ?? { nolazy: false, loading: false },
   };
 }
 
@@ -18,6 +18,6 @@ const imports = [
 ] as LusiaImport[];
 
 test("a component that imports itself is never split", () => {
-  const lazy = options({ "./Folder.lusia": { nolazy: false, fallback: false, self: true } });
+  const lazy = options({ "./Folder.lusia": { nolazy: false, loading: false, self: true } });
   expect([...namesToSplit(lazy, imports, markup, "")]).toEqual(["Card"]);
 });

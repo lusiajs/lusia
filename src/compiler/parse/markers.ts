@@ -2,7 +2,8 @@ import { lusiaError, type Values } from "../errors/create.ts";
 import type { ErrorCodeName } from "../errors/codes.ts";
 import { LusiaError } from "../errors/error.ts";
 import { columnAt, lineAt } from "../utils/position.ts";
-import { nextDepth, readTags, type Tag } from "./tags.ts";
+import { DEFAULT_OPTIONS, OPTIONS, readOptions, type FileOptions } from "./options.ts";
+import { nextDepth, opensElement, readTags, type Tag } from "./tags.ts";
 
 export interface MarkupBlock {
   /** The markup inside the block, without its tags. */
@@ -12,13 +13,11 @@ export interface MarkupBlock {
 }
 
 export interface Markers {
-  /** The markup without <FALLBACK>, <head> and the hints such as <NO_LAZY />. Their lines stay as line breaks. */
+  /** The markup without <LOADING>, <head> and <OPTIONS />. Their lines stay as line breaks. */
   markup: string;
-  fallback: MarkupBlock | null;
+  loading: MarkupBlock | null;
   head: MarkupBlock | null;
-  nolazy: boolean;
-  nossr: boolean;
-  embed: boolean;
+  options: FileOptions;
 }
 
 interface Span {
@@ -26,19 +25,15 @@ interface Span {
   end: number;
 }
 
+const LOADING = "LOADING";
 const FALLBACK = "FALLBACK";
 const HEAD = "head";
-/** Tags that only set a flag, with the errors for a second one and for one with children. */
-const HINTS = {
-  NO_LAZY: { twice: "L1040", notEmpty: "L1041" },
-  NO_SSR: { twice: "L1052", notEmpty: "L1053" },
-  EMBED: { twice: "L1070", notEmpty: "L1071" },
-} as const;
-const OLD_NO_LAZY = "NOLAZY";
-function isHint(name: string): name is keyof typeof HINTS {
-  return Object.hasOwn(HINTS, name);
-}
-
+/** Tags that OPTIONS replaced, with what to write now. */
+const OLD_OPTION_TAGS: ReadonlyMap<string, string> = new Map([
+  ["NO_LAZY", "lazy={false}"],
+  ["NOLAZY", "lazy={false}"],
+  ["NO_SSR", "ssr={false}"],
+]);
 const EVENT_ATTR = /\son[a-z]+=\{/;
 
 function failAt(
@@ -86,25 +81,38 @@ function blockAt(
   return { block, close };
 }
 
+/** Keeps `open` as the elements that are open after `tag`. A closing tag also ends what was left open inside it. */
+function trackOpen(open: Tag[], tag: Tag): void {
+  if (!tag.closing) {
+    if (opensElement(tag)) open.push(tag);
+    return;
+  }
+  const at = open.findLastIndex(({ name }) => name === tag.name);
+  if (at !== -1) open.length = at;
+}
+
 /**
- * Removes <FALLBACK>, <head> and the hints from the markup and checks them. Only top-level markers are allowed.
- * A FALLBACK that starts an <img> belongs to the image, so it stays.
+ * Removes <LOADING>, <head> and <OPTIONS /> from the markup and checks them. They are only allowed at the top level.
+ * A LOADING or FALLBACK directly inside an <img> belongs to the image, so it stays.
  */
 export function extractMarkers(markup: string, file: string): Markers {
   const expressions: number[] = [];
   const tags = readTags(markup, expressions);
   const removed: Span[] = [];
-  let fallback: MarkupBlock | null = null;
+  let loading: MarkupBlock | null = null;
   let head: MarkupBlock | null = null;
-  const hints = new Set<string>();
-  let depth = 0;
+  let options: FileOptions | null = null;
+  const open: Tag[] = [];
   for (let i = 0; i < tags.length; i++) {
     const tag = tags[i]!;
-    if (tag.name === FALLBACK && !tag.closing && !tags[i - 1]?.paired) {
-      if (depth > 0) throw failAt(markup, file, tag.start, "L1038", { tag: FALLBACK });
-      if (fallback) throw failAt(markup, file, tag.start, "L1039");
-      const { block, close } = blockAt(markup, file, tags, i, FALLBACK);
-      checkFallbackContent(
+    const { name } = tag;
+    const isTopLevel = open.length === 0;
+    const isImagePart = open.at(-1)?.paired === true;
+    if (name === LOADING && !tag.closing && !isImagePart) {
+      if (!isTopLevel) throw failAt(markup, file, tag.start, "L1038", { tag: LOADING });
+      if (loading) throw failAt(markup, file, tag.start, "L1039");
+      const { block, close } = blockAt(markup, file, tags, i, LOADING);
+      checkLoadingContent(
         markup,
         file,
         tags.slice(i + 1, close),
@@ -112,40 +120,40 @@ export function extractMarkers(markup: string, file: string): Markers {
         tag.end,
         tags[close]!.start,
       );
-      fallback = block;
+      loading = block;
       removed.push({ start: tag.start, end: tags[close]!.end });
       i = close;
-    } else if (tag.name === HEAD && !tag.closing) {
-      if (depth > 0) throw failAt(markup, file, tag.start, "L1038", { tag: HEAD });
+    } else if (name === FALLBACK && !tag.closing && !isImagePart) {
+      throw failAt(markup, file, tag.start, "L1072");
+    } else if (name === HEAD && !tag.closing) {
+      if (!isTopLevel) throw failAt(markup, file, tag.start, "L1038", { tag: HEAD });
       if (head) throw failAt(markup, file, tag.start, "L1051");
       const { block, close } = blockAt(markup, file, tags, i, HEAD);
       head = block;
       removed.push({ start: tag.start, end: tags[close]!.end });
       i = close;
-    } else if (tag.name === OLD_NO_LAZY && depth === 0) {
-      throw failAt(markup, file, tag.start, "L1050");
-    } else if (isHint(tag.name)) {
-      const { name } = tag;
-      if (depth > 0) throw failAt(markup, file, tag.start, "L1038", { tag: name });
-      if (hints.has(name)) throw failAt(markup, file, tag.start, HINTS[name].twice);
-      if (!tag.selfClosing) throw failAt(markup, file, tag.start, HINTS[name].notEmpty);
-      hints.add(name);
+    } else if (OLD_OPTION_TAGS.has(name)) {
+      const option = OLD_OPTION_TAGS.get(name)!;
+      throw failAt(markup, file, tag.start, "L1050", { tag: name, option });
+    } else if (name === OPTIONS) {
+      if (!isTopLevel) throw failAt(markup, file, tag.start, "L1038", { tag: OPTIONS });
+      if (options) throw failAt(markup, file, tag.start, "L1040");
+      if (!tag.selfClosing) throw failAt(markup, file, tag.start, "L1041");
+      options = readOptions(markup, file, tag);
       removed.push({ start: tag.start, end: tag.end });
     } else {
-      depth = nextDepth(depth, tag);
+      trackOpen(open, tag);
     }
   }
   return {
     markup: blank(markup, removed),
-    fallback,
+    loading,
     head,
-    nolazy: hints.has("NO_LAZY"),
-    nossr: hints.has("NO_SSR"),
-    embed: hints.has("EMBED"),
+    options: options ?? DEFAULT_OPTIONS,
   };
 }
 
-function checkFallbackContent(
+function checkLoadingContent(
   markup: string,
   file: string,
   inside: Tag[],
@@ -154,7 +162,7 @@ function checkFallbackContent(
   to: number,
 ): void {
   for (const tag of inside) {
-    if (tag.name === FALLBACK) throw failAt(markup, file, tag.start, "L1038", { tag: FALLBACK });
+    if (tag.name === LOADING) throw failAt(markup, file, tag.start, "L1038", { tag: LOADING });
     if (/^[A-Z]/.test(tag.name)) {
       throw failAt(markup, file, tag.start, "L1042", {
         what: `The component or tag <${tag.name}>`,

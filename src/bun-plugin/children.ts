@@ -10,7 +10,7 @@ import {
 
 export type LazySettings = Pick<LazyOptions, "mode" | "prefetch">;
 
-const NO_CHILD: ChildInfo = { nolazy: false, fallback: false };
+const NO_CHILD: ChildInfo = { nolazy: false, loading: false };
 const infos = new Map<string, { source: string; info: ChildInfo }>();
 
 /** Cached per path while the file's text is unchanged. */
@@ -27,7 +27,7 @@ function childInfo(path: string): ChildInfo {
 function readChildInfo(source: string, path: string): ChildInfo {
   try {
     const parsed = parse(source, path);
-    return { nolazy: parsed.nolazy, fallback: parsed.fallback !== null };
+    return { nolazy: !parsed.options.lazy, loading: parsed.loading !== null };
   } catch {
     // The child's own build reports the error, so the importer just keeps it static.
     return NO_CHILD;

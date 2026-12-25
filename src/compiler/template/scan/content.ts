@@ -7,7 +7,7 @@ import { readAttributes } from "./attributes.ts";
 import type { ScanScope } from "./scope.ts";
 
 export const CONTENT_TAG = "CONTENT";
-export const CONTENT_PART_TAG = "CONTENT_PART";
+export const CONTENT_AT_TAG = "CONTENT_AT";
 const ID_ATTRS: ReadonlyMap<string, AttrKind> = new Map([["id", "text"]]);
 
 /** Reads `<CONTENT />` or `<CONTENT id="header" />` and claims its place. Each one is used once per component. */
@@ -25,8 +25,8 @@ function contentTag(id: string | undefined): string {
   return id === undefined ? "<CONTENT />" : `<CONTENT id="${id}" />`;
 }
 
-/** Reads `<CONTENT_PART id="header"> ... </CONTENT_PART>` into `parts`. */
-export function readContentPart(
+/** Reads `<CONTENT_AT id="header"> ... </CONTENT_AT>` into `parts`. */
+export function readContentAt(
   c: Cursor,
   start: number,
   parts: Map<string, Template> | undefined,
@@ -34,13 +34,13 @@ export function readContentPart(
 ): void {
   if (!parts) c.fail("L1061", {}, start);
   c.pos = start;
-  const { attrs } = readHeader(c, CONTENT_PART_TAG, ID_ATTRS, false);
+  const { attrs } = readHeader(c, CONTENT_AT_TAG, ID_ATTRS, false);
   const id = attrs[0]?.parts.join("");
   if (id === undefined) c.fail("L1062", { attr: "id" }, start);
   if (parts.has(id)) c.fail("L1063", { id }, start);
-  const close = `</${CONTENT_PART_TAG}>`;
+  const close = `</${CONTENT_AT_TAG}>`;
   const part = scanUntil(close);
-  if (!c.startsWith(close)) c.fail("L1001", { tag: CONTENT_PART_TAG }, start);
+  if (!c.startsWith(close)) c.fail("L1001", { tag: CONTENT_AT_TAG }, start);
   c.pos += close.length;
   parts.set(id, part);
 }

@@ -11,6 +11,8 @@ export type Fail = (code: ErrorCodeName, values?: Values) => never;
 export type AttrCheck = (attr: AttrBinding, previous: AttrBinding[], fail: Fail) => void;
 
 const NAME_END = /[\s=>/]/;
+/** A class name can hold a slash, such as `w-1/2`. */
+const CLASS_NAME_END = /[\s=>]/;
 const UNQUOTED_END = /[\s>]/;
 
 export function hasExpression(parts: AttrPart[]): boolean {
@@ -79,7 +81,7 @@ function readSpread(cursor: Cursor): AttrBinding {
 
 function readAttribute(cursor: Cursor): AttrBinding {
   if (cursor.peek() === "{") return readSpread(cursor);
-  const name = cursor.readUntil(NAME_END);
+  const name = cursor.readUntil(cursor.startsWith("class:") ? CLASS_NAME_END : NAME_END);
   if (!name) cursor.fail("L1012");
   cursor.skipWhitespace();
   if (cursor.peek() !== "=") return { name, parts: [] };

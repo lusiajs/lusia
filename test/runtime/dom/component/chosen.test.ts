@@ -27,12 +27,12 @@ const title = variable("one");
 const current = variable(ChosenA);
 globalThis.show = (name) => { current.value = name === "A" ? ChosenA : name === "B" ? ChosenB : name; };`;
 
-describe("COMPONENT", () => {
+describe("RENDER", () => {
   test("shows the chosen component, swaps it, and shows nothing for null", async () => {
     page.chosenLog = [];
     const { el, detach } = await mountSource(
       SCRIPT,
-      `<COMPONENT {current} title={title}>kids</COMPONENT><button onclick={() => title.value = "two"}>x</button>`,
+      `<RENDER {current} title={title}>kids</RENDER><button onclick={() => title.value = "two"}>x</button>`,
     );
     expect(textOf(el.querySelector("p")!)).toBe("ChosenA one kids");
     page.show("B");
@@ -57,14 +57,14 @@ describe("COMPONENT", () => {
     page.chosenLog = [];
     const { el } = await mountSource(
       `${SCRIPT}\nconst widgets = [{ view: ChosenA, title: "1" }, { view: ChosenB, title: "2" }];`,
-      `<EACH {widgets} as={widget}><COMPONENT {widget.view} title={widget.title} /></EACH>`,
+      `<EACH {widgets} as={widget}><RENDER {widget.view} title={widget.title} /></EACH>`,
     );
     expect(textOf(el)).toBe("ChosenA 1 ChosenB 2");
   });
 
   test("anything else is an error", async () => {
-    await expect(mountSource("", `<COMPONENT {"Home"} />`)).rejects.toThrow(
-      "<COMPONENT> got a string, not a component",
+    await expect(mountSource("", `<RENDER {"Home"} />`)).rejects.toThrow(
+      "<RENDER> got a string, not a component",
     );
   });
 });

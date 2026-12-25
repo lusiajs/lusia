@@ -21,12 +21,12 @@
 </script>
 
 <Card>
-  <CONTENT_PART id="header">
+  <CONTENT_AT id="header">
     <h1>Hello</h1>
-  </CONTENT_PART>
+  </CONTENT_AT>
   <input use={focusNow} />
   <button id="next" onclick={showSecond}>Next</button>
-  <COMPONENT {current} title="Tab" />
+  <RENDER {current} title="Tab" />
   <IF {saved}>
     <PORTAL target="body">
       <button class="popup" onclick={closePopup}>Saved</button>

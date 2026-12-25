@@ -8,16 +8,16 @@ import { readComponentChildren } from "./children.ts";
 import type { Cursor } from "./cursor.ts";
 import type { ScanUntil } from "./scope.ts";
 
-export const COMPONENT_TAG = "COMPONENT";
+export const RENDER_TAG = "RENDER";
 
-/** Reads `<Name ...>` or `<COMPONENT {current} ...>` with its children. The cursor must be just past the tag name. */
+/** Reads `<Name ...>` or `<RENDER {current} ...>` with its children. The cursor must be just past the tag name. */
 export function readComponent(
   c: Cursor,
   name: string,
   start: number,
   scanUntil: ScanUntil,
 ): ComponentBinding {
-  const chosen = name === COMPONENT_TAG ? readChosen(c, start) : undefined;
+  const chosen = name === RENDER_TAG ? readChosen(c, start) : undefined;
   const { attrs, selfClosing } = readAttributes(c, name, start, componentCheck);
   const binding: ComponentBinding = {
     kind: "component",

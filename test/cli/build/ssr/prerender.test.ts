@@ -52,7 +52,7 @@ describe("build-time SSR", () => {
   );
 
   test(
-    "a NO_SSR component shows its FALLBACK, not its body",
+    "a component with ssr={false} shows its LOADING, not its body",
     async () => {
       const outdir = await build("editor-on", true);
       const html = await read(outdir, "editor/index.html");

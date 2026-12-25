@@ -8,7 +8,7 @@ import { childHost } from "./bind-component.ts";
 import type { Bound, Component, Props, Slots } from "./component.ts";
 import type { Leave } from "./leave.ts";
 
-/** `<COMPONENT {current} />`: shows the component `read` gives, and swaps it when that updates. */
+/** `<RENDER {current} />`: shows the component `read` gives, and swaps it when that updates. */
 export function bindChosen(
   marker: Comment,
   read: () => unknown,

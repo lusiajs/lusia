@@ -3,6 +3,7 @@ import { skipExpression } from "../utils/braces.ts";
 import { columnAt, lineAt } from "../utils/position.ts";
 import { parseAttrs } from "./attrs.ts";
 import { extractMarkers, type MarkupBlock } from "./markers.ts";
+import { DEFAULT_OPTIONS, type FileOptions } from "./options.ts";
 import { styleBranches, type StyleBranch } from "./style-branches.ts";
 
 export interface Section {
@@ -22,14 +23,11 @@ export interface ParsedFile {
   styles: Section[];
   markup: string;
   markupLine: number;
-  fallback: MarkupBlock | null;
+  loading: MarkupBlock | null;
   /** The <head> block: its markup is rendered into the document head. */
   head: MarkupBlock | null;
-  nolazy: boolean;
-  /** The file has <NO_SSR />: the page build skips it and writes its <FALLBACK> instead. */
-  nossr: boolean;
-  /** The file has <EMBED />: `lusia build` writes it into index.html. */
-  embed: boolean;
+  /** From <OPTIONS />, with the default for each option that is left out. */
+  options: FileOptions;
 }
 
 interface SectionMatch {
@@ -122,11 +120,9 @@ export function parse(source: string, file: string): ParsedFile {
     styles: [],
     markup: "",
     markupLine: 1,
-    fallback: null,
+    loading: null,
     head: null,
-    nolazy: false,
-    nossr: false,
-    embed: false,
+    options: DEFAULT_OPTIONS,
   };
   let markup = "";
   let last = 0;
@@ -148,11 +144,9 @@ export function parse(source: string, file: string): ParsedFile {
   }
   markup += source.slice(last);
   const markers = extractMarkers(markup, file);
-  result.fallback = markers.fallback;
+  result.loading = markers.loading;
   result.head = markers.head;
-  result.nolazy = markers.nolazy;
-  result.nossr = markers.nossr;
-  result.embed = markers.embed;
+  result.options = markers.options;
   result.markup = markers.markup.trim();
   result.markupLine = lineAt(
     markers.markup,

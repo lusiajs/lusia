@@ -6,8 +6,8 @@ import { readHtml, HTML_TAG } from "./html.ts";
 import { hasExpression, isSpread, readAttributes } from "./attributes.ts";
 import { atBlockBoundary, blockOpenAt, failBoundary, readBlock } from "../blocks.ts";
 import { Cursor } from "./cursor.ts";
-import { CONTENT_PART_TAG, CONTENT_TAG, claimContent, readContentPart } from "./content.ts";
-import { COMPONENT_TAG, readComponent } from "./component.ts";
+import { CONTENT_AT_TAG, CONTENT_TAG, claimContent, readContentAt } from "./content.ts";
+import { RENDER_TAG, readComponent } from "./component.ts";
 import { pairedImages, readImageParts } from "./image.ts";
 import { withScopeClass } from "../marking.ts";
 import type { ScanScope, ScanUntil } from "./scope.ts";
@@ -25,7 +25,7 @@ class TemplateScanner {
     private readonly scope: ScanScope,
     /** Inside a component's children, the close tag that ends them. */
     private readonly closeTag?: string,
-    /** Directly inside a component's tags, where its CONTENT_PART blocks are collected. */
+    /** Directly inside a component's tags, where its CONTENT_AT blocks are collected. */
     private readonly parts?: Map<string, Template>,
   ) {}
 
@@ -88,9 +88,9 @@ class TemplateScanner {
     const name = c.readUntil(TAG_NAME_END);
     const scanUntil: ScanUntil = (close, parts) => this.scanUntil(close, parts);
     if (name === CONTENT_TAG) return this.addMarked(claimContent(c, start, this.scope));
-    if (name === CONTENT_PART_TAG) return readContentPart(c, start, this.parts, scanUntil);
+    if (name === CONTENT_AT_TAG) return readContentAt(c, start, this.parts, scanUntil);
     if (name === HTML_TAG) return this.addMarked({ kind: "html", expr: readHtml(c, start) });
-    if (name === COMPONENT_TAG || this.scope.components.has(name)) {
+    if (name === RENDER_TAG || this.scope.components.has(name)) {
       return this.addMarked(readComponent(c, name, start, scanUntil));
     }
     const { attrs, selfClosing } = readAttributes(c, name, start, elementCheck(name));

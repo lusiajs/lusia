@@ -5,10 +5,10 @@ export type LazyMode = (typeof LAZY_MODES)[number];
 export type LazyPrefetch = (typeof LAZY_PREFETCH)[number];
 
 export interface ChildInfo {
-  /** The file has <NO_LAZY />, so it is never split. */
+  /** The file has <OPTIONS lazy={false} />, so it is never split. */
   nolazy: boolean;
-  /** The file has a <FALLBACK> block. */
-  fallback: boolean;
+  /** The file has a <LOADING> block. */
+  loading: boolean;
   /** The specifier points back at the importing file, as in a recursive component. */
   self?: boolean;
 }

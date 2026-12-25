@@ -1,7 +1,7 @@
-<NO_SSR />
+<OPTIONS ssr={false} />
 
-<FALLBACK>
+<LOADING>
   <p>loading editor</p>
-</FALLBACK>
+</LOADING>
 
 <p>editor body</p>

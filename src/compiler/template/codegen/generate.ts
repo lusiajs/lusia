@@ -5,7 +5,7 @@ import { timersLine } from "./timers.ts";
 import type { Template } from "../types/template.ts";
 import type { ScopeClasses } from "../../style/scope-classes.ts";
 
-/** Set when the file has <NO_SSR />. `fallbackSpecifier` is the file's own `?fallback` import, when it has a <FALLBACK>. */
+/** Set when the file has <OPTIONS ssr={false} />. `fallbackSpecifier` is the file's own `?fallback` import, when it has a <LOADING>. */
 export interface NoSsrParts {
   fallbackSpecifier?: string;
 }

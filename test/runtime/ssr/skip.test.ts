@@ -15,8 +15,8 @@ afterEach(() => {
   resetMounts();
 });
 
-describe("<NO_SSR /> on the server", () => {
-  test("renders its FALLBACK and not its body", () => {
+describe("<OPTIONS ssr={false} /> on the server", () => {
+  test("renders its LOADING and not its body", () => {
     setServerRender(true);
     const el = host();
     mount(SkipPage, el);

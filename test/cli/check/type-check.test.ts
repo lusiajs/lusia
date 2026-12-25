@@ -61,8 +61,8 @@ describe("lusia check", () => {
 <Child label={title} count={2} tone="cool" onPick={(name) => name.length} />
 <Child bind-label={title} {...rest} />
 <input bind-value={title} onkeydown={(event) => event.key.length} on:view={({ in: seen }) => seen} />
-<COMPONENT {current} label="x" />
-<div class={{ on: open }} use={(element) => element.focus()}></div>`;
+<RENDER {current} label="x" />
+<div class:on={open} use={(element) => element.focus()}></div>`;
       const script = `const user = variable<{ name: string } | null>(null);
   const users = variable([{ name: "Ada" }]);
   const open = variable(false); const title = variable("Hi");

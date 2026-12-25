@@ -4,7 +4,7 @@ import type { Leave } from "../dom/component/leave.ts";
 
 const noop: Cleanup = () => {};
 
-/** On the server, a <NO_SSR /> component renders its fallback, or nothing. */
+/** On the server, an <OPTIONS ssr={false} /> component renders its LOADING, or nothing. */
 export function placeSkipped(
   fallback: Component | undefined,
   parent: Node,

@@ -15,5 +15,5 @@ export function isBlank(template: Template): boolean {
   return template.html.trim() === "" && template.bindings.length === 0;
 }
 
-/** Scans markup up to `close`. `parts` collects the CONTENT_PART blocks directly inside a component's tags. */
+/** Scans markup up to `close`. `parts` collects the CONTENT_AT blocks directly inside a component's tags. */
 export type ScanUntil = (close: string, parts?: Map<string, Template>) => Template;
