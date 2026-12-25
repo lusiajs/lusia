@@ -4,7 +4,7 @@ import { midwayDefault } from "../options/midway-options.ts";
 import type { PointerPosition, PointerSpec } from "../options/pointer-item.ts";
 import type { Timing } from "../options/options.ts";
 import { Player } from "./player.ts";
-import { restBox } from "./rest-box.ts";
+import { restBox } from "../measure/rest-box.ts";
 
 interface PointerState {
   el: HTMLElement;

@@ -1,3 +1,5 @@
+import { lastModule } from "#bun-plugin/cache.ts";
+import { createTracer } from "#compiler/sourcemap/trace.ts";
 import { LusiaError } from "#compiler/errors/error.ts";
 import { CODES, type ErrorCodeName } from "#compiler/errors/codes.ts";
 import { fill, type Values } from "#compiler/errors/create.ts";
@@ -9,6 +11,7 @@ import { formatError } from "../format/format-error.ts";
 import { findImport, findInSource } from "./find-import.ts";
 
 export type BuildLog = BuildMessage | ResolveMessage;
+type Position = NonNullable<BuildLog["position"]>;
 
 interface Where {
   file?: string;
@@ -97,10 +100,21 @@ function whereOf(log: BuildLog): Where {
       length: position.length,
     };
   }
-  return lusiaWhere(position.file, position.lineText, position.column, position.length);
+  return (
+    tracedWhere(position) ??
+    lusiaWhere(position.file, position.lineText, position.column, position.length)
+  );
 }
 
-// Bun reports compiled positions; import lines are copied as-is, so their text finds the source line.
+/** Follows a position in the compiled code back to the .lusia file. */
+function tracedWhere({ file, line, column, length }: Position): Where | undefined {
+  const compiled = lastModule(file);
+  const place = compiled && createTracer(compiled.code, compiled.map)(line - 1, column - 1);
+  if (!place) return undefined;
+  return { file, line: place.line + 1, column: place.column + 1, length };
+}
+
+// Import lines are copied as-is, so their text finds the source line.
 function lusiaWhere(file: string, lineText: string, column: number, length: number): Where {
   const lines = readSource(file)?.split("\n");
   const text = lineText.trim();

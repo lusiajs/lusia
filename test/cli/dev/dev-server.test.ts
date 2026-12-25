@@ -14,6 +14,7 @@ async function runServer(body: string): Promise<unknown> {
     const server = createDevServer({
       dir: "/",
       port: 0,
+      portChosen: true,
       onReady: (ms) => readies.push(typeof ms),
       onBrowserError: (error) => browserErrors.push(error),
     });
@@ -54,6 +55,18 @@ describe("dev server publish", () => {
       server.publish(new Map(), { kind: "styles", styles: [] });
     `);
     expect(out).toEqual({ messages: [], readies: [], browserErrors: [] });
+  });
+
+  test("a style update with nothing to send clears an earlier error", async () => {
+    const out = await runServer(`
+      server.showError("Build failed");
+      server.publish(new Map(), { kind: "styles", styles: [] });
+    `);
+    expect(out).toEqual({
+      messages: [{ type: "error", message: "Build failed" }, { type: "clear" }],
+      readies: [],
+      browserErrors: [],
+    });
   });
 
   test("a reload update sends a reload message", async () => {

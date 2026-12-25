@@ -4,6 +4,7 @@ import { unwrap } from "../../variable/reactive.ts";
 import type { ComputedVariable } from "../../variable/compute.ts";
 import { watch } from "../../variable/graph.ts";
 import { holdSize, releaseSize, startSizes, stopSizes } from "./scroll-sizes.ts";
+import { clearTransforms, restoreTransforms, type SavedTransforms } from "../measure/rest-box.ts";
 
 interface Tracked {
   el: Element;
@@ -13,6 +14,9 @@ interface Tracked {
   stopFollow: (() => void) | undefined;
   last: number;
   next: number;
+  saved: SavedTransforms;
+  /** The element whose transforms are cleared while this frame is measured. */
+  cleared: Element | null;
 }
 
 const tracked = new Set<Tracked>();
@@ -34,6 +38,8 @@ export function watchScroll(
     stopFollow: undefined,
     last: NaN,
     next: NaN,
+    saved: [],
+    cleared: null,
   };
   tracked.add(target);
   if (tracked.size === 1) startListening();
@@ -93,11 +99,14 @@ function update(): void {
   scheduled = false;
   measured.clear();
   let waiting = false;
+  // All transforms are cleared before the first read, so a frame lays out once and not once per item.
+  for (const target of tracked) clearTarget(target);
   for (const target of tracked) {
     if (isMeasurable(target))
       target.next = partProgress(targetProgress(target), target.scroll.part);
     else waiting = true;
   }
+  for (const target of tracked) restoreTarget(target);
   for (const target of tracked) {
     if (Number.isNaN(target.next) || target.next === target.last) continue;
     target.last = target.next;
@@ -105,6 +114,16 @@ function update(): void {
   }
   // Elements watched before they join the page are measured again next frame, not on the first scroll.
   if (waiting) schedule();
+}
+
+function clearTarget(target: Tracked): void {
+  const el = measuredElement(target);
+  if (el && clearTransforms(el, target.saved)) target.cleared = el;
+}
+
+function restoreTarget(target: Tracked): void {
+  if (target.cleared) restoreTransforms(target.cleared, target.saved);
+  target.cleared = null;
 }
 
 function isMeasurable(target: Tracked): boolean {

@@ -2,8 +2,9 @@ import type { Variable } from "../../variable/variable.ts";
 import type { Cleanup } from "../template/bindings.ts";
 import type { Host, Render } from "../component/component.ts";
 import type { Leave } from "../component/leave.ts";
-import { currentFrame, insertRendering, renderInstance, type Rendering } from "./render.ts";
+import { insertRendering, renderInstance, type Rendering } from "./render.ts";
 import { type Restore, takeRestore } from "./session.ts";
+import { currentPlace } from "./owner.ts";
 import { untrackInstance, trackInstance } from "./registry.ts";
 import { removeRegion, runCleanups } from "./teardown.ts";
 
@@ -18,6 +19,8 @@ export interface HotInstance {
   readonly id: string;
   readonly host: Host;
   readonly owner: HotInstance | null;
+  /** The keys of the rows around it, from the outermost component in. */
+  readonly keys: readonly unknown[];
   readonly children: Set<HotInstance>;
   /** The leave list this instance joined: its parent's, or the list of a root attach. */
   readonly parentLeaves: Leave[];
@@ -32,11 +35,12 @@ export interface HotInstance {
 }
 
 export function createInstance(id: string, host: Host, parentLeaves: Leave[]): HotInstance {
-  const owner = currentFrame()?.instance ?? null;
+  const { instance: owner, keys } = currentPlace();
   const instance: HotInstance = {
     id,
     host,
     owner,
+    keys,
     children: new Set(),
     parentLeaves,
     leaveHook: null,
@@ -44,7 +48,7 @@ export function createInstance(id: string, host: Host, parentLeaves: Leave[]): H
     end: document.createTextNode(""),
     cleanups: [],
     variables: new Map(),
-    restore: takeRestore(id),
+    restore: takeRestore(id, keys),
     alive: true,
   };
   owner?.children.add(instance);

@@ -9,7 +9,7 @@ const HEADER = {
   details: {},
   quiet: false,
   watching: "src/",
-  width: 80,
+  width: () => 80,
 };
 
 describe("formatHeader", () => {
@@ -81,5 +81,40 @@ describe("formatHeader", () => {
     const colored = formatHeader({ ...HEADER, color: true });
     expect(colored).toContain("\x1b[");
     expect(stripAnsi(colored)).toContain("➜  Local    http://localhost:3000/");
+  });
+
+  test("shows the notice under the URLs", () => {
+    const lines = stripAnsi(
+      formatHeader({
+        ...HEADER,
+        urls: [{ label: "Local", url: "http://localhost:3001/" }],
+        notice: "Port 3000 is in use. Using 3001 instead.",
+        color: false,
+      }),
+    ).split("\n");
+    const urlRow = lines.findIndex((line) => line.includes("http://localhost:3001/"));
+    expect(lines[urlRow + 2]).toContain("Port 3000 is in use. Using 3001 instead.");
+  });
+});
+
+describe("formatHeader at any width", () => {
+  const WIDTHS = [20, 30, 40, 60, 80, Infinity];
+  for (const color of [false, true]) {
+    for (const width of WIDTHS) {
+      test(`width ${width}, color ${color}: no line is wider than the terminal, except a bare URL`, () => {
+        const text = formatHeader({ ...HEADER, width: () => width, color });
+        expect(text).toContain("http://localhost:3000/");
+        for (const line of stripAnsi(text).split("\n")) {
+          if (line.includes("http://")) continue;
+          expect(line.length).toBeLessThanOrEqual(width);
+        }
+      });
+    }
+  }
+
+  test("drops the box when a URL does not fit, and prints plain rows", () => {
+    const text = stripAnsi(formatHeader({ ...HEADER, width: () => 20, color: false }));
+    expect(text.split("\n")[0]).not.toMatch(/^\+/);
+    expect(text).toContain("http://localhost:3000/");
   });
 });

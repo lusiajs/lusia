@@ -97,7 +97,7 @@ export const animateEnumEntries: ApiEntry[] = [
       "options?: { margin?: number | string; amount?: number; reverse?: boolean } | { area?: HoverArea; inDelay?: number; outDelay?: number; out?: Keyframes; outDuration?: number } | { start?: [number, number]; end?: [number, number]; follow?: Variable<Element | null>; part?: [number, number] } | { animateSpace?: boolean }",
     summary: "Options for the trigger an item uses. Each trigger accepts its own keys.",
     bullets: [
-      'VIEW: margin (px or a CSS length such as "10%"), amount (0 to 1, default 0.15), reverse.',
+      'VIEW: margin (px or a CSS length such as "10%"), amount (share that must be visible, 0 to 1, default 0.15; an element bigger than the screen counts against the screen), reverse.',
       "HOVER: area (HOVER_AREA.FINAL, the default, checks the resting box; HOVER_AREA.ELEMENT checks the box as it is drawn now), inDelay and outDelay (ms to wait after enter or leave), out (keyframes for leaving) and outDuration (ms, default the item duration).",
       "SCROLL: start and end (each a pair [element edge, screen edge], default [EDGE.TOP, EDGE.BOTTOM] and [EDGE.BOTTOM, EDGE.TOP]) on the item's own box. follow: a variable of the element whose box is measured. Alone it is pinned to the screen; with start and end it runs from those points. part: [from, to] plays only that slice, without start and end.",
       "DETACH and ATTACH: animateSpace, default false. See animateSpace.",

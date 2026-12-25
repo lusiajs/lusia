@@ -11,6 +11,7 @@ import {
   unknownKeyValues,
 } from "#runtime/animate/options/keys.ts";
 import { objectEntries, listItems, skipSpace, type Entry } from "./literals.ts";
+import { oldScrollForms, type OldScrollForm } from "./scroll-form.ts";
 import type { ScriptRange } from "./script-range.ts";
 
 /** A key the runtime rejects. `offset` is in the source, and `code` and `values` fill its error. */
@@ -27,11 +28,16 @@ const MAX_DEPTH = 8;
 
 export class KeyScan {
   private readonly found: UnknownKey[] = [];
+  private readonly oldScrollForms = new Map<number, OldScrollForm>();
 
   constructor(
     private readonly source: string,
     private readonly script: ScriptRange,
   ) {}
+
+  scrollForms(): OldScrollForm[] {
+    return [...this.oldScrollForms.values()];
+  }
 
   /** The value is keyframes, an item, an array of them, or a name for one of those. */
   value(start: number, depth: number): UnknownKey[] {
@@ -101,11 +107,18 @@ export class KeyScan {
     const at = skipSpace(this.source, start);
     if (this.source.charAt(at) !== "{") return;
     const allowed = OPTION_KEYS_BY_ON[trigger] ?? [];
-    for (const entry of objectEntries(this.source, at)) {
+    const entries = objectEntries(this.source, at);
+    if (trigger === "SCROLL") this.addOldScrollForms(entries);
+    for (const entry of entries) {
       if (!allowed.includes(entry.key)) {
         this.add(entry, "L2012", unknownKeyValues(entry.key, allowed, SPELLING_HINT));
       }
     }
+  }
+
+  private addOldScrollForms(entries: Entry[]): void {
+    for (const form of oldScrollForms(this.source, entries))
+      this.oldScrollForms.set(form.offset, form);
   }
 
   /** Calls `visit` with the start of the script value that `start` names, when it names one. */

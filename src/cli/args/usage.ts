@@ -9,7 +9,7 @@ export const USAGE = `Usage:
   clean     Deletes the .lusia/cache folder of the app (the disk caches). Nothing else
   paths     .lusia files, folders or globs (default: .)
   --outdir  Output folder, relative to the current folder (default: dist inside the app folder)
-  --port    Dev server port (default: $PORT or 3000)
+  --port    Dev server port (default: $PORT or 3000; if 3000 is taken, the next free port)
   --check   List the files that would change and exit 1, without writing
   --no-cache  Build without the disk caches (lusia build and dev). Format: format every file
               instead of skipping unchanged files

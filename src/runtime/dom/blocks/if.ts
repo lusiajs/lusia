@@ -4,6 +4,7 @@ import type { Leave } from "../component/leave.ts";
 import { Outlet } from "./outlet.ts";
 import { mountBefore, type Mount } from "./mount.ts";
 import { keepScope } from "../../config/scope.ts";
+import { keepPlace } from "../hot/owner.ts";
 
 type BranchRender = (cleanups: Cleanup[], leaves: Leave[]) => DocumentFragment;
 
@@ -54,5 +55,5 @@ export function bindIf(
 }
 
 function withKeptScope(branch: IfBranch): IfBranch {
-  return { test: branch.test, render: keepScope(branch.render) };
+  return { test: branch.test, render: keepPlace(keepScope(branch.render)) };
 }

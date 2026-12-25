@@ -16,6 +16,7 @@ import type { CacheSettings } from "../args/settings.ts";
 import { createCacheSaver } from "./cache-saver.ts";
 import { DEFAULT_SCREENS } from "#runtime/screen/screens.ts";
 import { createDevServer } from "./dev-server.ts";
+import { portNotice } from "./bind-port.ts";
 import { startShortcuts } from "./key-actions.ts";
 import { createRebuild } from "./rebuild.ts";
 import { serverUrls } from "./server-urls.ts";
@@ -23,12 +24,14 @@ import { startupSteps } from "./startup.ts";
 import { createUpdatePrinter } from "./update-printer.ts";
 import { watchFolder } from "./watch.ts";
 import { writeScreenTypes } from "../types/screen-types.ts";
+import { terminalWidth } from "../log/terminal-width.ts";
 
 const INTERRUPT_EXIT_CODE = 130;
 
 export interface DevOptions {
   dir: string;
   port: number;
+  portChosen: boolean;
   /** Hides the timing lines. Errors and file changes still show. */
   quiet?: boolean;
   lazy: LazySettings;
@@ -48,6 +51,7 @@ export interface DevHandle {
 export async function startDev({
   dir,
   port,
+  portChosen,
   quiet = false,
   lazy,
   animate,
@@ -71,6 +75,7 @@ export async function startDev({
   const server = createDevServer({
     dir: root,
     port,
+    portChosen,
     onReady: (ms) => printer.ready(ms),
     onBrowserError: (error) =>
       printer.print(formatBrowserError({ time: new Date(), ...error }, color)),
@@ -116,9 +121,10 @@ export async function startDev({
       version: `v${version}`,
       startup,
       details: startupDetails(firstBuild.report, startup),
+      notice: portChosen ? undefined : portNotice(port, Number(server.url.port)),
       quiet,
       watching: `${basename(root)}/`,
-      width: terminalWidth(),
+      width: terminalWidth,
       color,
     }),
   );
@@ -151,10 +157,4 @@ export async function startDev({
 function relativeTo(root: string, messages: string[]): string[] {
   const prefix = `${root}${sep}`;
   return messages.map((message) => message.split(prefix).join(""));
-}
-
-// Some terminals report 0 columns, which would squash the box.
-function terminalWidth(): number {
-  const columns = process.stderr.columns;
-  return columns && columns > 0 ? columns : Infinity;
 }

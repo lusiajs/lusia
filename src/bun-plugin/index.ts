@@ -9,6 +9,7 @@ import { recordCompile, type BuildReport } from "#cli/build/build-report.ts";
 import type { BunPlugin } from "bun";
 import { statSync } from "node:fs";
 import { moduleUpdate, type ModuleUpdate } from "./update.ts";
+import { withPrelude } from "./prelude.ts";
 import { setupRaw } from "./raw.ts";
 import { setupStart, type RoutePages } from "./start.ts";
 import type { AnimateConfig } from "#runtime/animate/options/config.ts";
@@ -65,7 +66,7 @@ export function lusia({
         const start = now();
         const result = compileFile(source, path, dev, lazy && lazyOptionsFor(path, lazy), screens);
         const read = { path, lastModified, source, dev, key };
-        const next = toCachedModule(read, { ...result, code: prelude + result.code });
+        const next = toCachedModule(read, withPrelude(result, prelude));
         const update = moduleUpdate(path, storeModule(path, next), next);
         if (update) onUpdate?.(update);
         const compileMs = now() - start - result.sassMs;

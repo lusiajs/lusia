@@ -1,5 +1,6 @@
 import type { StartupSteps } from "../build/timings.ts";
 import { formatUrlRow, type HeaderUrl } from "../log/dev-header.ts";
+import { terminalWidth } from "../log/terminal-width.ts";
 import { buildStages } from "../report/report-model.ts";
 import { openReportScreen } from "../report/report-screen.ts";
 import { startKeys, type KeyActions, type KeyControl } from "./keys.ts";
@@ -10,7 +11,6 @@ import type { UpdatePrinter } from "./update-printer.ts";
 
 const CLEAR_SCREEN = "\x1b[2J\x1b[H";
 const NO_REPORT_YET = "No build report yet. Wait for the first build to finish.";
-const DEFAULT_TERMINAL_COLUMNS = 80;
 
 export interface KeyActionOptions {
   urls: HeaderUrl[];
@@ -23,13 +23,11 @@ export interface KeyActionOptions {
   onInterrupt: () => void;
   keys: Pick<KeyControl, "pause" | "resume">;
   output: Pick<NodeJS.WriteStream, "write">;
-  columns: number;
+  /** Read at each print, so the key grid fits the terminal as it is now. */
+  width: () => number;
 }
 
-export interface StartShortcutsOptions extends Omit<
-  KeyActionOptions,
-  "keys" | "output" | "columns"
-> {
+export interface StartShortcutsOptions extends Omit<KeyActionOptions, "keys" | "output" | "width"> {
   /** Hides the key grid on start. */
   quiet?: boolean;
 }
@@ -37,8 +35,7 @@ export interface StartShortcutsOptions extends Omit<
 /** Starts the keys when stdin is a terminal. Returns undefined otherwise. */
 export function startShortcuts(options: StartShortcutsOptions): KeyControl | undefined {
   if (!process.stdin.isTTY) return undefined;
-  const columns = terminalColumns();
-  if (!options.quiet) options.printer.print(formatShortcutGrid(columns, options.color));
+  if (!options.quiet) options.printer.print(formatShortcutGrid(terminalWidth(), options.color));
   let control: KeyControl | undefined;
   const keys = {
     pause: () => control?.pause(),
@@ -46,15 +43,10 @@ export function startShortcuts(options: StartShortcutsOptions): KeyControl | und
   };
   control = startKeys({
     input: process.stdin,
-    actions: createKeyActions({ ...options, keys, output: process.stderr, columns }),
+    actions: createKeyActions({ ...options, keys, output: process.stderr, width: terminalWidth }),
     interrupt: options.onInterrupt,
   });
   return control;
-}
-
-function terminalColumns(): number {
-  const columns = process.stderr.columns;
-  return columns && columns > 0 ? columns : DEFAULT_TERMINAL_COLUMNS;
 }
 
 export function createKeyActions({
@@ -67,14 +59,14 @@ export function createKeyActions({
   onInterrupt,
   keys,
   output,
-  columns,
+  width,
 }: KeyActionOptions): KeyActions {
   return {
     report: () => openReport({ startup, color, printer, rebuild, onInterrupt, keys }),
     reload: () => void rebuild.reload(),
     open: () => openBrowser(localUrl),
     urls: () => printer.print(formatUrls(urls, color)),
-    clear: () => clearAndRedraw({ urls, color, printer, output, columns }),
+    clear: () => clearAndRedraw({ urls, color, printer, output, width }),
     help: () => printer.print(formatShortcuts(color)),
   };
 }
@@ -88,11 +80,11 @@ function clearAndRedraw({
   color,
   printer,
   output,
-  columns,
-}: Pick<KeyActionOptions, "urls" | "color" | "printer" | "output" | "columns">): void {
+  width,
+}: Pick<KeyActionOptions, "urls" | "color" | "printer" | "output" | "width">): void {
   output.write(CLEAR_SCREEN);
   printer.print(formatUrls(urls, color));
-  printer.print(formatShortcutGrid(columns, color));
+  printer.print(formatShortcutGrid(width(), color));
 }
 
 type ReportOptions = Pick<

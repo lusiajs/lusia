@@ -423,3 +423,43 @@ function pageElement(): HTMLDivElement {
   onReset(() => el.remove());
   return el;
 }
+
+describe("ON.SCROLL ignores the item's own transform", () => {
+  let scrollPosition = 0;
+  const scrollTo = (next: number) => {
+    scrollPosition = next;
+    document.dispatchEvent(new Event("scroll"));
+    advance(16);
+  };
+
+  /** An element at `pageTop` in the page that the browser draws `translateY` lower. */
+  function mountMoved(pageTop: number, translateY: number): HTMLElement {
+    const el = pageElement();
+    if (translateY !== 0) el.style.setProperty("translate", `0px ${translateY}px`);
+    el.getBoundingClientRect = () =>
+      ({
+        top: pageTop - scrollPosition + drawnShift(el),
+        height: ELEMENT_HEIGHT,
+      }) as DOMRect;
+    const cleanups: Array<() => void> = [];
+    animate(el, () => ({ play: fade, on: ON.SCROLL }) as AnimateItem, cleanups, []);
+    onReset(() => cleanups.forEach((cleanup) => cleanup()));
+    return el;
+  }
+
+  function drawnShift(el: HTMLElement): number {
+    return parseFloat(el.style.getPropertyValue("translate").split(" ")[1] ?? "0") || 0;
+  }
+
+  test("an item that translates itself reads the same progress as an untouched sibling", () => {
+    const moved = mountMoved(VIEWPORT_HEIGHT, 400);
+    const still = mountMoved(VIEWPORT_HEIGHT, 0);
+    for (const next of [0, 200, 450, 700, 900]) {
+      scrollTo(next);
+      expect(Number(moved.style.opacity)).toBeCloseTo(Number(still.style.opacity), 5);
+    }
+    scrollTo(450);
+    expect(Number(still.style.opacity)).toBeGreaterThan(0.3);
+    expect(Number(still.style.opacity)).toBeLessThan(0.7);
+  });
+});
