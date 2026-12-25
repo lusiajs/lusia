@@ -7,6 +7,8 @@ export { onAttach, onDetach } from "./dom/component/lifecycle.ts";
 export { listen } from "./listen/listen.ts";
 export type { EventOf } from "./listen/listen.ts";
 export { keepRunning } from "./listen/keep-running.ts";
+export { form } from "./form/form.ts";
+export type { Form, FormErrors, FormOptions, FormProblems } from "./form/form.ts";
 export { keepFocus } from "./focus/keep-focus.ts";
 export { EVENT } from "./listen/events.ts";
 export type {

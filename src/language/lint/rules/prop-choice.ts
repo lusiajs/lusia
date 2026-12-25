@@ -18,7 +18,12 @@ function staticValue(markup: string, offset: number): string | undefined {
   return match ? (match[1] ?? match[2]) : undefined;
 }
 
-function choiceFinding(offset: number, prop: string, value: string, choices: string[]): LintFinding {
+function choiceFinding(
+  offset: number,
+  prop: string,
+  value: string,
+  choices: string[],
+): LintFinding {
   const options = choices.map((choice) => `"${choice}"`).join(", ");
   return {
     offset,

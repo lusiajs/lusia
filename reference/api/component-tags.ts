@@ -132,6 +132,22 @@ export const componentTagEntries: ApiEntry[] = [
     example: `<NO_SSR />\n\n<FALLBACK>\n  <p>Loading editor...</p>\n</FALLBACK>`,
   },
   {
+    id: "embed",
+    name: "<EMBED />",
+    kind: "markup",
+    group: "components",
+    signature: "<EMBED />",
+    summary: "Writes this component into index.html, so it shows before any JavaScript loads.",
+    bullets: [
+      "Use it for a loader or a start screen in an app without server pages: ssr: false, or no routes. Pages built on the server already show at once, so there it does nothing.",
+      "Write it at the top level of one component. No other file has to import it.",
+      "lusia build renders it one time. It shows its markup and styles, but its events and variables do not run.",
+      "It goes away in the same moment your app appears.",
+      "lusia dev does not show it.",
+    ],
+    example: `<EMBED />\n\n<div class="loader">Loading...</div>\n\n<style scoped>\n  .loader {\n    position: fixed;\n    inset: 0;\n    display: grid;\n    place-items: center;\n  }\n</style>`,
+  },
+  {
     id: "head",
     name: "<head>",
     kind: "markup",

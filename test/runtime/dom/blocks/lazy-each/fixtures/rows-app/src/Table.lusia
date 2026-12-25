@@ -1,0 +1,13 @@
+<script>
+  const rows = Array.from({ length: 5000 }, (_, id) => id);
+</script>
+
+<h1>Table</h1>
+<table>
+  <tbody>
+    <EACH {rows} as={row} lazy>
+      <tr><td class="cell">Row {row}</td></tr>
+    </EACH>
+  </tbody>
+</table>
+<p id="after">After the table</p>

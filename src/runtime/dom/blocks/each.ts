@@ -27,9 +27,9 @@ export interface EachSpec {
 }
 
 type KeyedRender = (key: unknown, ...args: Parameters<RowRender>) => DocumentFragment;
-type KeyedSpec = Omit<EachSpec, "render"> & { render: KeyedRender };
+export type KeyedSpec = Omit<EachSpec, "render"> & { render: KeyedRender };
 
-interface Row extends Mount {
+export interface Row extends Mount {
   item: Variable<unknown>;
   key: unknown;
   index: Variable<number> | undefined;
@@ -37,7 +37,7 @@ interface Row extends Mount {
   place: number;
 }
 
-function listOf(value: unknown): readonly unknown[] {
+export function listOf(value: unknown): readonly unknown[] {
   if (value == null) return [];
   return Array.isArray(value) ? value : Array.from(value as Iterable<unknown>);
 }
@@ -54,8 +54,9 @@ function takePlaces(plan: readonly (Row | undefined)[]): Int32Array {
 }
 
 /** Keyed rows between a marker and the nodes that follow it. A row with the same key is kept: it moves and takes the new item. */
-class EachBlock {
-  private rows: Row[] = [];
+export class EachBlock {
+  /** The rows on the page, in order. */
+  rows: readonly Row[] = [];
   private readonly outlet: Outlet;
 
   constructor(
@@ -66,19 +67,20 @@ class EachBlock {
     this.outlet = new Outlet(leaves);
   }
 
-  update(items: readonly unknown[]): void {
-    untrack(() => withWhere(this.spec.where, () => this.reconcile(items)));
+  /** `first` is the place of the first item in the whole list, when only a part of it is shown. */
+  update(items: readonly unknown[], first = 0, playsLeave = true): void {
+    untrack(() => withWhere(this.spec.where, () => this.reconcile(items, first, playsLeave)));
   }
 
   dispose(): void {
     this.outlet.disposeAll();
   }
 
-  private keyOf(item: unknown, index: number): unknown {
+  keyOf(item: unknown, index: number): unknown {
     return this.spec.key ? this.spec.key(item, index) : item;
   }
 
-  private reconcile(items: readonly unknown[]): void {
+  private reconcile(items: readonly unknown[], first: number, playsLeave: boolean): void {
     const reusable = new Map<unknown, Row>();
     for (const row of this.rows) reusable.set(row.key, row);
     const seen = new Set<unknown>();
@@ -86,7 +88,7 @@ class EachBlock {
     const plan: (Row | undefined)[] = new Array(items.length);
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
-      const key = this.keyOf(item, i);
+      const key = this.keyOf(item, first + i);
       if (seen.has(key)) throw runtimeError("L2041", { key: String(key) });
       seen.add(key);
       keys[i] = key;
@@ -95,20 +97,28 @@ class EachBlock {
       if (row && row.item.peek() !== item) row.item.value = item;
       plan[i] = row;
     }
-    for (const row of reusable.values()) this.outlet.retire(row);
-    this.place(items, keys, plan);
+    for (const row of reusable.values()) {
+      if (playsLeave) this.outlet.retire(row);
+      else this.outlet.drop(row);
+    }
+    this.place(items, keys, plan, first);
   }
 
   /** Walks from the end so each row is placed before the row that follows it. */
-  private place(items: readonly unknown[], keys: unknown[], plan: (Row | undefined)[]): void {
+  private place(
+    items: readonly unknown[],
+    keys: unknown[],
+    plan: (Row | undefined)[],
+    first: number,
+  ): void {
     const next: Row[] = new Array(items.length);
     const stays = rowsThatStay(takePlaces(plan));
     let anchor: Node = this.marker;
     for (let i = items.length - 1; i >= 0; i--) {
       const kept = plan[i];
       const row = kept
-        ? this.keep(kept, i, stays[i] === 1, anchor)
-        : this.create(items[i], keys[i], i, anchor);
+        ? this.keep(kept, first + i, stays[i] === 1, anchor)
+        : this.create(items[i], keys[i], first + i, anchor);
       next[i] = row;
       anchor = row.start;
     }
@@ -147,6 +157,16 @@ export function followItem(item: Variable<unknown>, assign: (value: unknown) => 
   return watch(() => assign(item.value));
 }
 
+/** Rows render again later, so they keep the scope and the place the EACH was made in. */
+export function keyedSpec(spec: EachSpec): KeyedSpec {
+  const render = keepPlace(
+    keepScope((key: unknown, ...args: Parameters<RowRender>) =>
+      inRow(key, () => spec.render(...args)),
+    ),
+  );
+  return { ...spec, render };
+}
+
 /** Renders one row per item. The list is read in a watch, so a new array or variable value reconciles the rows. */
 export function bindEach(
   marker: Comment,
@@ -154,12 +174,7 @@ export function bindEach(
   cleanups: Cleanup[],
   leaves: Leave[],
 ): void {
-  const render = keepPlace(
-    keepScope((key: unknown, ...args: Parameters<RowRender>) =>
-      inRow(key, () => spec.render(...args)),
-    ),
-  );
-  const block = new EachBlock(marker, { ...spec, render }, leaves);
+  const block = new EachBlock(marker, keyedSpec(spec), leaves);
   cleanups.push(() => block.dispose());
   cleanups.push(watch(() => block.update(listOf(spec.read()))));
 }

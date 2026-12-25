@@ -43,6 +43,7 @@ const RUNTIME_IMPORT = `import {
   bindIf as __bindIf,
   bindImage as __bindImage,
   bindInput as __bindInput,
+  bindLazyEach as __bindLazyEach,
   bindPortal as __bindPortal,
   bindProp as __bindProp,
   bindStyle as __bindStyle,

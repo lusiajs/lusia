@@ -7,6 +7,7 @@ import { formatBuildFailure } from "./build-errors.ts";
 import { assetKey, bundleApp, entryPath } from "./bundle.ts";
 import { colorEnabled } from "../log/color.ts";
 import { createLogger } from "../log/log.ts";
+import { writeEmbed } from "./embed.ts";
 import { copyPublic } from "./public.ts";
 import { writeRouteIndexes } from "./routes.ts";
 import { prerenderRoutes } from "./ssr/prerender.ts";
@@ -81,22 +82,12 @@ export async function runBuild(options: BuildOptions): Promise<number> {
 
   const writeStart = now();
   await writeOutputs(outdir, result.outputs);
-  await writeRouteIndexes(outdir, options.routes ?? {});
   addStep(steps, "write", now() - writeStart);
-
-  if (options.ssr !== false && Object.keys(options.routes ?? {}).length > 0) {
-    try {
-      await prerenderRoutes({
-        dir,
-        outdir,
-        routes: options.routes ?? {},
-        settings: { lazy: options.lazy, animate: options.animate, screens: options.screens },
-        env: options.env ?? {},
-      });
-    } catch (error) {
-      log.error(error instanceof Error ? error.message : String(error));
-      return 1;
-    }
+  try {
+    await writePages(dir, outdir, options);
+  } catch (error) {
+    log.error(error instanceof Error ? error.message : String(error));
+    return 1;
   }
 
   const copyStart = now();
@@ -110,6 +101,16 @@ export async function runBuild(options: BuildOptions): Promise<number> {
   process.stdout.write(`${formatReport(rows)}\n`);
   log.info(`built ${rows.length} files into ${relative(process.cwd(), outdir) || "."}`);
   return 0;
+}
+
+/** The HTML files. Pages built on the server already show before the JavaScript, so they need no <EMBED />. */
+async function writePages(dir: string, outdir: string, options: BuildOptions): Promise<void> {
+  const { routes = {}, env = {}, lazy, animate, screens } = options;
+  const settings = { lazy, animate, screens };
+  const isPrerendered = options.ssr !== false && Object.keys(routes).length > 0;
+  if (!isPrerendered) await writeEmbed({ dir, outdir, settings, env });
+  await writeRouteIndexes(outdir, routes);
+  if (isPrerendered) await prerenderRoutes({ dir, outdir, routes, settings, env });
 }
 
 async function writeOutputs(outdir: string, outputs: Bun.BuildArtifact[]): Promise<void> {

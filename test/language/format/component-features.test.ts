@@ -21,6 +21,10 @@ const FORMATTED = `<Card {...options} title="Hi">
   <div class="popup" use={[focusNow, tooltip("Hi")]} {...rest}>Saved</div>
 </PORTAL>
 
+<EACH {rows} as={row} key={row.id} lazy>
+  <p>{row.text}</p>
+</EACH>
+
 <CONTENT id="footer" />
 `;
 

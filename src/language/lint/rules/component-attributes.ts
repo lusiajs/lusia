@@ -12,7 +12,11 @@ export interface ComponentAttribute {
 }
 
 /** Attributes on tags of imported components whose child props can be read. */
-export function componentAttributes({ script, markup, childProps }: LintContext): ComponentAttribute[] {
+export function componentAttributes({
+  script,
+  markup,
+  childProps,
+}: LintContext): ComponentAttribute[] {
   const imported = new Set(parseLusiaImports(script).map((item) => item.name));
   return [...markup.matchAll(COMPONENT_TAG)].flatMap((tag) => {
     const component = tag[1] ?? "";

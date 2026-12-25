@@ -65,3 +65,11 @@ describe("PORTAL and use", () => {
     expect(codeOf("<Card use={a} />")).toBe("L1068");
   });
 });
+
+describe("EACH with lazy", () => {
+  test("lazy is a bare name", () => {
+    expect(scan("<EACH {rows} as={row} lazy>x</EACH>").bindings[0]).toMatchObject({ lazy: true });
+    expect(codeOf("<EACH {rows} as={row} lazy={true}>x</EACH>")).toBe("L1069");
+    expect(codeOf('<EACH {rows} as={row} lazy="yes">x</EACH>')).toBe("L1069");
+  });
+});

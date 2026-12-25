@@ -3,7 +3,7 @@ import type { ScrollRange, ScrollTouch } from "./scroll-touch.ts";
 import { unwrap } from "../../variable/reactive.ts";
 import type { ComputedVariable } from "../../variable/compute.ts";
 import { watch } from "../../variable/graph.ts";
-import { holdSize, releaseSize, startSizes, stopSizes } from "./scroll-sizes.ts";
+import { createSizeWatch } from "../../utils/size-watch.ts";
 import { clearTransforms, restoreTransforms, type SavedTransforms } from "../measure/rest-box.ts";
 
 interface Tracked {
@@ -44,7 +44,7 @@ export function watchScroll(
   tracked.add(target);
   if (tracked.size === 1) startListening();
   if (scroll.follow) target.stopFollow = followVariable(target, scroll.follow);
-  else holdSize(el);
+  else sizes.add(el);
   schedule();
   return () => unwatch(target);
 }
@@ -58,15 +58,15 @@ function followVariable(target: Tracked, follow: ComputedVariable<Element | null
 
 function setFollowed(target: Tracked, next: Element | null): void {
   if (next === target.followed) return;
-  releaseSize(target.followed);
-  holdSize(next);
+  sizes.remove(target.followed);
+  sizes.add(next);
   target.followed = next;
 }
 
 function unwatch(target: Tracked): void {
   tracked.delete(target);
   target.stopFollow?.();
-  releaseSize(measuredElement(target));
+  sizes.remove(measuredElement(target));
   if (tracked.size === 0) stopListening();
 }
 
@@ -74,19 +74,21 @@ function measuredElement(target: Tracked): Element | null {
   return target.scroll.follow ? target.followed : target.el;
 }
 
+const sizes = createSizeWatch();
+
 /** Capture on the document catches scrolling in any container, not only the window. */
 const LISTEN_OPTIONS = { passive: true, capture: true };
 
 function startListening(): void {
   document.addEventListener("scroll", schedule, LISTEN_OPTIONS);
   window.addEventListener("resize", schedule, LISTEN_OPTIONS);
-  startSizes(schedule);
+  sizes.start(schedule);
 }
 
 function stopListening(): void {
   document.removeEventListener("scroll", schedule, LISTEN_OPTIONS);
   window.removeEventListener("resize", schedule, LISTEN_OPTIONS);
-  stopSizes();
+  sizes.stop();
 }
 
 function schedule(): void {

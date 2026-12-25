@@ -8,5 +8,7 @@ export interface EachBinding {
   item?: string;
   index?: string;
   key?: Expr;
+  /** Set by `lazy`: only the rows near the screen are created. */
+  lazy?: true;
   body: Template;
 }

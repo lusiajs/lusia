@@ -1,0 +1,46 @@
+<script>
+  import { form, variable } from "lusiajs";
+
+  interface Signup {
+    email: string;
+    age: number | null;
+    news: boolean;
+    topics: string[];
+    plan: string;
+  }
+
+  const log = variable<Signup[]>([]);
+
+  const signup = form<Signup>(send, {
+    check: ({ age }) => ({ age: (age ?? 0) < 18 && "Too young" }),
+  });
+
+  async function send(values: Signup) {
+    await new Promise((done) => setTimeout(done, 100));
+    if (values.email.startsWith("used")) return { email: "Already used" };
+    if (values.email.startsWith("crash")) throw new Error("offline");
+    log.update((list) => list.push(values));
+  }
+</script>
+
+<form use={signup}>
+  <input name="email" type="email" aria-label="Email" required>
+  <p id="email-error">{signup.errors.value.email}</p>
+  <input name="age" type="number" aria-label="Age">
+  <p id="age-error">{signup.errors.value.age}</p>
+  <label><input name="news" type="checkbox"> News</label>
+  <label><input name="topics" type="checkbox" value="a"> A</label>
+  <label><input name="topics" type="checkbox" value="b"> B</label>
+  <select name="plan" aria-label="Plan">
+    <option value="free">Free</option>
+  </select>
+  <button id="send" disabled={signup.sending}>Send</button>
+  <button id="reset" type="button" onclick={signup.reset}>Reset</button>
+</form>
+<IF {signup.sent}>
+  <p id="sent">Sent</p>
+</IF>
+<IF {signup.failed.value}>
+  <p id="failed">{signup.failed.value.message}</p>
+</IF>
+<pre id="log">{log.value.length ? JSON.stringify(log.value) : ""}</pre>
