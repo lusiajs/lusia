@@ -9,6 +9,6 @@
 
 <Layout>
   <h1>Editor</h1>
-  <p>The heading and this text are in the built HTML. The editor below has NO_SSR, so the built HTML shows its FALLBACK instead.</p>
+  <p>The heading and this text are in the built HTML. The editor below has the ssr option set to false, so the built HTML shows its LOADING instead.</p>
   <CodeEditor />
 </Layout>
