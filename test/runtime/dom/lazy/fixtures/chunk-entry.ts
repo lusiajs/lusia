@@ -1,5 +1,5 @@
-import { chunkImport } from "../../../../../src/runtime/dom/lazy/chunk-import.ts";
-import { createChunkLoader } from "../../../../../src/runtime/dom/lazy/chunk-load.ts";
+import { chunkImport } from "#runtime/dom/lazy/chunk-import.ts";
+import { createChunkLoader } from "#runtime/dom/lazy/chunk-load.ts";
 
 // Loads a split page once when the page starts, and records the outcome on <body>.
 const importPage = chunkImport(() => import("./chunk-page.ts"));

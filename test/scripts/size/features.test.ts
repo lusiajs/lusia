@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { compile } from "../../../src/compiler/index.ts";
+import { compile } from "#compiler/index.ts";
 import { appFiles } from "../../../scripts/size/app-files.ts";
 import { BASE_NAME, FEATURES } from "../../../scripts/size/features/index.ts";
 
