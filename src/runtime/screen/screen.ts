@@ -2,7 +2,7 @@ import { runtimeError } from "../errors.ts";
 import { compute, type ComputedVariable } from "../variable/compute.ts";
 import { startScreenState, type ScreenState } from "./screen-state.ts";
 import type { ProjectScreens, ScreenFlags, ScreenNamesFrom } from "./screen-names.ts";
-import { configuredScreens } from "./screens-store.ts";
+import { configuredScreens, onScreens } from "./screens-store.ts";
 import { REDUCED_MOTION } from "./screens.ts";
 
 export type ScreenFlag = ComputedVariable<boolean>;
@@ -16,8 +16,11 @@ const flags = new Map<string, ScreenFlag>();
 let state: ScreenState | undefined;
 
 function screenState(): ScreenState {
-  state ??= startScreenState(configuredScreens());
-  return state;
+  if (state) return state;
+  const started = startScreenState(configuredScreens());
+  onScreens((screens) => started.use(screens));
+  state = started;
+  return started;
 }
 
 function isScreenName(name: string): boolean {
