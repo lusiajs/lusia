@@ -7,7 +7,11 @@ import type { Binding, Template } from "../template/types/template.ts";
 import { childTemplates } from "../template/child-templates.ts";
 import { rewriteProps, type PropRule } from "./rewrite.ts";
 
-export function rewriteTemplateProps(template: Template, names: ReadonlySet<string>, file: string): void {
+export function rewriteTemplateProps(
+  template: Template,
+  names: ReadonlySet<string>,
+  file: string,
+): void {
   if (names.size === 0) return;
   const walker = { rule: { names, target: "__props" }, file };
   walkTemplate(template, walker);
@@ -36,7 +40,10 @@ function walkBinding(binding: Binding, walker: Walker): void {
     case "component":
       return walkComponent(binding, walker);
     case "if":
-      return rewriteAll(binding.branches.map((branch) => branch.test), walker);
+      return rewriteAll(
+        binding.branches.map((branch) => branch.test),
+        walker,
+      );
     case "each":
       checkLocalName(binding.item, binding.list, walker);
       checkLocalName(binding.index, binding.list, walker);
@@ -47,6 +54,8 @@ function walkBinding(binding: Binding, walker: Walker): void {
     case "try":
       if (binding.error) checkLocalName(binding.error.code, binding.error, walker);
       return;
+    case "portal":
+      return rewriteParts(binding.target, walker);
     case "image":
     case "content":
       return;
@@ -62,10 +71,13 @@ function walkElement(binding: ElementBinding, walker: Walker): void {
   if (binding.text) rewriteParts(binding.text, walker);
   for (const event of binding.events) rewriteExpr(event.expr, walker);
   for (const bind of binding.binds) rewriteExpr(bind.expr, walker);
+  for (const attr of binding.spread ?? []) rewriteParts(attr.parts, walker);
+  if (binding.use) rewriteExpr(binding.use, walker);
   if (binding.animate) rewriteExpr(binding.animate, walker);
 }
 
 function walkComponent(binding: ComponentBinding, walker: Walker): void {
+  if (binding.chosen) rewriteExpr(binding.chosen, walker);
   for (const attr of binding.props) rewriteParts(attr.parts, walker);
   for (const bind of binding.binds) rewriteExpr(bind.expr, walker);
 }

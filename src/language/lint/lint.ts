@@ -5,6 +5,7 @@ import { lintLevel, severityOf } from "./options.ts";
 import { animateAttributes } from "./rules/animate-attributes.ts";
 import { animateKeys } from "./rules/animate-keys.ts";
 import { bindTargets } from "./rules/bind-targets.ts";
+import { contentPart } from "./rules/content-part.ts";
 import { emptyExpression } from "./rules/empty-expression.ts";
 import { flowChain } from "./rules/flow-chain.ts";
 import { propChoice } from "./rules/prop-choice.ts";
@@ -39,6 +40,7 @@ const RULES: LintRule[] = [
   animateKeys,
   scrollLines,
   flowChain,
+  contentPart,
   bindTargets,
   unusedClass,
   untypedClass,

@@ -61,7 +61,24 @@ export function readAttributes(
   return { attrs, selfClosing };
 }
 
+/** The name given to `{...object}` in a tag. */
+export const SPREAD = "...";
+
+export function isSpread(attr: AttrBinding): boolean {
+  return attr.name === SPREAD;
+}
+
+function readSpread(cursor: Cursor): AttrBinding {
+  const start = cursor.pos;
+  const expr = cursor.readExpression();
+  const code = expr.code.slice(SPREAD.length).trim();
+  if (!expr.code.startsWith(SPREAD) || code === "")
+    cursor.fail("L1065", { code: expr.code }, start);
+  return { name: SPREAD, parts: [{ ...expr, code, column: expr.column + SPREAD.length }] };
+}
+
 function readAttribute(cursor: Cursor): AttrBinding {
+  if (cursor.peek() === "{") return readSpread(cursor);
   const name = cursor.readUntil(NAME_END);
   if (!name) cursor.fail("L1012");
   cursor.skipWhitespace();

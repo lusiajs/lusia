@@ -2,9 +2,9 @@ import { expressionEnd } from "./format-expressions.ts";
 import { pairedImages } from "#compiler/template/scan/image.ts";
 import { closingQuote } from "./object-literal.ts";
 
-const PAIRED_OPEN = /^<(IF|EACH|FOR|TRY|HTML|FALLBACK)(?=[\s/>])/;
+const PAIRED_OPEN = /^<(IF|EACH|FOR|TRY|PORTAL|CONTENT_PART|HTML|FALLBACK)(?=[\s/>])/;
 const CHAIN_OPEN = /^<(ELSEIF|ELSE|CATCH)(?=[\s/>])/;
-const PAIRED_CLOSE = /^<\/(IF|EACH|FOR|TRY|HTML|FALLBACK)\s*>/;
+const PAIRED_CLOSE = /^<\/(IF|EACH|FOR|TRY|PORTAL|CONTENT_PART|HTML|FALLBACK)\s*>/;
 const IMAGE_CLOSE = /^<\/img\s*>/;
 
 export interface FlowTag {

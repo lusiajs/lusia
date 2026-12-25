@@ -4,8 +4,9 @@ import { BIND_NAME, FORM_TAGS, isBindName } from "../bind.ts";
 import { isEventName, isListenName } from "../events.ts";
 import type { AttrBinding } from "../types/attribute.ts";
 
-export type AttrKind = "expression" | "identifier";
+export type AttrKind = "expression" | "identifier" | "text" | "value";
 
+export const USE = "use";
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 
 function checkBind(tag: string, attr: AttrBinding, fail: Fail): void {
@@ -14,10 +15,16 @@ function checkBind(tag: string, attr: AttrBinding, fail: Fail): void {
   if (attr.name === "bind-value" && !FORM_TAGS.has(tag)) fail("L1024");
 }
 
+function checkUse(attr: AttrBinding, previous: AttrBinding[], fail: Fail): void {
+  if (expressionOf(attr) === undefined) fail("L1067");
+  if (previous.some((other) => other.name === USE)) fail("L1021", { attr: USE });
+}
+
 /** Elements: `bind-value`, `animate` and dynamic events each need exactly one {expression}. */
 export function elementCheck(tag: string): AttrCheck {
   return (attr, previous, fail) => {
     checkAnimateAttribute(attr, previous, fail);
+    if (attr.name === USE) checkUse(attr, previous, fail);
     if (isBindName(attr.name)) checkBind(tag, attr, fail);
     else if (
       isEventName(attr.name) &&
@@ -32,6 +39,7 @@ export function elementCheck(tag: string): AttrCheck {
 /** Components pass `onX={fn}` as a prop, and `bind-<prop>={variable}` two ways. `bind-element` is for elements. */
 export const componentCheck: AttrCheck = (attr, _previous, fail) => {
   if (isListenName(attr.name)) fail("L1045", { attr: attr.name });
+  if (attr.name === USE) fail("L1068");
   if (!isBindName(attr.name)) return;
   if (!BIND_NAME.test(attr.name)) fail("L1014");
   if (expressionOf(attr) === undefined) fail("L1015", { attr: attr.name });
@@ -45,6 +53,7 @@ export function blockCheck(tag: string, kinds: ReadonlyMap<string, AttrKind>): A
     if (!kind) failUnknownAttr(tag, attr.name, kinds.size === 0, fail);
     if (previous.some((other) => other.name === attr.name)) fail("L1021", { attr: attr.name });
     if (kind === "identifier") checkIdentifier(attr, fail);
+    else if (kind === "text" || kind === "value") checkFilled(attr, kind, fail);
     else if (expressionOf(attr) === undefined) fail("L1022", { attr: attr.name });
   };
 }
@@ -52,6 +61,14 @@ export function blockCheck(tag: string, kinds: ReadonlyMap<string, AttrKind>): A
 function failUnknownAttr(tag: string, attr: string, takesNone: boolean, fail: Fail): never {
   if (takesNone) fail("L1019", { tag });
   fail("L1020", { tag, attr });
+}
+
+/** `text` is plain text only. `value` is plain text or an expression. */
+function checkFilled(attr: AttrBinding, kind: "text" | "value", fail: Fail): void {
+  const isText = !hasExpression(attr.parts);
+  if (isText && attr.parts.join("").trim() !== "") return;
+  if (!isText && kind === "value") return;
+  fail(kind === "text" ? "L1062" : "L1064", { attr: attr.name });
 }
 
 function checkIdentifier(attr: AttrBinding, fail: Fail): void {
