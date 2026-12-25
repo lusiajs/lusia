@@ -42,17 +42,16 @@ const FLOW_TAG_IDS: Record<string, string> = {
   FOR: "for",
   PORTAL: "portal",
   CONTENT: "content",
-  CONTENT_PART: "content-part",
-  COMPONENT: "component-choice",
+  CONTENT_AT: "content-at",
+  RENDER: "render",
   HTML: "html",
+  LOADING: "loading",
   FALLBACK: "fallback",
-  NO_LAZY: "nolazy",
-  NO_SSR: "nossr",
-  EMBED: "embed",
+  OPTIONS: "options",
 };
 
 const FLOW_TAG_NAME =
-  /<\/?(IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_PART|CONTENT|COMPONENT|HTML|FALLBACK|NO_LAZY|NO_SSR|EMBED)(?=[\s/>])/g;
+  /<\/?(IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_AT|CONTENT|RENDER|HTML|LOADING|FALLBACK|OPTIONS)(?=[\s/>])/g;
 
 function flowTagHover(text: string, offset: number): HoverResult | undefined {
   for (const match of text.matchAll(FLOW_TAG_NAME)) {

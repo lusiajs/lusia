@@ -2,12 +2,12 @@ import { readTags, opensElement } from "#compiler/parse/tags.ts";
 import { blankSections } from "../../parse/sections.ts";
 import type { LintFinding, LintRule } from "../types.ts";
 
-const PART = "CONTENT_PART";
+const PART = "CONTENT_AT";
 const ID = /\sid=["']([^"']+)["']/;
 const CONTENT_ID = /<CONTENT\s+id=["']([^"']+)["']/g;
 
-/** A CONTENT_PART whose component has no CONTENT with that id is never shown. */
-export const contentPart: LintRule = ({ markup, childSource }) => {
+/** A CONTENT_AT whose component has no CONTENT with that id is never shown. */
+export const contentAt: LintRule = ({ markup, childSource }) => {
   const findings: LintFinding[] = [];
   const open: string[] = [];
   for (const tag of readTags(markup, [])) {
@@ -36,7 +36,7 @@ function contentIds(source: string): Set<string> {
 function finding(offset: number, component: string, id: string): LintFinding {
   return {
     offset,
-    code: "content-part",
+    code: "content-at",
     message: `This part is not shown. ${component} has no <CONTENT id="${id}" />.`,
     severity: "warning",
   };

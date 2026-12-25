@@ -9,9 +9,12 @@ const QUOTES = new Set(["'", '"', "`"]);
 const PLACEHOLDER = /^LUSIAEXPR(\d+)X/;
 
 const FLOW_OPEN =
-  /<(?:IF|ELSEIF|ELSE|EACH|FOR|TRY|CATCH|PORTAL|CONTENT_PART|CONTENT|HTML|FALLBACK|NO_LAZY|NO_SSR|EMBED)(?=[\s/>])/y;
+  /<(?:IF|ELSEIF|ELSE|EACH|FOR|TRY|CATCH|PORTAL|CONTENT_AT|CONTENT|HTML|LOADING|FALLBACK|OPTIONS)(?=[\s/>])/y;
 const FLOW_CLOSE =
-  /<\/(?:IF|ELSEIF|ELSE|EACH|FOR|TRY|CATCH|PORTAL|CONTENT_PART|HTML|FALLBACK)\s*>/y;
+  /<\/(?:IF|ELSEIF|ELSE|EACH|FOR|TRY|CATCH|PORTAL|CONTENT_AT|HTML|LOADING|FALLBACK)\s*>/y;
+
+// HTML ends an attribute name at a slash, so `class:w-1/2={half}` is hidden as a whole.
+const CLASS_NAME = /(?<=\s)class:[^\s=>]+=(?=\{)/y;
 
 export function protectExpressions(markup: string): ProtectedMarkup {
   const expressions: string[] = [];
@@ -71,12 +74,14 @@ function skipPadding(html: string, end: number, expression: string, tokenLength:
   return html.startsWith(padding, end) ? end + padding.length : end;
 }
 
-/** The last index of the protected span that starts at `i` (an expression or a flow tag), or -1. */
+/** The last index of the protected span that starts at `i` (an expression, a class:name or a flow tag), or -1. */
 function protectedEnd(markup: string, i: number): number {
   const ch = markup.charAt(i);
   if (ch === "{") return expressionEnd(markup, i);
   if (ch === "<") return flowTagEnd(markup, i);
-  return -1;
+  CLASS_NAME.lastIndex = i;
+  const name = CLASS_NAME.exec(markup);
+  return name ? expressionEnd(markup, i + name[0].length) : -1;
 }
 
 /** The index of the `>` that ends a flow tag at `start`, or -1. Expressions inside it are skipped. */

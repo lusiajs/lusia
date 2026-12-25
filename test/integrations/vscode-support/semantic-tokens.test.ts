@@ -21,7 +21,8 @@ const CONSTRUCTS = `<script>
   <CONTENT />
   <HTML>{raw}</HTML>
   <FALLBACK>x</FALLBACK>
-  <NO_LAZY><Badge /></NO_LAZY>
+  <LOADING>x</LOADING>
+  <OPTIONS lazy={false} ssr={false} embed />
 </IF>
 <style>
   .card { color: red; }
@@ -119,13 +120,18 @@ describe("semantic tokens", () => {
       ["</", "lusiaSlot"],
       ["FALLBACK", "lusiaSlot"],
       [">", "lusiaSlot"],
+      ["<", "lusiaSlot"],
+      ["LOADING", "lusiaSlot"],
+      [">", "lusiaSlot"],
+      ["</", "lusiaSlot"],
+      ["LOADING", "lusiaSlot"],
+      [">", "lusiaSlot"],
       ["<", "lusiaHint"],
-      ["NO_LAZY", "lusiaHint"],
-      [">", "lusiaHint"],
-      ["Badge", "class"],
-      ["</", "lusiaHint"],
-      ["NO_LAZY", "lusiaHint"],
-      [">", "lusiaHint"],
+      ["OPTIONS", "lusiaHint"],
+      ["lazy", "parameter"],
+      ["ssr", "parameter"],
+      ["embed", "parameter"],
+      ["/>", "lusiaHint"],
       ["</", "lusiaBranch"],
       ["IF", "lusiaBranch"],
       [">", "lusiaBranch"],

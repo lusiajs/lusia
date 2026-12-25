@@ -101,6 +101,17 @@ describe("lusia check", () => {
   );
 
   test(
+    "a class:name value with a missing name is shown at its place",
+    async () => {
+      const markup = `<p class:on={missing.value}>x</p>`;
+      expect(await errorsOf({ "Child.lusia": CHILD, "Page.lusia": page("", markup) })).toEqual([
+        "Page.lusia:6:14 2304",
+      ]);
+    },
+    CHECK_MS,
+  );
+
+  test(
     "a component that does not parse is reported once, and its parents still work",
     async () => {
       writeFileSync(join(folder, "Child.lusia"), "<IF {a}>x");

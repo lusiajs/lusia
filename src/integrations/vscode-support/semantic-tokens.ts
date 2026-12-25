@@ -48,20 +48,20 @@ const FLOW_TAGS: ReadonlyMap<string, TokenType> = new Map([
   ["FOR", "lusiaLoop"],
   ["PORTAL", "lusiaSlot"],
   ["CONTENT", "lusiaSlot"],
-  ["CONTENT_PART", "lusiaSlot"],
-  ["COMPONENT", "lusiaSlot"],
+  ["CONTENT_AT", "lusiaSlot"],
+  ["RENDER", "lusiaSlot"],
   ["HTML", "lusiaSlot"],
+  ["LOADING", "lusiaSlot"],
   ["FALLBACK", "lusiaSlot"],
-  ["NO_LAZY", "lusiaHint"],
-  ["NO_SSR", "lusiaHint"],
-  ["EMBED", "lusiaHint"],
+  ["OPTIONS", "lusiaHint"],
 ]);
 const BLOCK_ATTRIBUTES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["EACH", new Set(["as", "index", "key", "lazy"])],
   ["CATCH", new Set(["as"])],
   ["PORTAL", new Set(["target"])],
   ["CONTENT", new Set(["id"])],
-  ["CONTENT_PART", new Set(["id"])],
+  ["CONTENT_AT", new Set(["id"])],
+  ["OPTIONS", new Set(["lazy", "ssr", "embed"])],
   ["FOR", new Set(["from", "to", "step"])],
 ]);
 const ENUM_NAMES = ["EVENT", "ON", "SCREEN", "EASE", "EDGE", "PRESET"];
