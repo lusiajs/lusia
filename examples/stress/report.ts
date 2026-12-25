@@ -12,3 +12,7 @@ export function timed(fn: () => void): number {
 export function formatMs(ms: number): string {
   return `${ms.toFixed(1)} ms`;
 }
+
+export function nextFrame(): Promise<number> {
+  return new Promise((resolve) => requestAnimationFrame(resolve));
+}

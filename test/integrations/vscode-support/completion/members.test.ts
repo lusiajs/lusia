@@ -38,7 +38,7 @@ describe("memberItems", () => {
 describe("namespaceMemberItems", () => {
   test("lists the functions under variable.", () => {
     const items = namespaceMemberItems("variable");
-    expect(items.map((item) => item.label)).toEqual(["compute", "autoRun", "watch"]);
+    expect(items.map((item) => item.label)).toEqual(["compute", "autoRun", "watch", "setGlobal", "getGlobal"]);
     expect(items[0]).toMatchObject({
       kind: "function",
       insertText: "compute",

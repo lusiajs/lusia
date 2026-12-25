@@ -17,6 +17,18 @@ export const listenEntries: ApiEntry[] = [
       "In a component, the listener stops when the component detaches. Inside keepRunning(), it runs until its stop is called.",
     ],
     example: `<script>\nimport { listen, onAttach, variable } from "lusiajs";\n\nconst message = variable("Waiting");\n\nonAttach((root) => {\n  const card = root.querySelector("article")!;\n  listen(card, "click", () => {\n    message.value = "Card clicked";\n  });\n});\n</script>\n\n<article>\n  <p>{message}</p>\n</article>`,
+    parameters: [
+      {
+        name: "target",
+        summary: "The element or elements to listen on. An array gives one stop per target.",
+      },
+      { name: "what", summary: "A DOM event name, or an EVENT value." },
+      { name: "fn", summary: "Called with the event." },
+      {
+        name: "options",
+        summary: "margin and amount for EVENT.VIEW, start, end, follow and part for EVENT.SCROLL.",
+      },
+    ],
   },
   {
     id: "event-value",
@@ -61,13 +73,17 @@ export const listenEntries: ApiEntry[] = [
     kind: "function",
     group: "events",
     signature: "keepRunning(run: () => void): void",
-    summary: "Keeps the listeners started inside it running after the component detaches.",
+    summary:
+      "Keeps the listeners and timers started inside it running after the component detaches.",
     bullets: [
-      "Listeners started inside run are not stopped on detach.",
-      "Each one runs until you call its stop function.",
+      "Without it, listen, setTimeout and setInterval in a component stop on detach.",
+      "A listener runs until you call its stop function, and an interval until clearInterval.",
       "Keep the stop function in a variable, so you can call it later.",
       "Use it for work that must go on after the page leaves the component, such as a log.",
     ],
     example: `<script>\nimport { EVENT, keepRunning, listen, onAttach } from "lusiajs";\n\nlet stopWatching = () => {};\n\nonAttach((root) => {\n  const section = root.querySelector("section")!;\n  keepRunning(() => {\n    stopWatching = listen(section, EVENT.VIEW, ({ in: visible }) => {\n      console.log("Section visible:", visible);\n    });\n  });\n});\n\nfunction stop() {\n  stopWatching();\n}\n</script>\n\n<section>Logs its view state</section>\n<button onclick={stop}>Stop watching</button>`,
+    parameters: [
+      { name: "run", summary: "Runs now. Listeners started inside it keep running after detach." },
+    ],
   },
 ];

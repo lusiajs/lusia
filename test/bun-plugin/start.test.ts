@@ -13,6 +13,15 @@ describe("startModule", () => {
   });
 });
 
+describe("startModule with prefetch off", () => {
+  test("turns route link prefetch off when lazy.prefetch is none", () => {
+    expect(startModule({ "/": "/app/src/pages/Home.lusia" }, false)).toBe(
+      'import { startRoutes } from "lusiajs/internal";\n' +
+        'startRoutes({ "/": () => import("/app/src/pages/Home.lusia") }, document.body, { prefetch: false });\n',
+    );
+  });
+});
+
 describe("withStartTag", () => {
   test("adds the start script before </body>", () => {
     expect(withStartTag("<body><p>hi</p></body>")).toBe(

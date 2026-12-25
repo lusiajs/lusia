@@ -1,6 +1,6 @@
 import { attach, type Instance } from "lusiajs";
 import { createTarget } from "../cells.ts";
-import { formatMs, timed, type Result } from "../report.ts";
+import { formatMs, nextFrame, timed, type Result } from "../report.ts";
 import Mover from "./Mover.lusia";
 
 export const MOVERS = 1000;
@@ -31,10 +31,6 @@ function attachMovers(target: Element, total: number): Instance[] {
 
 function toggleWidth(target: HTMLElement): void {
   target.style.width = target.style.width === NARROW ? WIDE : NARROW;
-}
-
-function nextFrame(): Promise<number> {
-  return new Promise((resolve) => requestAnimationFrame(resolve));
 }
 
 /** Counts the animation frames that run in `ms` after `change`. */

@@ -10,6 +10,8 @@ describe("parseCommand", () => {
   test("build uses the defaults", async () => {
     expect(await parseCommand(["build"], NO_ENV)).toEqual({
       name: "build",
+      mode: "production",
+      env: {},
       dir: ".",
       outdir: resolve("dist"),
       minify: true,
@@ -25,6 +27,8 @@ describe("parseCommand", () => {
   test("build reads its options", async () => {
     expect(await parseCommand(["build", "app", "--outdir", "out", "--no-minify"], NO_ENV)).toEqual({
       name: "build",
+      mode: "production",
+      env: {},
       dir: "app",
       outdir: resolve("out"),
       minify: false,
@@ -58,6 +62,8 @@ describe("parseCommand", () => {
   test("dev defaults to port 3000, uses PORT, and --port wins", async () => {
     expect(await parseCommand(["dev"], NO_ENV)).toEqual({
       name: "dev",
+      mode: "dev",
+      env: {},
       dir: ".",
       port: 3000,
       portChosen: false,
@@ -69,6 +75,8 @@ describe("parseCommand", () => {
     });
     expect(await parseCommand(["dev"], { PORT: "3100" })).toEqual({
       name: "dev",
+      mode: "dev",
+      env: {},
       dir: ".",
       port: 3100,
       portChosen: true,
@@ -80,6 +88,8 @@ describe("parseCommand", () => {
     });
     expect(await parseCommand(["dev", "--port", "3196"], { PORT: "3100" })).toEqual({
       name: "dev",
+      mode: "dev",
+      env: {},
       dir: ".",
       port: 3196,
       portChosen: true,

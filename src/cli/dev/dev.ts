@@ -30,6 +30,10 @@ const INTERRUPT_EXIT_CODE = 130;
 
 export interface DevOptions {
   dir: string;
+  /** The env file mode, dev by default. Its values are read again when an env file changes. */
+  mode: string;
+  /** The LUSIA_PUBLIC_ values for the mode. */
+  env: Record<string, string>;
   port: number;
   portChosen: boolean;
   /** Hides the timing lines. Errors and file changes still show. */
@@ -50,6 +54,8 @@ export interface DevHandle {
 
 export async function startDev({
   dir,
+  mode,
+  env,
   port,
   portChosen,
   quiet = false,
@@ -89,6 +95,8 @@ export async function startDev({
     root,
     cache,
     server,
+    mode,
+    env,
     lazy,
     animate,
     screens,

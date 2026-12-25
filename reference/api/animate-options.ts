@@ -99,6 +99,7 @@ export const animateOptionEntries: ApiEntry[] = [
           },
           {
             name: "QUART",
+            default: true,
             summary: "Strong curve, t to the fourth.",
           },
           {
@@ -141,6 +142,7 @@ export const animateOptionEntries: ApiEntry[] = [
       },
       {
         name: "INOUT",
+        default: true,
         summary: "Slow at both ends, fast in the middle.",
       },
     ],

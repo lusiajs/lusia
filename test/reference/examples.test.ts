@@ -21,17 +21,17 @@ function compileError(source: string): string | undefined {
   }
 }
 
-function checkExample(entry: ApiEntry): string | undefined {
-  const shape = exampleShape(entry.example);
+function checkCode(code: string): string | undefined {
+  const shape = exampleShape(code);
   if (shape === "typescript") {
-    const errors = syntaxErrors(entry.example);
+    const errors = syntaxErrors(code);
     return errors.length > 0 ? errors.join("\n") : undefined;
   }
-  return compileError(componentSource(entry.example, shape));
+  return compileError(componentSource(code, shape));
 }
 
-function verify(entry: ApiEntry): void {
-  const error = checkExample(entry);
+function verify(entry: ApiEntry, code: string): void {
+  const error = checkCode(code);
   const known = KNOWN_BROKEN_EXAMPLES[entry.id];
   if (known !== undefined) {
     expect(error, `${entry.id} now passes. Remove it from KNOWN_BROKEN_EXAMPLES.`).toBe(known);
@@ -50,7 +50,10 @@ describe("reference examples: each example compiles or parses", () => {
       test.skip(`${entry.id} (unchecked: ${reason})`, () => {});
       continue;
     }
-    test(entry.id, () => verify(entry));
+    test(entry.id, () => verify(entry, entry.example));
+    (entry.examples ?? []).forEach((extra, index) => {
+      test(`${entry.id} extra example ${index + 1}`, () => verify(entry, extra.code));
+    });
   }
 });
 

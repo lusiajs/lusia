@@ -1,4 +1,4 @@
-import type { ApiEntry, ApiMember } from "#reference/api.ts";
+import type { ApiEntry, ApiMember, ApiOption, ApiParameter } from "#reference/api.ts";
 import { findApiById } from "./api-lookup.ts";
 import type { CompletionItemData } from "./completion-data.ts";
 import type { HoverResult } from "./hover.ts";
@@ -56,6 +56,8 @@ export function apiDocsMarkdown(entry: ApiEntry): string {
     "",
     ...tableMarkdown(entry.table),
     ...membersMarkdown(entry),
+    ...optionsMarkdown(entry.options),
+    ...parametersMarkdown(entry.parameters),
     "Example:",
     "",
     fence(exampleLanguage(entry.example), entry.example),
@@ -75,11 +77,32 @@ function membersMarkdown(entry: ApiEntry): string[] {
   return ["Members:", "", ...memberLines(entry.name, entry.members), ""];
 }
 
+function optionsMarkdown(options: ApiOption[] | undefined): string[] {
+  if (!options) return [];
+  return ["Options:", "", ...options.map(optionLine), ""];
+}
+
+function optionLine(option: ApiOption): string {
+  const value = option.default === undefined ? "" : ` = ${option.default}`;
+  return `- \`${option.name}: ${option.type}${value}\`: ${option.summary}`;
+}
+
+function parametersMarkdown(parameters: ApiParameter[] | undefined): string[] {
+  if (!parameters) return [];
+  return [
+    "Parameters:",
+    "",
+    ...parameters.map((parameter) => `- \`${parameter.name}\`: ${parameter.summary}`),
+    "",
+  ];
+}
+
 function memberLines(path: string, members: ApiMember[]): string[] {
   return members.flatMap((member) => {
     const memberPath = `${path}.${member.name}`;
+    const mark = member.default ? " (default)" : "";
     return [
-      `- \`${memberPath}\`: ${member.summary}`,
+      `- \`${memberPath}\`: ${member.summary}${mark}`,
       ...memberLines(memberPath, member.members ?? []),
     ];
   });

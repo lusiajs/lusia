@@ -1,6 +1,6 @@
 export const USAGE = `Usage:
-  lusia build  [dir] [--outdir dist] [--no-minify] [--no-cache] [--quiet]
-  lusia dev    [dir] [--port 3000] [--no-cache] [--quiet]
+  lusia build  [dir] [--outdir dist] [--mode name] [--no-minify] [--no-cache] [--quiet]
+  lusia dev    [dir] [--port 3000] [--mode name] [--no-cache] [--quiet]
   lusia format [paths...] [--check] [--no-cache] [--quiet]
   lusia lint   [paths...] [--fix] [--max-warnings 0] [--quiet]
   lusia clean  [dir] [--quiet]
@@ -9,6 +9,8 @@ export const USAGE = `Usage:
   clean     Deletes the .lusia/cache folder of the app (the disk caches). Nothing else
   paths     .lusia files, folders or globs (default: .)
   --outdir  Output folder, relative to the current folder (default: dist inside the app folder)
+  --mode    Env file mode: also reads .env.NAME and .env.NAME.local (default: production for
+            build, dev for dev). Only LUSIA_PUBLIC_ names reach client code
   --port    Dev server port (default: $PORT or 3000; if 3000 is taken, the next free port)
   --check   List the files that would change and exit 1, without writing
   --no-cache  Build without the disk caches (lusia build and dev). Format: format every file

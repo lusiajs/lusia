@@ -10,6 +10,7 @@ export {
 export { bindListen } from "./listen/bind-listen.ts";
 export type { Binder, Cleanup } from "./dom/template/bindings.ts";
 export { bindComponent, defineComponent } from "./dom/component/component.ts";
+export { componentTimers } from "./dom/component/timers.ts";
 export type { Host } from "./dom/component/component.ts";
 export { bindContent } from "./dom/component/content.ts";
 export { bindHtml } from "./dom/template/html.ts";
@@ -37,5 +38,6 @@ export { setAnimateConfig } from "./animate/options/config.ts";
 export { setScreens } from "./screen/screens-store.ts";
 export { animateConfigFromNames } from "./animate/options/config-names.ts";
 export { startRoutes } from "./router/start.ts";
+export { registerPagePrefetch } from "./router/prefetch.ts";
 export { settledRenders } from "./ssr/hold.ts";
 export type { RoutePages } from "./router/start.ts";

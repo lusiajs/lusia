@@ -1,13 +1,28 @@
 import { parseArgs } from "node:util";
+import { loadEnvFrom } from "#config/env/load-env.ts";
 import type { Command } from "./command.ts";
 import { readConfig } from "./config.ts";
 import { appDir, configDir, pathsOf } from "./paths.ts";
 import { cacheOf, DEFAULT_PORT, lazyOf, outdirOf } from "./settings.ts";
 import { UsageError, withUsageErrors } from "./usage-error.ts";
 import { parseMaxWarnings, parsePort } from "./values.ts";
+import type { EnvValues } from "#config/env/load-env.ts";
 
 export { UsageError };
 export type { Command };
+
+const DEV_MODE = "dev";
+const PRODUCTION_MODE = "production";
+const MODE_NAME = /^[\w-]+(\.[\w-]+)*$/;
+
+// --mode names the env files to read. Each command has its own default.
+function modeOf(flag: string | undefined, fallback: string): string {
+  if (flag === undefined) return fallback;
+  if (!MODE_NAME.test(flag)) {
+    throw new UsageError(`--mode takes a name such as staging, got "${flag}"`);
+  }
+  return flag;
+}
 
 export async function parseCommand(
   argv: string[],
@@ -15,7 +30,7 @@ export async function parseCommand(
 ): Promise<Command> {
   const [name, ...rest] = argv;
   if (!name || name === "help" || name === "--help" || name === "-h") return { name: "help" };
-  if (name === "build") return parseBuild(rest);
+  if (name === "build") return parseBuild(rest, env);
   if (name === "dev") return parseDev(rest, env);
   if (name === "clean") return parseClean(rest);
   if (name === "format") return parseFormat(rest);
@@ -40,7 +55,7 @@ function parseClean(args: string[]): Command {
   };
 }
 
-async function parseBuild(args: string[]): Promise<Command> {
+async function parseBuild(args: string[], env: EnvValues): Promise<Command> {
   const { values, positionals } = withUsageErrors(() =>
     parseArgs({
       args,
@@ -50,14 +65,18 @@ async function parseBuild(args: string[]): Promise<Command> {
         "no-minify": { type: "boolean" },
         quiet: { type: "boolean" },
         "no-cache": { type: "boolean" },
+        mode: { type: "string" },
       },
     }),
   );
   const dir = appDir(positionals);
+  const mode = modeOf(values.mode, PRODUCTION_MODE);
   const config = await readConfig(dir);
   return {
     name: "build",
     dir,
+    mode,
+    env: loadEnvFrom(dir, mode, env),
     outdir: outdirOf(dir, values.outdir, config),
     minify: values["no-minify"] ? false : (config.minify ?? true),
     routes: config.routes ?? {},
@@ -70,7 +89,7 @@ async function parseBuild(args: string[]): Promise<Command> {
   };
 }
 
-async function parseDev(args: string[], env: Record<string, string | undefined>): Promise<Command> {
+async function parseDev(args: string[], env: EnvValues): Promise<Command> {
   const { values, positionals } = withUsageErrors(() =>
     parseArgs({
       args,
@@ -79,16 +98,20 @@ async function parseDev(args: string[], env: Record<string, string | undefined>)
         port: { type: "string" },
         quiet: { type: "boolean" },
         "no-cache": { type: "boolean" },
+        mode: { type: "string" },
       },
     }),
   );
   const dir = appDir(positionals);
+  const mode = modeOf(values.mode, DEV_MODE);
   const config = await readConfig(dir);
   const chosenPort = values.port ?? env.PORT;
   const port = chosenPort === undefined ? config.dev?.port : parsePort(chosenPort);
   return {
     name: "dev",
     dir,
+    mode,
+    env: loadEnvFrom(dir, mode, env),
     port: port ?? DEFAULT_PORT,
     portChosen: port !== undefined,
     quiet: values.quiet ?? false,

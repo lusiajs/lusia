@@ -12,6 +12,7 @@ export interface PrerenderOptions {
   outdir: string;
   routes: Record<string, string>;
   settings: RenderSettings;
+  env: Record<string, string>;
 }
 
 const NOT_FOUND_ROUTE = "*";
@@ -38,6 +39,7 @@ export async function prerenderRoutes(options: PrerenderOptions): Promise<void> 
       pages,
       indexPath,
       settings: options.settings,
+      env: options.env,
     });
     rendered.push({ file, result });
   }

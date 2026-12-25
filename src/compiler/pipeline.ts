@@ -1,6 +1,7 @@
 import { hash } from "./id.ts";
 import { ownClassNames, scopeClassesOf } from "./style/scope-classes.ts";
 import { importsWithSplits } from "./lazy/plan.ts";
+import { pagePrefetchCode, splitSpecifiers } from "./lazy/pages.ts";
 import type { LazyOptions } from "./lazy/options.ts";
 import { splitImports } from "./parse/imports.ts";
 import { parse, type Section } from "./parse/sections.ts";
@@ -89,12 +90,8 @@ export function compileParts(
     parsed.head?.content,
     parsed.nossr,
   ]);
-  const imports = importsWithSplits(
-    statements,
-    `${parsed.markup}\n${parsed.head?.content ?? ""}`,
-    body,
-    options.lazy,
-  );
+  const markup = `${parsed.markup}\n${parsed.head?.content ?? ""}`;
+  const imports = importsWithSplits(statements, markup, body, options.lazy);
   const classes = ownClassNames(scopes);
   const template = compileTemplate(parsed.markup, file, parsed.markupLine, components, classes);
   const head = parsed.head
@@ -102,10 +99,18 @@ export function compileParts(
     : undefined;
   rewriteTemplateProps(template, script.names, file);
   if (head) rewriteTemplateProps(head, script.names, file);
+  const specifiers = splitSpecifiers(
+    options.lazy,
+    statements.flatMap((statement) => (statement.lusia ? [statement.lusia] : [])),
+    `${parsed.markup}\n${parsed.head?.content ?? ""}`,
+    body,
+  );
+  const pages = pagePrefetchCode(head ? [template, head] : [template], specifiers);
   const generated = generate({
-    imports,
+    imports: pages === "" ? imports : `${imports}\n${pages}`,
     body: script.body,
     bodyLine: parsed.script?.line ?? 1,
+    markup,
     template,
     head,
     noSsr: noSsrParts(parsed.nossr, parsed.fallback !== null, file),
