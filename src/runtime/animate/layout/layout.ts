@@ -33,6 +33,8 @@ interface Watched {
 const watched = new Set<Watched>();
 const probe: LayoutKey = { x: 0, y: 0, width: 0, height: 0 };
 let scheduled = false;
+/** A change was reported and no frame has read it yet. */
+let unread = false;
 
 /** Glides el whenever its layout box changes. `onChange` runs before each glide, in the write phase, and may update `spec`. Returns the stop function. */
 export function watchLayout(
@@ -56,12 +58,26 @@ export function watchLayout(
   copyBox(item.glide.view, item.rect);
   watched.add(item);
   observeSize(item.el);
-  if (watched.size === 1) startListening(request);
+  if (watched.size === 1) startListening(layoutMayChange, readLateChange);
   return () => forget(item);
+}
+
+function layoutMayChange(): void {
+  unread = true;
+  request();
+}
+
+function readLateChange(): void {
+  if (unread) update();
 }
 
 function frame(): void {
   scheduled = false;
+  update();
+}
+
+function update(): void {
+  unread = false;
   for (const item of watched) readItem(item);
   const now = performance.now();
   for (const item of watched) writeItem(item, now);
@@ -130,5 +146,5 @@ function forget(item: Watched): void {
   watched.delete(item);
   clearGlide(item.glide, item.el);
   unobserveSize(item.el);
-  if (watched.size === 0) stopListening(request);
+  if (watched.size === 0) stopListening(layoutMayChange);
 }
