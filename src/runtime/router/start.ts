@@ -5,7 +5,7 @@ import { findRoute } from "./find.ts";
 import { pathState } from "./location.ts";
 import { routeKeys } from "./params.ts";
 import { followLinks } from "./links.ts";
-import { createChunkLoader } from "../dom/lazy/chunk-load.ts";
+import { memoizeLoad } from "../dom/lazy/lazy-load.ts";
 import { addPrefetchHandler } from "./prefetch.ts";
 import { cancelHashScroll, scrollToHash, watchTraversal } from "./scroll.ts";
 
@@ -28,9 +28,7 @@ export function startRoutes(
 ): Promise<void> {
   const keys = Object.keys(pages);
   routeKeys.set(keys);
-  const chunks = Object.fromEntries(
-    keys.map((key) => [key, createChunkLoader(() => pages[key]!().then((page) => page.default))]),
-  );
+  const chunks = Object.fromEntries(keys.map((key) => [key, memoizeLoad(pages[key]!)]));
   const fallbacks = options.fallbacks;
   let current: Instance | undefined;
   let loadingShown = false;

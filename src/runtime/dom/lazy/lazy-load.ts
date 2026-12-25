@@ -1,10 +1,12 @@
 import type { Component } from "../component/component.ts";
+import { chunkImport } from "./chunk-import.ts";
 import { createChunkLoader, type ChunkLoader } from "./chunk-load.ts";
 
 export type LazyLoad = () => Promise<{ default: Component }>;
 
 export function memoizeLoad(load: LazyLoad): ChunkLoader<Component> {
-  return createChunkLoader(() => load().then((module) => module.default));
+  const importChunk = chunkImport(load);
+  return createChunkLoader(() => importChunk().then((module) => module.default));
 }
 
 export function whenIdle(task: () => void): void {
