@@ -1,5 +1,6 @@
 import { resolveConfig } from "../config/resolve.ts";
 import { APP_SCOPE } from "../config/scope.ts";
+import { chunkImport } from "../dom/lazy/chunk-import.ts";
 import { createChunkLoader } from "../dom/lazy/chunk-load.ts";
 import { isPlainSameOriginLink } from "./links.ts";
 import { matchPattern, normalizePath } from "./pattern.ts";
@@ -49,7 +50,7 @@ export function registerPagePrefetch(
   exact: boolean,
   loads: (() => Promise<unknown>)[],
 ): void {
-  const chunks = loads.map((load) => createChunkLoader(load));
+  const chunks = loads.map((load) => createChunkLoader(chunkImport(load)));
   const wanted = normalizePath(pattern);
   addPrefetchHandler((path) => {
     const matches = exact
