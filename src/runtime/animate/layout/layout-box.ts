@@ -39,11 +39,15 @@ export function copyBox(to: Box, from: Box): void {
 }
 
 // A mode that does not follow place or size jumps to the target there.
-export function glideBox(from: Box, to: Box, e: number, mode: LayoutMode, out: Box): void {
-  out.left = mode.place ? lerp(from.left, to.left, e) : to.left;
-  out.top = mode.place ? lerp(from.top, to.top, e) : to.top;
-  out.width = mode.size ? lerp(from.width, to.width, e) : to.width;
-  out.height = mode.size ? lerp(from.height, to.height, e) : to.height;
+export function followMode(visual: Box, to: Box, mode: LayoutMode): void {
+  if (!mode.place) {
+    visual.left = to.left;
+    visual.top = to.top;
+  }
+  if (!mode.size) {
+    visual.width = to.width;
+    visual.height = to.height;
+  }
 }
 
 export function slideFor(visual: Box, to: Box, out: Slide): void {
@@ -79,10 +83,6 @@ export function cssWidth(edges: Edges, width: number): number {
 // A content-box height leaves out the padding and border.
 export function cssHeight(edges: Edges, height: number): number {
   return edges.borderBox ? height : Math.max(0, height - edges.y);
-}
-
-function lerp(from: number, to: number, e: number): number {
-  return from + (to - from) * e;
 }
 
 function px(text: string): number {

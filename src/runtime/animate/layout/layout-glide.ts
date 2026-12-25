@@ -1,12 +1,19 @@
 import { animateDefault } from "../options/defaults.ts";
-import type { EaseStyle } from "../modes/easing.ts";
 import { readEase, type EaseValue } from "../options/keyform.ts";
-import { EASE, type Ease } from "../modes/modes.ts";
+import {
+  boxAt,
+  clearSpeed,
+  keepMissingSpeed,
+  progressAt,
+  readSpeed,
+  type Course,
+} from "./layout-speed.ts";
+import { EASE } from "../modes/modes.ts";
 import {
   copyBox,
   cssHeight,
   cssWidth,
-  glideBox,
+  followMode,
   layoutPlace,
   newBox,
   newSlide,
@@ -18,6 +25,7 @@ import {
 } from "./layout-box.ts";
 import type { LayoutMode } from "../modes/layout-mode.ts";
 
+/** The timing is read again at each play, so it can come from variables. */
 export interface GlideSpec {
   mode: LayoutMode;
   duration: number;
@@ -29,15 +37,14 @@ export interface GlideSpec {
 }
 
 /** One element's glide. `view` is the visual box the last frame showed. */
-export interface Glide {
+export interface Glide extends Course {
   spec: GlideSpec;
   active: boolean;
-  begin: number;
-  easeStyle: EaseStyle;
-  ease: Ease;
   view: Box;
-  from: Box;
   to: Box;
+  /** The target and the time of the last frame, for the speed a new glide starts with. */
+  aim: Box;
+  steppedAt: number;
   visual: Box;
   writtenSlide: Slide;
   /** The layout place at the size written this frame, for the slide. */
@@ -55,11 +62,16 @@ export function newGlide(spec: GlideSpec): Glide {
     spec,
     active: false,
     begin: 0,
+    duration: 0,
+    delay: 0,
+    speed: newBox(),
     easeStyle: EASE.STYLE.QUART,
     ease: EASE.INOUT,
     view: newBox(),
     from: newBox(),
     to: newBox(),
+    aim: newBox(),
+    steppedAt: 0,
     visual: newBox(),
     writtenSlide: newSlide(),
     place: newBox(),
@@ -72,6 +84,8 @@ export function newGlide(spec: GlideSpec): Glide {
 
 // Easing is read here so engine defaults are current.
 export function startGlide(glide: Glide, el: HTMLElement, now: number): void {
+  if (glide.active) readSpeed(glide, glide.aim, glide.steppedAt, glide.speed);
+  else clearSpeed(glide.speed);
   const easing = readEase(glide.spec.easing);
   const engine = animateDefault();
   glide.easeStyle = easing.easeStyle ?? engine.easeStyle;
@@ -81,21 +95,25 @@ export function startGlide(glide: Glide, el: HTMLElement, now: number): void {
     readEdges(el, glide.edges);
   }
   copyBox(glide.from, glide.view);
+  glide.duration = glide.spec.duration;
+  glide.delay = glide.spec.delay;
+  keepMissingSpeed(glide, glide.to);
   glide.begin = now;
   glide.active = true;
 }
 
 /** Writes this frame's glide. Returns false once it ends and the element is back on its layout box. */
 export function stepGlide(glide: Glide, el: HTMLElement, now: number): boolean {
-  const { duration, delay, mode, hold } = glide.spec;
-  const elapsed = now - glide.begin - delay;
-  const progress = duration > 0 ? Math.min(1, Math.max(0, elapsed / duration)) : 1;
+  const { mode, hold } = glide.spec;
+  const progress = progressAt(glide, now);
   if (progress >= 1 && !hold) {
     clearGlide(glide, el);
     return false;
   }
-  const eased = glide.ease(glide.easeStyle, progress);
-  glideBox(glide.from, glide.to, eased, mode, glide.visual);
+  boxAt(glide, glide.to, now, glide.visual);
+  followMode(glide.visual, glide.to, mode);
+  copyBox(glide.aim, glide.to);
+  glide.steppedAt = now;
   if (mode.size) writeSize(glide, el);
   if (mode.place) writeSlide(glide, el);
   if (progress < 1) return true;

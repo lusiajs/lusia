@@ -34,7 +34,8 @@ export function bindTrigger(
   else if (on === ON.HOVER) bindHover(el, group, once, options.hover, cleanups);
   else if (on === ON.SCROLL) bindScroll(el, options.scroll, group, cleanups);
   else if (pointer) bindPointer(el, pointer, cleanups);
-  else if (glideTarget && glide) bindGlideTarget(el, glideTarget, glide, cleanups);
+  else if (glideTarget && glide)
+    bindGlideTarget(el, glideTarget, glide, () => group.refresh(), cleanups);
   else if (glide) cleanups.push(watchLayout(el, glide, once, () => void group.forward()));
 }
 
