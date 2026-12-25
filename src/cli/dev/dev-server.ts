@@ -8,6 +8,7 @@ import { PACKAGE_URL_PREFIX } from "../build/package-manifest.ts";
 import { publicFile } from "../build/public.ts";
 import { RELOAD_PATH } from "./hot-reload.ts";
 import { now } from "../build/timings.ts";
+import { toSlowSpot, type SlowSpot } from "./slow-spot.ts";
 import type { Update } from "./update.ts";
 
 /** A GET with no file extension is a client route and gets index.html. */
@@ -29,6 +30,7 @@ export interface DevServerOptions {
   /** Called with the time from a publish to the page's `ready` report. */
   onReady?: (ms: number) => void;
   onBrowserError?: (error: BrowserError) => void;
+  onSlowSpot?: (spot: SlowSpot) => void;
 }
 
 export interface DevServer {
@@ -51,6 +53,7 @@ export function createDevServer({
   portChosen,
   onReady,
   onBrowserError,
+  onSlowSpot,
 }: DevServerOptions): DevServer {
   let assets: Assets = new Map();
   const hotModules = new Map<string, Blob>();
@@ -81,6 +84,7 @@ export function createDevServer({
           const report = parseReport(text);
           if (report?.type === "ready") reportReady();
           else if (report?.type === "browser-error") reportBrowserError(report);
+          else if (report?.type === "slow") reportSlowSpot(report);
         },
       },
     }),
@@ -121,6 +125,11 @@ export function createDevServer({
     const browserError = toBrowserError(report);
     if (!browserError || isIgnoredBrowserError(browserError.message)) return;
     onBrowserError?.(browserError);
+  }
+
+  function reportSlowSpot(report: ClientReport): void {
+    const spot = toSlowSpot(report);
+    if (spot) onSlowSpot?.(spot);
   }
 
   function messagesFor(update: Update, modules: HotModule[]): object[] {

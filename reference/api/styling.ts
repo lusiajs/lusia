@@ -88,4 +88,42 @@ export const stylingEntries: ApiEntry[] = [
     ],
     example: `<style>\n.card :global(a) { color: tomato; }\n</style>`,
   },
+  {
+    id: "class-object",
+    name: "class={...}",
+    kind: "markup",
+    group: "styling",
+    signature: "class={{ active: isOn }} or class={[one, two]}",
+    summary: "Turns classes on and off with an object or a list.",
+    bullets: [
+      "In an object each key is a class. It is on while its value is true.",
+      "In a list each item is a class text or an object. false and null are skipped.",
+      'You can mix them with fixed text: class="card {{ active: isOn }}".',
+      'Put a name with a dash in quotes: { "is-open": isOpen }.',
+      "A key can use a variable directly. The class updates when the variable updates.",
+    ],
+    example: `<script>\n  import { variable } from "lusiajs";\n\n  const isOn = variable(false);\n\n  function toggle() {\n    isOn.value = !isOn.value;\n  }\n</script>\n\n<button class="button {{ active: isOn }}" onclick={toggle}>Press me</button>\n\n<style scoped>\n  .button {\n    padding: 8px;\n  }\n\n  .active {\n    background: tomato;\n  }\n</style>`,
+    examples: [
+      {
+        title: "A list",
+        code: `<script>\n  import { variable } from "lusiajs";\n\n  const size = variable("large");\n  const saved = variable(true);\n</script>\n\n<p class={["note", size, saved && "is-saved"]}>Saved</p>`,
+      },
+    ],
+  },
+  {
+    id: "style-object",
+    name: "style={...}",
+    kind: "markup",
+    group: "styling",
+    signature: "style={{ color, fontSize: size }}",
+    summary: "Sets CSS properties from an object.",
+    bullets: [
+      'Write names in camelCase, such as backgroundColor, or in quotes with dashes. A custom property is "--gap".',
+      'Write the unit yourself: width: size.value + "px". A plain number stays a plain number.',
+      "null and false remove the property.",
+      "Only the properties in the object are touched, so animate can move the same element.",
+      "For fixed styles, use a class and a <style> block instead.",
+    ],
+    example: `<script>\n  import { variable } from "lusiajs";\n\n  const color = variable("tomato");\n  const size = variable(16);\n\n  function grow() {\n    size.value += 4;\n  }\n</script>\n\n<p style={{ color, fontSize: \`\${size.value}px\` }}>Hello</p>\n<button onclick={grow}>Bigger</button>`,
+  },
 ];

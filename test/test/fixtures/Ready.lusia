@@ -1,0 +1,7 @@
+<script>
+  function markReady(element: Element) {
+    element.setAttribute("data-ready", "yes");
+  }
+</script>
+
+<div class="ready" use={markReady}>Ready</div>

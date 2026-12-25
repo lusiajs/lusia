@@ -45,6 +45,8 @@ const RUNTIME_IMPORT = `import {
   bindInput as __bindInput,
   bindPortal as __bindPortal,
   bindProp as __bindProp,
+  bindStyle as __bindStyle,
+  classText as __classText,
   bindSpread as __bindSpread,
   bindUse as __bindUse,
   componentTimers as __componentTimers,
@@ -131,7 +133,7 @@ export function generate({
       headFragment,
     ),
     ...(head ? [RENDER_HEAD] : []),
-    exportLine(id, dev, head !== undefined, noSsr),
+    exportLine(id, dev ? file : undefined, head !== undefined, noSsr),
   ].join("\n");
 }
 
@@ -140,8 +142,13 @@ function fallbackImport(noSsr: NoSsrParts | undefined): string[] {
   return [`import __Fallback from ${JSON.stringify(noSsr.fallbackSpecifier)};`];
 }
 
-function optionsOf(hasHead: boolean, noSsr: NoSsrParts | undefined): string {
+function optionsOf(
+  hasHead: boolean,
+  noSsr: NoSsrParts | undefined,
+  devFile: string | undefined,
+): string {
   const entries = [
+    ...(devFile !== undefined ? [`file: ${JSON.stringify(devFile)}`] : []),
     ...(hasHead ? ["head: __renderHead"] : []),
     ...(noSsr ? ["noSsr: true"] : []),
     ...(noSsr?.fallbackSpecifier ? ["fallback: __Fallback"] : []),
@@ -151,10 +158,11 @@ function optionsOf(hasHead: boolean, noSsr: NoSsrParts | undefined): string {
 
 function exportLine(
   id: string,
-  dev: boolean,
+  /** Set in a dev build: its components can be swapped and timed. */
+  devFile: string | undefined,
   hasHead: boolean,
   noSsr: NoSsrParts | undefined,
 ): string {
-  const define = dev ? "__hotComponent" : "__defineComponent";
-  return `export default ${define}(${JSON.stringify(id)}, __css, __render${optionsOf(hasHead, noSsr)});`;
+  const define = devFile !== undefined ? "__hotComponent" : "__defineComponent";
+  return `export default ${define}(${JSON.stringify(id)}, __css, __render${optionsOf(hasHead, noSsr, devFile)});`;
 }

@@ -170,11 +170,11 @@ describe("flow and bind-value lint rules", () => {
   });
 
   test("bind-target passes bind-value on input, textarea and select", () => {
-    expect(
-      codes(
-        "<input bind-value={a} /><textarea bind-value={b}></textarea><select bind-value={c}></select>",
-      ),
-    ).toEqual([]);
+    const bindIssues = lintLusia(
+      "<input bind-value={a} /><textarea bind-value={b}></textarea><select bind-value={c}></select>",
+      childProps,
+    ).filter((issue) => issue.code === "bind-target");
+    expect(bindIssues).toEqual([]);
   });
 
   test("bind-target passes bind-value on a component tag, which writes back to the variable", () => {

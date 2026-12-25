@@ -1,4 +1,10 @@
-import { findPropsCall, parsePropDefs, type PropDef, type PropsCall } from "#language/parse/props.ts";
+import {
+  findPropsCall,
+  parsePropDefs,
+  type PropDef,
+  type PropsCall,
+} from "#language/parse/props.ts";
+import { listItems, objectEntries } from "../template/check/literals.ts";
 import { blankSections, scriptSection } from "#language/parse/sections.ts";
 
 /** The class names a value can give: its literal strings, or `{ wide }` with its printed type when it could be any string. */
@@ -82,7 +88,9 @@ export function markupClasses(source: string, resolveType?: ClassTypeResolver): 
     propsCall,
     resolveType,
   };
-  const readings = findClassExpressions(markup).map((expression) => readExpression(expression, context));
+  const readings = findClassExpressions(markup).map((expression) =>
+    readExpression(expression, context),
+  );
   for (const reading of readings) for (const value of reading.values) used.add(value);
   return {
     used,
@@ -92,6 +100,8 @@ export function markupClasses(source: string, resolveType?: ClassTypeResolver): 
 }
 
 function readExpression(expression: ClassExpression, context: ReadContext): ExpressionReading {
+  const open = expression.code.search(/\S/);
+  if (expression.code[open] === "{") return readClassObject(expression.code, open);
   if (usesConcat(expression.code, context.script) || ON_PURPOSE_COMMENT.test(expression.code)) {
     return unsafeReading();
   }
@@ -101,6 +111,13 @@ function readExpression(expression: ClassExpression, context: ReadContext): Expr
   if (undeclared.length === 0) return reading;
   if (!context.resolveType) return unsafeReading();
   return readUndeclared(reading, undeclared, expression, context.resolveType);
+}
+
+// In `{ active: isOn }` only the keys are classes. A computed key or a spread stays unknown.
+function readClassObject(code: string, open: number): ExpressionReading {
+  const entries = objectEntries(code, open);
+  const values = entries.flatMap(({ key }) => key.split(/\s+/));
+  return { ...emptyReading(), values, unsafe: entries.length !== listItems(code, open).length };
 }
 
 // A prop with a literal union gives its choices; any other prop value is unknown.

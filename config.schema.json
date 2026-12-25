@@ -100,7 +100,11 @@
             "content-part": { "enum": ["off", "warn", "error"] },
             "bind-target": { "enum": ["off", "warn", "error"] },
             "unused-class": { "enum": ["off", "warn", "error"] },
-            "untyped-class": { "enum": ["off", "warn", "error"] }
+            "untyped-class": { "enum": ["off", "warn", "error"] },
+            "image-alt": { "enum": ["off", "warn", "error"] },
+            "click-element": { "enum": ["off", "warn", "error"] },
+            "button-name": { "enum": ["off", "warn", "error"] },
+            "input-label": { "enum": ["off", "warn", "error"] }
           }
         }
       }

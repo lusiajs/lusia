@@ -5,7 +5,7 @@
   const tilt = {
     on: ON.MOUSE_MOVE,
     duration: 300,
-    play: ({ x, y }) => ({
+    play: ({ x, y }: { x: number; y: number }) => ({
       transform: `rotateX(${(0.5 - y) * 20}deg) rotateY(${(x - 0.5) * 20}deg)`,
     }),
   };

@@ -9,6 +9,7 @@ import { placeServerLoad } from "./lazy-server.ts";
 import { currentGuard, runGuarded } from "../../variable/guard.ts";
 import { keepPlace } from "../hot/owner.ts";
 import { isServerRender } from "../../ssr/flag.ts";
+import { trackLoad } from "./loading.ts";
 
 export type { LazyLoad } from "./lazy-load.ts";
 export type LazyPrefetch = "idle" | "view" | "none";
@@ -87,23 +88,25 @@ function placeLoading(
   const show = () => {
     sentinel?.remove();
     sentinel = undefined;
-    loader.fetch.load().then(
-      (component) => {
-        loader.remember(component);
-        if (detached) return;
-        removeFallback();
-        removeFallback = noop;
-        // The parent may have changed since placement: it can be a fragment that was already emptied.
-        runGuarded(guard, () => {
-          removeLoaded = placeLoaded(component);
-        });
-      },
-      (error: unknown) => {
-        if (detached) return;
-        const failure = runtimeError("L2057", { message: messageOf(error) });
-        if (guard) guard(failure);
-        else reportError(failure);
-      },
+    trackLoad(
+      loader.fetch.load().then(
+        (component) => {
+          loader.remember(component);
+          if (detached) return;
+          removeFallback();
+          removeFallback = noop;
+          // The parent may have changed since placement: it can be a fragment that was already emptied.
+          runGuarded(guard, () => {
+            removeLoaded = placeLoaded(component);
+          });
+        },
+        (error: unknown) => {
+          if (detached) return;
+          const failure = runtimeError("L2057", { message: messageOf(error) });
+          if (guard) guard(failure);
+          else reportError(failure);
+        },
+      ),
     );
   };
 

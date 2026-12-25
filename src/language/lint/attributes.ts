@@ -8,11 +8,14 @@ export interface AttributeName {
   name: string;
   offset: number;
   value: AttributeValue;
+  /** The text of a static value: `alt=""` gives "". Undefined for a bare name or an expression. */
+  text: string | undefined;
 }
 
 const ATTRIBUTE_NAME = /[A-Za-z_:][\w:.-]*/g;
 const UNQUOTED_VALUE = /[^\s"'{/>]+/y;
 const EQUALS_AND_NEXT = /^\s*=\s*(\S?)/;
+const SPREAD_START = /^\{\s*\.\.\./;
 
 export function tagAttributes(markup: string, nameEnd: number): AttributeName[] {
   const end = tagEnd(markup, nameEnd);
@@ -21,14 +24,44 @@ export function tagAttributes(markup: string, nameEnd: number): AttributeName[] 
   return [...masked.matchAll(ATTRIBUTE_NAME)].map((match) => ({
     name: match[0],
     offset: nameEnd + match.index,
-    value: valueKindAfter(attrs.slice(match.index + match[0].length)),
+    ...valueAfter(attrs.slice(match.index + match[0].length)),
   }));
 }
 
-function valueKindAfter(rest: string): AttributeValue {
+/** True when the tag has a bare `{...spread}`. A `{...}` after `=` is an expression value, not a spread. */
+export function hasSpreadAttribute(markup: string, nameEnd: number): boolean {
+  const attrs = markup.slice(nameEnd, tagEnd(markup, nameEnd));
+  let afterEquals = false;
+  for (let i = 0; i < attrs.length; i++) {
+    const ch = attrs.charAt(i);
+    if (ch === '"' || ch === "'") {
+      i = closingQuote(attrs, i);
+      afterEquals = false;
+    } else if (ch === "{") {
+      if (!afterEquals && SPREAD_START.test(attrs.slice(i))) return true;
+      i = expressionLast(attrs, i);
+      afterEquals = false;
+    } else if (ch === "=") {
+      afterEquals = true;
+    } else if (!/\s/.test(ch)) {
+      afterEquals = false;
+    }
+  }
+  return false;
+}
+
+function valueAfter(rest: string): { value: AttributeValue; text: string | undefined } {
   const next = EQUALS_AND_NEXT.exec(rest);
-  if (!next) return "none";
-  return next[1] === "{" ? "expression" : "static";
+  if (!next) return { value: "none", text: undefined };
+  const first = next[1] ?? "";
+  if (first === "{") return { value: "expression", text: undefined };
+  return { value: "static", text: staticText(rest, next[0].length - first.length, first) };
+}
+
+function staticText(rest: string, start: number, first: string): string | undefined {
+  if (first === '"' || first === "'") return rest.slice(start + 1, closingQuote(rest, start));
+  UNQUOTED_VALUE.lastIndex = start;
+  return UNQUOTED_VALUE.exec(rest)?.[0];
 }
 
 function tagEnd(text: string, from: number): number {

@@ -71,6 +71,8 @@ describe("events", () => {
     expect(bindings).toEqual([
       {
         kind: "component",
+        line: 1,
+        column: 1,
         name: "badge",
         props: [{ name: "onclick", parts: [{ code: "f", line: 1, column: 17 }] }],
         binds: [],
@@ -135,6 +137,8 @@ describe("bind-value", () => {
     expect(bindings).toEqual([
       {
         kind: "component",
+        line: 1,
+        column: 1,
         name: "badge",
         props: [],
         binds: [{ prop: "value", attr: "bind-value", expr: { code: "x", line: 1, column: 20 } }],
@@ -152,6 +156,8 @@ describe("bind-value", () => {
     expect(bindings).toEqual([
       {
         kind: "component",
+        line: 1,
+        column: 1,
         name: "badge",
         props: [],
         binds: [

@@ -55,6 +55,8 @@ Thanks for helping. Read the rules, set up, then open a pull request.
    | `bun run format`     | Format all files                                                                                                 |
    | `bun run dev:stress` | Run the stress example on port 3000                                                                              |
 
+| `bun run size` | Bundle size per feature: minified and gzip KB, and the extra over the base app. `--json`, `--compare <file.json>` |
+
 > [!TIP]
 > Set `LUSIA_CHROMIUM` to a Chromium path to run the browser tests. Without it they are skipped.
 
