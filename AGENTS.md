@@ -32,7 +32,7 @@ The main agent reviews, runs `bun run check`, and merges into `dev`. Only the us
 
 # 7a. Versions of the sibling packages
 
-`create-lusiajs` uses the same version as `lusiajs` (a beta is `0.1.0-beta.1` in both). The VS Code extension (`vsix`) has the same `major.minor` as the lusia it supports and its own patch: lusia `0.1.x` goes with extension `0.1.x`, and every extension-only release bumps only the patch (`0.1.0`, `0.1.1`). The Marketplace rejects a fourth number (`0.1.0.1`) and pre-release suffixes, so the extension never uses them. When `lusia` moves to a new `major.minor`, also release `vsix` with that `major.minor`. Full rule: `vsix/CLAUDE.md`.
+`create-lusiajs` uses the same version as `lusiajs` (a beta is `0.1.0-beta.1` in both). The VS Code extension (`vsix`) has the same `major.minor` as the lusia it supports and its own patch: lusia `0.1.x` goes with extension `0.1.x`, and every extension-only release bumps only the patch (`0.1.0`, `0.1.1`). The Marketplace rejects a fourth number (`0.1.0.1`) and pre-release suffixes, so the extension never uses them. When `lusia` moves to a new `major.minor`, also release `vsix` with that `major.minor`. Full rule: `vsix/AGENTS.md`.
 
 # 8. Issues only for unfinished work
 
