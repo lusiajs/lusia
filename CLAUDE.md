@@ -58,9 +58,11 @@ In public names and docs: `variable.watch`, `count.onUpdate`, `UpdateOptions`. T
 
 A new option for the same idea reuses the word with a prefix: `duration` -> `outDuration`. Never add a synonym (`time`, `length`, `curve`, `transition`).
 
-# 14. The user designs markup syntax
+# 14. The user designs all public syntax
 
-Do not invent new syntax or borrow Svelte's (`{#if}`, runes, `export let`). Syntax changes need the user. `on:name={fn}` is the user's own design, not a borrowed one.
+Always ask the user before adding or changing anything an app developer writes: markup, function names and arguments, options, config keys, enum members. First show how it is used: a short example for each place it can be written, with the other ways to write it. Build only after the user picks.
+
+Do not invent new syntax or borrow Svelte's (`{#if}`, runes, `export let`). `on:name={fn}` is the user's own design, not a borrowed one.
 
 # 15. Docs showcase
 
