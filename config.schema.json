@@ -190,8 +190,22 @@
           "description": "Options for WHEN.VIEW",
           "properties": {
             "margin": {
-              "description": "How far inside the screen edge: a number of px, or a CSS length such as \"10%\". Default: \"0px\"",
-              "oneOf": [{ "type": "number" }, { "type": "string" }]
+              "description": "How far inside the screen edge: a number of px, a CSS length such as \"10%\", or one value per side. Default: \"0px\"",
+              "oneOf": [
+                { "type": "number" },
+                { "type": "string" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "One margin per side. Positive is inside the screen edge, negative is outside. A missing side is 0.",
+                  "properties": {
+                    "top": { "$ref": "#/$defs/viewSide" },
+                    "right": { "$ref": "#/$defs/viewSide" },
+                    "bottom": { "$ref": "#/$defs/viewSide" },
+                    "left": { "$ref": "#/$defs/viewSide" }
+                  }
+                }
+              ]
             },
             "amount": {
               "type": "number",
@@ -283,6 +297,10 @@
     }
   },
   "$defs": {
+    "viewSide": {
+      "description": "One side of view.margin: a number of px, or a CSS length such as \"10%\" or \"5rem\".",
+      "oneOf": [{ "type": "number" }, { "type": "string" }]
+    },
     "easeStyle": {
       "enum": [
         "LINEAR",

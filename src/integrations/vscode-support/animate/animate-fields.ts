@@ -109,7 +109,8 @@ const OPTION_FIELDS: Record<string, CompletionItemData[]> = {
       kind: "property",
       insertText: "margin: $1",
       snippet: true,
-      detail: 'How far inside the screen edge, in px or a CSS length such as "10%" (default 0)',
+      detail:
+        'How far inside the screen edge: px, a CSS length such as "10%", or { top, right, bottom, left } (default 0)',
     },
     {
       label: "amount",

@@ -26,7 +26,8 @@ export const listenEntries: ApiEntry[] = [
       { name: "fn", summary: "Called with the event." },
       {
         name: "options",
-        summary: "margin and amount, for EVENT.VIEW.",
+        summary:
+          'margin and amount, for EVENT.VIEW. margin takes px, a CSS length, or sides such as { top: "4rem" }. Units such as rem are turned into px when watching starts.',
       },
     ],
   },

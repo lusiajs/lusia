@@ -87,7 +87,7 @@ export const RUNTIME_ANIMATE_CODES = {
   L2021: {
     message:
       'animate options margin must be a number of px or a CSS length such as "10%", got $value',
-    hint: 'Use a number of px, such as 40, or a string such as "10%".',
+    hint: 'Use a number of px, such as 40, a string such as "10%", or sides such as { top: 40 }.',
   },
   L2022: {
     message: "animate options amount must be a number from 0 to 1, got $value",

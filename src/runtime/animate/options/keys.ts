@@ -36,6 +36,7 @@ export const KEYFRAMES_HINT = "Use a number from 0 to 1, or 'ease'.";
 export const SPELLING_HINT = "Check the spelling of the key.";
 
 export const VIEW_KEYS: readonly string[] = ["margin", "amount", "reverse"];
+export const MARGIN_SIDE_KEYS: readonly string[] = ["top", "right", "bottom", "left"];
 export const HOVER_KEYS: readonly string[] = ["area", "inDelay", "outDelay", "out", "outDuration"];
 export const SCROLL_KEYS: readonly string[] = ["start", "end", "follow", "part"];
 export const SPACE_KEYS: readonly string[] = ["animateSpace"];

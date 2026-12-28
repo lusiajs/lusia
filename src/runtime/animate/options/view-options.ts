@@ -1,8 +1,17 @@
 import { runtimeError } from "../../errors.ts";
+import { readLength, type Length, type LengthParts } from "../value/length.ts";
 import { animateConfig } from "./config-store.ts";
+import { checkKeys } from "./check-keys.ts";
+import { MARGIN_SIDE_KEYS } from "./keys.ts";
+
+/** One margin for each side. A missing side is 0. Positive is inside the screen edge. */
+export type MarginSides = { top?: Length; right?: Length; bottom?: Length; left?: Length };
+
+/** A margin for all four sides, or one for each side: 40, "10%" or { top: 40, bottom: "10%" }. */
+export type ViewMargin = Length | MarginSides;
 
 export interface ViewOptions {
-  margin?: number | string;
+  margin?: ViewMargin;
   amount?: number;
   reverse?: boolean;
 }
@@ -14,15 +23,12 @@ export interface ViewSettings {
 
 /** The view fields as the item writes them: margin in CSS units, not rootMargin. */
 interface ViewDefault {
-  margin: number | string;
+  margin: ViewMargin;
   amount: number;
   reverse: boolean;
 }
 
 const LIBRARY_VIEW: ViewDefault = { margin: "0px", amount: 0.15, reverse: false };
-
-/** A CSS length or percentage, with an optional sign. A bare zero is allowed. */
-const CSS_LENGTH = /^(-?(?:\d+\.?\d*|\.\d+))(px|%|em|rem|vw|vh|vmin|vmax)?$/;
 
 function viewDefault(): ViewDefault {
   const view = animateConfig().view ?? {};
@@ -37,7 +43,7 @@ export function readViewOptions(options: ViewOptions): { view: ViewSettings; rev
   const base = viewDefault();
   return {
     view: {
-      rootMargin: readMargin(options.margin ?? base.margin),
+      rootMargin: readMargin(options.margin === undefined ? base.margin : options.margin),
       amount: readAmount(options.amount ?? base.amount),
     },
     reverse: readReverse(options.reverse ?? base.reverse),
@@ -53,24 +59,32 @@ function readReverse(reverse: boolean): boolean {
   return reverse;
 }
 
-// A positive margin shrinks the root box, so it maps to the negated rootMargin.
-function readMargin(margin: number | string): string {
-  if (typeof margin === "number") return numberMargin(margin);
-  return stringMargin(margin);
+// A positive margin shrinks the root box, so each side maps to the negated rootMargin.
+function readMargin(margin: ViewMargin): string {
+  if (typeof margin === "object") return sidesMargin(margin);
+  return sideMargin(margin);
 }
 
-function numberMargin(margin: number): string {
-  if (!Number.isFinite(margin)) throw badMargin(margin);
-  return `${-margin}px`;
+function sidesMargin(margin: MarginSides | null): string {
+  if (margin === null || Array.isArray(margin)) throw badMargin(margin);
+  checkKeys(margin, MARGIN_SIDE_KEYS);
+  const sides: Record<string, Length | undefined> = margin;
+  return MARGIN_SIDE_KEYS.map((side) => readSide(sides[side])).join(" ");
 }
 
-function stringMargin(margin: string): string {
-  const match = CSS_LENGTH.exec(margin.trim());
-  if (!match) throw badMargin(margin);
-  const value = Number(match[1]);
-  const unit = match[2];
-  if (unit === undefined && value !== 0) throw badMargin(margin);
-  return `${-value}${unit ?? "px"}`;
+function readSide(side: Length | undefined): string {
+  if (side === undefined) return "0px";
+  return sideMargin(side);
+}
+
+function sideMargin(side: Length): string {
+  const parts = readLength(side);
+  if (!parts) throw badMargin(side);
+  return negated(parts);
+}
+
+function negated(parts: LengthParts): string {
+  return `${-parts.value}${parts.unit}`;
 }
 
 function badMargin(margin: unknown): Error {

@@ -7,6 +7,7 @@ import { EASE } from "#runtime/animate/modes/modes.ts";
 import { ON } from "#runtime/animate/modes/trigger.ts";
 import { readOptions as readWith } from "#runtime/animate/options/trigger-options.ts";
 import { watchView } from "#runtime/animate/scroll/view.ts";
+import { setAnimateConfig } from "#runtime/animate/options/config.ts";
 
 const readBase = { duration: 300 };
 const readOptions = (on: Parameters<typeof readWith>[0], options: Parameters<typeof readWith>[1]) =>
@@ -318,5 +319,53 @@ describe("in view changes", () => {
     reportView(el, 0.2);
     reportView(el, 0.1);
     expect(calls).toEqual([true, false]);
+  });
+});
+
+describe("more margin per side", () => {
+  const sidesOf = (margin: unknown) => readOptions(ON.VIEW, { margin } as never).view.rootMargin;
+
+  test("one side sets only that side, the others are 0", () => {
+    expect(sidesOf({ top: 80 })).toBe("-80px 0px 0px 0px");
+    expect(sidesOf({ left: "10%" })).toBe("0px 0px 0px -10%");
+  });
+
+  test("all four sides are T R B L", () => {
+    expect(sidesOf({ top: 1, right: 2, bottom: 3, left: 4 })).toBe("-1px -2px -3px -4px");
+  });
+
+  test("mixed units keep the written unit", () => {
+    expect(sidesOf({ top: "4rem", bottom: "10%" })).toBe("-4rem 0px -10% 0px");
+  });
+
+  test("a negative side is outside the screen edge", () => {
+    expect(sidesOf({ top: -20 })).toBe("20px 0px 0px 0px");
+  });
+
+  test("an empty object is all 0", () => {
+    expect(sidesOf({})).toBe("0px 0px 0px 0px");
+  });
+
+  test("an unknown side names the four sides", () => {
+    expect(() => sidesOf({ topp: 80 })).toThrow(
+      'options has an unknown key "topp", use top, right, bottom or left',
+    );
+  });
+
+  test("null and an array are a bad margin", () => {
+    expect(() => sidesOf(null)).toThrow("animate options margin must be a number of px");
+    expect(() => sidesOf([80])).toThrow("animate options margin must be a number of px");
+  });
+
+  test("a bad value inside a side is a bad margin", () => {
+    expect(() => sidesOf({ top: "abc" })).toThrow("animate options margin must be a number of px");
+    expect(() => sidesOf({ top: "10" })).toThrow("animate options margin must be a number of px");
+  });
+
+  test("an app-wide object is replaced fully by an item margin", () => {
+    setAnimateConfig({ view: { margin: { top: 40 } } });
+    expect(readOptions(ON.VIEW, undefined).view.rootMargin).toBe("-40px 0px 0px 0px");
+    expect(sidesOf({ right: 10 })).toBe("0px -10px 0px 0px");
+    setAnimateConfig({});
   });
 });

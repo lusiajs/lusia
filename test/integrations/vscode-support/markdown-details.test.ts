@@ -17,7 +17,7 @@ describe("hover markdown: options, parameters and defaults", () => {
 
   test("keeps a union type whole in an option line", () => {
     const text = apiDocsMarkdown(entryOf("animate-options"));
-    expect(text).toContain("`margin: number | string = 0px`");
+    expect(text).toContain("`margin: number | string | { top?, right?, bottom?, left? } = 0px`");
   });
 
   test("lists each parameter by name", () => {

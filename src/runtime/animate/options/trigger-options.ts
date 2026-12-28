@@ -8,15 +8,8 @@ import {
   type HoverOptions,
   type HoverRead,
 } from "./hover-options.ts";
-import {
-  HOVER_KEYS,
-  keyList,
-  SCROLL_KEYS,
-  SPACE_KEYS,
-  SPELLING_HINT,
-  unknownKeyValues,
-  VIEW_KEYS,
-} from "./keys.ts";
+import { HOVER_KEYS, SCROLL_KEYS, SPACE_KEYS, VIEW_KEYS } from "./keys.ts";
+import { checkKeys } from "./check-keys.ts";
 import { readViewOptions, sameView, type ViewOptions, type ViewSettings } from "./view-options.ts";
 import { readScroll, sameScroll, type ScrollOptions, type ScrollRead } from "./scroll-options.ts";
 
@@ -88,17 +81,4 @@ export function sameOptions(a: ReadOptions, b: ReadOptions): boolean {
 
 function onName(on: On | Source): string {
   return isOn(on) ? `ON.${String(on.description)}` : "a variable";
-}
-
-function checkKeys<T extends object>(options: TriggerOptions, allowed: readonly string[]): T {
-  if (typeof options !== "object" || options === null) {
-    throw runtimeError("L2011", { keys: keyList(allowed), value: String(options) });
-  }
-  for (const key of Object.keys(options)) {
-    if (!allowed.includes(key)) {
-      const values = unknownKeyValues(key, allowed, SPELLING_HINT);
-      throw runtimeError("L2012", values, key);
-    }
-  }
-  return options as T;
 }

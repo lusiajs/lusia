@@ -17,6 +17,7 @@ import {
   readObject,
 } from "./config-sections.ts";
 import type { SpaceOptions } from "./space-options.ts";
+import type { ViewMargin } from "./view-options.ts";
 
 type PresetName = keyof typeof PRESET;
 
@@ -27,7 +28,7 @@ interface MidwayConfig {
 }
 
 interface ViewConfig {
-  margin?: number | string;
+  margin?: ViewMargin;
   amount?: number;
   reverse?: boolean;
 }

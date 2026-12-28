@@ -1,4 +1,5 @@
 import type { ViewSettings } from "../options/view-options.ts";
+import { readLength, toPx } from "../value/length.ts";
 
 export type ViewChange = (inView: boolean, stop: () => void) => void;
 
@@ -16,7 +17,7 @@ class SharedObserver {
     private readonly settings: ViewSettings,
   ) {
     this.observer = new IntersectionObserver((entries) => this.onEntries(entries), {
-      rootMargin: settings.rootMargin,
+      rootMargin: pxRootMargin(settings.rootMargin),
       threshold: STEP_RATIOS,
     });
   }
@@ -77,6 +78,17 @@ export function watchView(el: Element, settings: ViewSettings, onChange: ViewCha
   const observer = observerFor(settings);
   observer.add(el, onState);
   return () => observer.remove(el, onState);
+}
+
+// Browsers take only px and % in rootMargin, so every other unit is measured to px once, here.
+function pxRootMargin(rootMargin: string): string {
+  return rootMargin.split(" ").map(sideToPx).join(" ");
+}
+
+function sideToPx(side: string): string {
+  const parts = readLength(side);
+  if (!parts || parts.unit === "px" || parts.unit === "%") return side;
+  return `${toPx(parts)}px`;
 }
 
 // A tall element counts against the screen, so it can reach the full share.
