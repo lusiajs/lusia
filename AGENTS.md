@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 Commands and repo layout: [CONTRIBUTING.md](CONTRIBUTING.md). API table: [reference/api.ts](reference/api.ts).
 
@@ -116,7 +116,7 @@ Default to no comments. Keep one line only for a non-obvious why. Never restate 
 
 # 27. Indent script and style
 
-Indent the code inside `<script>` and `<style>` of a `.lusia` file by 2 spaces, in source files, templates and every example. The framework allows flush-left code, but this is the house style. Full example: `docs/CLAUDE.md` rule 11.
+Indent the code inside `<script>` and `<style>` of a `.lusia` file by 2 spaces, in source files, templates and every example. The framework allows flush-left code, but this is the house style. Full example: `docs/AGENTS.md` rule 11.
 
 # 28. Messages: result first, then why
 
